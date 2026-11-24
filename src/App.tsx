@@ -1,0 +1,361 @@
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { BRollStudio } from './components/broll/BRollStudio';
+import { FlowStudio } from './components/flow/FlowStudio';
+import { StudioWorkspace } from './components/StudioWorkspace';
+import {
+  BgRemoverCardPreview,
+  BRollCardPreview,
+  FlowDiagramCardPreview,
+} from './components/ToolCardPreviews';
+import { COPY, Lang } from './lib/i18n';
+
+type ActiveView = 'hub' | 'bg-remover' | 'broll-animator' | 'flow-diagram';
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>('en');
+  const [activeView, setActiveView] = useState<ActiveView>('hub');
+
+  const copy = COPY[lang];
+  const isRtl = lang === 'ur';
+
+  const openView = (view: ActiveView) => {
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+      {/* Top Bar: Strict 3-Zone Contract (Brand — Nav Links — 1 Primary Action) */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+          <button
+            type="button"
+            onClick={() => openView('hub')}
+            className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {copy.brand}
+          </button>
+
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
+            <button
+              type="button"
+              onClick={() => openView('hub')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'hub'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navAllTools}
+            </button>
+            <button
+              type="button"
+              onClick={() => openView('bg-remover')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'bg-remover'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navBgTool}
+            </button>
+            <button
+              type="button"
+              onClick={() => openView('broll-animator')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'broll-animator'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navBRollTool}
+            </button>
+            <button
+              type="button"
+              onClick={() => openView('flow-diagram')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'flow-diagram'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navFlowTool}
+            </button>
+          </nav>
+
+          <div className="shrink-0">
+            {activeView === 'hub' ? (
+              <button
+                type="button"
+                onClick={() => openView('flow-diagram')}
+                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {copy.navFlowTool}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openView('hub')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
+                <span>{copy.backToHub}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {activeView === 'hub' && (
+          <>
+            {/* Hub Hero + Interactive Tool Cards Grid */}
+            <section className="bg-white border-b border-slate-200">
+              <div className="max-w-7xl mx-auto px-6 py-12 lg:py-16 space-y-10">
+                <div className="max-w-3xl space-y-4">
+                  <h1 className="text-[clamp(2rem,3.8vw,3.15rem)] font-bold tracking-tight leading-[1.12] text-slate-900 text-balance">
+                    {copy.hubHeroTitle}
+                  </h1>
+                  <p className="text-base leading-relaxed text-slate-600">
+                    {copy.hubHeroSubtitle}
+                  </p>
+                  <p className="text-xs text-slate-500">{copy.hubHeroMeta}</p>
+                </div>
+
+                {/* Clickable Tool Cards Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
+                  {/* Card 1: Bulk Multi-Color Background Remover */}
+                  <button
+                    type="button"
+                    onClick={() => openView('bg-remover')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <BgRemoverCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card1Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card1Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card1Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Card 2: B-Roll Highlight & Blotch Animator */}
+                  <button
+                    type="button"
+                    onClick={() => openView('broll-animator')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <BRollCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card2Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card2Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card2Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Card 3: Animated Diagram & Lifecycle B-Roll Maker */}
+                  <button
+                    type="button"
+                    onClick={() => openView('flow-diagram')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <FlowDiagramCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card3Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card3Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card3Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Asymmetric Workflow Capabilities */}
+            <section className="py-14 lg:py-18 bg-slate-50">
+              <div className="max-w-7xl mx-auto px-6 space-y-8">
+                <div className="max-w-2xl space-y-2">
+                  <p className="text-xs font-semibold text-blue-600">{copy.capEyebrow}</p>
+                  <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
+                    {copy.capTitle}
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <article className="lg:col-span-7 p-6 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+                    <h3 className="text-base font-semibold text-slate-900">{copy.cap01Title}</h3>
+                    <p className="text-sm leading-relaxed text-slate-600">{copy.cap01Body}</p>
+                  </article>
+
+                  <article className="lg:col-span-5 p-6 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+                    <h3 className="text-base font-semibold text-slate-900">{copy.cap02Title}</h3>
+                    <p className="text-sm leading-relaxed text-slate-600">{copy.cap02Body}</p>
+                  </article>
+
+                  <article className="lg:col-span-5 p-6 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+                    <h3 className="text-base font-semibold text-slate-900">{copy.cap03Title}</h3>
+                    <p className="text-sm leading-relaxed text-slate-600">{copy.cap03Body}</p>
+                  </article>
+
+                  <article className="lg:col-span-7 p-6 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+                    <h3 className="text-base font-semibold text-slate-900">{copy.cap04Title}</h3>
+                    <p className="text-sm leading-relaxed text-slate-600">{copy.cap04Body}</p>
+                  </article>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* Active Tool 1: Bulk Background Remover */}
+        {activeView === 'bg-remover' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card1Title}</span>
+              </div>
+
+              <StudioWorkspace lang={lang} onChangeLang={setLang} copy={copy} />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 2: B-Roll Highlight & Blotch Animator */}
+        {activeView === 'broll-animator' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card2Title}</span>
+              </div>
+
+              <BRollStudio lang={lang} onChangeLang={setLang} copy={copy} />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 3: Animated Diagram & Lifecycle B-Roll Maker */}
+        {activeView === 'flow-diagram' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card3Title}</span>
+              </div>
+
+              <FlowStudio lang={lang} onChangeLang={setLang} copy={copy} />
+            </div>
+          </section>
+        )}
+      </main>
+
+      {/* Quiet Footer */}
+      <footer className="bg-white border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-bold text-slate-900 text-sm">{copy.brand}</span>
+            <span aria-hidden="true">·</span>
+            <span>{copy.footerNote}</span>
+          </div>
+
+          <div className="flex items-center gap-4 shrink-0">
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`cursor-pointer transition-colors ${
+                lang === 'en' ? 'font-semibold text-slate-900' : 'hover:text-slate-900'
+              }`}
+            >
+              English
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => setLang('ur')}
+              className={`cursor-pointer transition-colors ${
+                lang === 'ur' ? 'font-semibold text-slate-900' : 'hover:text-slate-900'
+              }`}
+            >
+              اردو
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

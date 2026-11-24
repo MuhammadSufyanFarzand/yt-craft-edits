@@ -1,0 +1,6 @@
+{
+  "name": "CutoutBatch — Bulk Cartoon Background Remover",
+  "description": "Batch white-background remover for vector cartoon images with edge-safe flood fill, anti-halo color decontamination, interactive spot erasing, and bulk folder ZIP export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
