@@ -5,10 +5,12 @@ import { renderBRollSampleDataUrl } from '../lib/brollSamples';
 import { renderFlowFrame } from '../lib/flowEngine';
 import { FLOW_TEMPLATES } from '../lib/flowTemplates';
 import { drawSampleRocket } from '../lib/sampleCartoons';
+import { renderFramesScene } from '../lib/framesEngine';
 import { renderText3DScene } from '../lib/text3dEngine';
 import { renderText3DSampleDataUrl } from '../lib/text3dSamples';
 import { BRollItem, DEFAULT_BROLL_CONFIG } from '../types/broll';
 import { DEFAULT_FLOW_CONFIG } from '../types/flow';
+import { DEFAULT_FRAMES_CONFIG, FRAME_TEMPLATES } from '../types/frames';
 import { createDefaultText3DLayer } from '../types/text3d';
 
 /**
@@ -379,4 +381,72 @@ export function Text3DCardPreview() {
     </div>
   );
 }
+
+/**
+ * Live procedural visual preview for Tool Card 5: Animated Screen Frames Studio.
+ * Renders floating animated dual-inset frames over a transparent checkerboard canvas.
+ */
+export function FramesCardPreview() {
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+
+  useEffect(() => {
+    let cancelled = false;
+    const render = () => {
+      const tmpl = FRAME_TEMPLATES[3]; // Top & Bottom Editorial dual frames
+      const frames = tmpl.build();
+      const canvas = document.createElement('canvas');
+      canvas.width = 760;
+      canvas.height = 428;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
+      renderFramesScene(
+        ctx,
+        canvas.width,
+        canvas.height,
+        frames,
+        { ...DEFAULT_FRAMES_CONFIG, bgMode: 'transparent' },
+        3.6,
+        new Map(),
+        { isRecording: true }
+      );
+      if (!cancelled) {
+        setPreviewUrl(canvas.toDataURL('image/png'));
+      }
+    };
+    const t = setTimeout(render, 90);
+    render();
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, []);
+
+  return (
+    <div className="relative h-56 w-full checker-light overflow-hidden border-b border-slate-200">
+      {previewUrl && (
+        <img
+          src={previewUrl}
+          alt="Animated transparent screen frames overlay preview"
+          draggable={false}
+          className="w-full h-full object-contain"
+        />
+      )}
+
+      {/* Subtle mini transparency & slide-direction indicator strip */}
+      <div
+        className="absolute inset-x-3 bottom-3 bg-white/95 border border-slate-200 rounded-md px-2.5 py-1.5 flex items-center justify-between gap-2"
+        dir="ltr"
+      >
+        <span className="text-[10px] font-mono tabular-nums text-slate-600">
+          Alpha BG · Slide L/R/T/B · Zoom
+        </span>
+        <span className="text-[10px] font-mono tabular-nums text-blue-600 font-semibold">
+          WebM / PNG
+        </span>
+      </div>
+    </div>
+  );
+}
+
 

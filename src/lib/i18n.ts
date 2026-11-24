@@ -8,6 +8,7 @@ export interface CopySet {
   navBRollTool: string;
   navFlowTool: string;
   navText3DTool: string;
+  navFramesTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -29,6 +30,10 @@ export interface CopySet {
   card4Title: string;
   card4Desc: string;
   card4Meta: string;
+  // Tool Card 5: Animated Screen Frames & Overlay Studio
+  card5Title: string;
+  card5Desc: string;
+  card5Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -242,6 +247,68 @@ export interface CopySet {
   t3dAnimRise: string;
   t3dMotionDrift: string;
   t3dMotionDriftHint: string;
+  // Animated Screen Frames & Overlay Studio
+  frTemplatesBtn: string;
+  frTemplatesTitle: string;
+  frTemplatesSubtitle: string;
+  frBlankTemplate: string;
+  frBlankTemplateDesc: string;
+  frAddFrame: string;
+  frBgTransparentShort: string;
+  frBgColorShort: string;
+  frExportVideo: string;
+  frTabSize: string;
+  frTabMedia: string;
+  frTabMotion: string;
+  frNoSelection: string;
+  frQuickSizes: string;
+  frWidth: string;
+  frHeight: string;
+  frLength: string;
+  frFrameStyle: string;
+  frRadius: string;
+  frBorder: string;
+  frBorderColor: string;
+  frShadow: string;
+  frRotation: string;
+  frCaptionToggle: string;
+  frMediaSource: string;
+  frMediaFit: string;
+  frFitAutoFill: string;
+  frFitInside: string;
+  frFitStretch: string;
+  frZoomLevel: string;
+  frZoomOutBtn: string;
+  frZoomInBtn: string;
+  frZoomMotion: string;
+  frMotionStatic: string;
+  frMotionZoomIn: string;
+  frMotionZoomOut: string;
+  frMotionCustom: string;
+  frFocalPan: string;
+  frVideoControls: string;
+  frVideoOffset: string;
+  frVideoSpeed: string;
+  frVideoLoop: string;
+  frTransitionIn: string;
+  frTransLeft: string;
+  frTransRight: string;
+  frTransTop: string;
+  frTransBottom: string;
+  frTransSlowFade: string;
+  frTransSlowWipe: string;
+  frTransZoom: string;
+  frAnimInDur: string;
+  frTransitionOut: string;
+  frAddText: string;
+  frModeMoveFrame: string;
+  frModeAdjustMedia: string;
+  frDropMediaHint: string;
+  frFlipH: string;
+  frFlipV: string;
+  frTextInspectorTitle: string;
+  frTextBgOpacity: string;
+  frSelectFrameBarHint: string;
 }
 
 export const COPY: Record<Lang, CopySet> = {
@@ -252,10 +319,11 @@ export const COPY: Record<Lang, CopySet> = {
     navBRollTool: 'B-Roll Blotches',
     navFlowTool: 'Diagram B-Roll',
     navText3DTool: '3D Road Text',
+    navFramesTool: 'Screen Frames',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
-      'Pick a tool card below to launch its full workspace. Strip solid backgrounds from bulk folders, animate ink blotches, build lifecycle diagram B-rolls, or place 3D perspective & road-curved text onto images and videos.',
+      'Pick a tool card below to launch its full workspace. Strip solid backgrounds from bulk folders, animate ink blotches, build lifecycle diagram B-rolls, add 3D road text, or animate full-screen video & image frames over transparent backgrounds.',
     hubHeroMeta: 'Runs 100% locally in your browser · No uploads · Free lossless exports',
     openToolCta: 'Open Tool',
     card1Title: 'Bulk Background Remover',
@@ -274,7 +342,11 @@ export const COPY: Record<Lang, CopySet> = {
     card4Desc:
       'Place curved 3D extruded text along winding roads, or project ground text onto top-down drone shots. Works on both Images & Videos with 8 bold fonts, 10 color styles, and timeline motion.',
     card4Meta: 'Images & Videos · Road Curve · Drone Ground · 8 Fonts',
-    capEyebrow: 'Four Focused Production Tools',
+    card5Title: 'Animated Screen Frames Studio',
+    card5Desc:
+      'Animate resizable image & video frames gliding in from left, right, top, bottom, or slow cinematic reveals. Auto-fill, zoom in/out, pan inside each frame, and export on a transparent alpha or colored background.',
+    card5Meta: 'Transparent Default · Image & Video · Zoom/Auto-Fill · Templates',
+    capEyebrow: 'Five Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -490,6 +562,67 @@ export const COPY: Record<Lang, CopySet> = {
     t3dAnimRise: '3D Ground Rise',
     t3dMotionDrift: 'Camera Tracking Drift',
     t3dMotionDriftHint: 'Slowly slides the 3D text across the frame to match moving road or drone video footage.',
+    frTemplatesBtn: 'Templates',
+    frTemplatesTitle: 'Choose an Animated Screen Frame Template',
+    frTemplatesSubtitle: 'Every frame supports custom width, height, duration, images/videos, zoom, and transparent export.',
+    frBlankTemplate: 'Blank Custom Canvas',
+    frBlankTemplateDesc: 'Start with a single transparent full-screen canvas and add your own custom frames.',
+    frAddFrame: 'Add Frame',
+    frBgTransparentShort: 'Transparent',
+    frBgColorShort: 'Color BG',
+    frExportVideo: 'Export Video',
+    frTabSize: 'Frame & Size',
+    frTabMedia: 'Media & Zoom',
+    frTabMotion: 'Motion & BG',
+    frNoSelection: 'Click any frame on the canvas or timeline to adjust its size, media zoom, or slide transition.',
+    frQuickSizes: 'Quick Frame Sizes',
+    frWidth: 'Frame Width',
+    frHeight: 'Frame Height',
+    frLength: 'Visible Length',
+    frFrameStyle: 'Frame Style',
+    frRadius: 'Corners',
+    frBorder: 'Border',
+    frBorderColor: 'Border Color',
+    frShadow: 'Shadow',
+    frRotation: 'Tilt / Rotate',
+    frCaptionToggle: 'Show caption bar inside frame',
+    frMediaSource: 'Frame Content (Image or Video)',
+    frMediaFit: 'Auto-Fill & Fit Mode',
+    frFitAutoFill: 'Auto-Fill',
+    frFitInside: 'Fit Inside',
+    frFitStretch: 'Stretch',
+    frZoomLevel: 'Manual Media Zoom',
+    frZoomOutBtn: 'Zoom Out',
+    frZoomInBtn: 'Zoom In',
+    frZoomMotion: 'Animated Zoom Inside Frame',
+    frMotionStatic: 'Static',
+    frMotionZoomIn: 'Slow Zoom In',
+    frMotionZoomOut: 'Slow Zoom Out',
+    frMotionCustom: 'Custom Start→End',
+    frFocalPan: 'Select Visible Area (Pan)',
+    frVideoControls: 'Video Playback Options',
+    frVideoOffset: 'Start Trim Offset',
+    frVideoSpeed: 'Playback Speed',
+    frVideoLoop: 'Loop video inside frame',
+    frTransitionIn: 'Entry Transition',
+    frTransLeft: 'Slide from Left',
+    frTransRight: 'Slide from Right',
+    frTransTop: 'Slide from Top',
+    frTransBottom: 'Slide from Bottom',
+    frTransSlowFade: 'Slow Smooth Reveal',
+    frTransSlowWipe: 'Slow Curtain Wipe',
+    frTransZoom: 'Smooth Zoom Pop',
+    frAnimInDur: 'Transition Slowness (Duration)',
+    frTransitionOut: 'Exit Transition',
+    frAddText: 'Add Text',
+    frModeMoveFrame: 'Move Frame',
+    frModeAdjustMedia: 'Pan / Zoom Media',
+    frDropMediaHint: 'Drag image or video directly onto the selected frame, or click a frame above to assign its media.',
+    frFlipH: 'Flip H',
+    frFlipV: 'Flip V',
+    frTextInspectorTitle: 'Custom Text Layer',
+    frTextBgOpacity: 'Box Opacity',
+    frSelectFrameBarHint: 'Select a frame to set its Image / Video:',
   },
   ur: {
     brand: 'CutoutBatch',
@@ -498,10 +631,11 @@ export const COPY: Record<Lang, CopySet> = {
     navBRollTool: 'دھبے بی رول',
     navFlowTool: 'ڈایاگرام بی رول',
     navText3DTool: '3D روڈ ٹیکسٹ',
+    navFramesTool: 'اسکرین فریمز',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
-      'نیچے دیے گئے کسی بھی ٹول کارڈ پر کلک کر کے اسے کھولیں۔ پورے فولڈر سے بیک گراؤنڈ ہٹائیں، رنگ کے دھبے اینیمیٹ کریں، لائف سائیکل بی رول بنائیں یا تصویر اور ویڈیو میں 3D سڑک کے موڑ اور ڈرون گراؤنڈ پر ٹیکسٹ لگائیں۔',
+      'نیچے دیے گئے کسی بھی ٹول کارڈ پر کلک کر کے اسے کھولیں۔ پورے فولڈر سے بیک گراؤنڈ ہٹائیں، رنگ کے دھبے اینیمیٹ کریں، لائف سائیکل بی رول بنائیں، 3D روڈ ٹیکسٹ لگائیں یا ٹرانسپیرنٹ بیک گراؤنڈ پر اینیمیٹڈ اسکرین فریمز تیار کریں۔',
     hubHeroMeta: '100% براؤزر میں پراسیسنگ · کوئی اپ لوڈ نہیں · فوری ڈاؤن لوڈ',
     openToolCta: 'ٹول کھولیں',
     card1Title: 'بلک بیک گراؤنڈ ریمور',
@@ -520,7 +654,11 @@ export const COPY: Record<Lang, CopySet> = {
     card4Desc:
       'تصویر یا ویڈیو میں سڑک کے موڑ کے ساتھ گھومتا ہوا 3D ٹیکسٹ لگائیں یا اوپر سے ڈرون شاٹ میں زمین پر 3D ٹیکسٹ سیٹ کریں۔ 8 ہائی امپیکٹ فونٹس، 10 کلر اسٹائلز اور 1080p ایکسپورٹ کے ساتھ۔',
     card4Meta: 'امیج اور ویڈیو · روڈ موڑ · ڈرون گراؤنڈ · 8 فونٹس',
-    capEyebrow: 'چار خاص ویڈیو اور گرافکس ٹولز',
+    card5Title: 'اینیمیٹڈ اسکرین فریمز اسٹوڈیو',
+    card5Desc:
+      'فل اسکرین پر بائیں، دائیں، اوپر، نیچے یا آہستہ ریویل ٹرانزیشن سے آنے والے امیج اور ویڈیو فریمز بنائیں۔ فریم کی ہائٹ، وڈتھ، لینتھ، ویڈیو زوم ان/آؤٹ، آٹو فل اور ٹرانسپیرنٹ بیک گراؤنڈ کے ساتھ۔',
+    card5Meta: 'ٹرانسپیرنٹ ڈیفالٹ · امیج و ویڈیو · زوم/آٹو فل · ٹیمپلیٹس',
+    capEyebrow: 'پانچ خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:
@@ -735,5 +873,66 @@ export const COPY: Record<Lang, CopySet> = {
     t3dAnimRise: 'زمین سے اُبھار',
     t3dMotionDrift: 'چلتی ویڈیو کے ساتھ حرکت',
     t3dMotionDriftHint: 'چلتی سڑک یا ڈرون ویڈیو کے ساتھ میچ کرنے کے لیے 3D ٹیکسٹ کو آہستہ سے حرکت دیں۔',
+    frTemplatesBtn: 'ٹیمپلیٹس',
+    frTemplatesTitle: 'اینیمیٹڈ اسکرین فریم ٹیمپلیٹ منتخب کریں',
+    frTemplatesSubtitle: 'ہر فریم کی وڈتھ، ہائٹ، لینتھ، امیج یا ویڈیو، زوم اور ٹرانسپیرنٹ بیک گراؤنڈ مکمل کسٹمائز کریں۔',
+    frBlankTemplate: 'خالی کسٹم اسکرین',
+    frBlankTemplateDesc: 'خالی ٹرانسپیرنٹ اسکرین سے شروع کریں اور اپنی مرضی کے فریمز شامل کریں۔',
+    frAddFrame: 'نیا فریم',
+    frBgTransparentShort: 'ٹرانسپیرنٹ',
+    frBgColorShort: 'کلر بیک گراؤنڈ',
+    frExportVideo: 'ویڈیو ایکسپورٹ',
+    frTabSize: 'فریم اور سائز',
+    frTabMedia: 'ویڈیو اور زوم',
+    frTabMotion: 'ٹرانزیشن و BG',
+    frNoSelection: 'کینوس یا ٹائم لائن پر کسی فریم پر کلک کریں تاکہ اس کا سائز، ویڈیو زوم یا ٹرانزیشن بدلا جا سکے۔',
+    frQuickSizes: 'فوری فریم سائز',
+    frWidth: 'فریم کی چوڑائی (Width)',
+    frHeight: 'فریم کی اونچائی (Height)',
+    frLength: 'اسکرین پر دورانیہ (Length)',
+    frFrameStyle: 'فریم اسٹائل',
+    frRadius: 'گول کنارے',
+    frBorder: 'بارڈر',
+    frBorderColor: 'بارڈر رنگ',
+    frShadow: 'سایہ',
+    frRotation: 'جھکاؤ (Rotate)',
+    frCaptionToggle: 'فریم کے اندر ٹائٹل دکھائیں',
+    frMediaSource: 'فریم میں امیج یا ویڈیو لگائیں',
+    frMediaFit: 'آٹو فل اور فٹ موڈ',
+    frFitAutoFill: 'آٹو فل',
+    frFitInside: 'مکمل فٹ',
+    frFitStretch: 'اسٹریچ',
+    frZoomLevel: 'مینوئل زوم ان / آؤٹ',
+    frZoomOutBtn: 'زوم آؤٹ',
+    frZoomInBtn: 'زوم ان',
+    frZoomMotion: 'فریم کے اندر اینیمیٹڈ زوم',
+    frMotionStatic: 'ساکن',
+    frMotionZoomIn: 'آہستہ زوم ان',
+    frMotionZoomOut: 'آہستہ زوم آؤٹ',
+    frMotionCustom: 'کسٹم شروع→آخر',
+    frFocalPan: 'ویڈیو کا حصہ منتخب کریں (Pan)',
+    frVideoControls: 'ویڈیو پلے بیک سیٹنگز',
+    frVideoOffset: 'شروع کا وقت (Trim)',
+    frVideoSpeed: 'ویڈیو رفتار',
+    frVideoLoop: 'فریم میں ویڈیو لوپ کریں',
+    frTransitionIn: 'فریم آنے کا ٹرانزیشن',
+    frTransLeft: 'بائیں سائیڈ سے',
+    frTransRight: 'دائیں سائیڈ سے',
+    frTransTop: 'اوپر سے نیچے',
+    frTransBottom: 'نیچے سے اوپر',
+    frTransSlowFade: 'آہستہ سلو ریویل',
+    frTransSlowWipe: 'سلو پردہ وائپ',
+    frTransZoom: 'زوم پاپ',
+    frAnimInDur: 'ٹرانزیشن کی نرمی / رفتار',
+    frTransitionOut: 'فریم جانے کا ٹرانزیشن',
+    frAddText: 'ٹیکسٹ لکھیں',
+    frModeMoveFrame: 'فریم حرکت دیں',
+    frModeAdjustMedia: 'تصویر/ویڈیو سیٹ کریں',
+    frDropMediaHint: 'کسی بھی فریم کو منتخب کر کے اس میں اپنی تصویر یا ویڈیو ڈراپ یا امپورٹ کریں۔',
+    frFlipH: 'اُلٹ (دائیں/بائیں)',
+    frFlipV: 'اُلٹ (اوپر/نیچے)',
+    frTextInspectorTitle: 'کسٹم ٹیکسٹ لیئر',
+    frTextBgOpacity: 'باکس شفافیت',
+    frSelectFrameBarHint: 'فریم منتخب کر کے امیج یا ویڈیو لگائیں:',
   },
 };
