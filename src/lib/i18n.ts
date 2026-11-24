@@ -7,6 +7,7 @@ export interface CopySet {
   navBgTool: string;
   navBRollTool: string;
   navFlowTool: string;
+  navText3DTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -24,6 +25,10 @@ export interface CopySet {
   card3Title: string;
   card3Desc: string;
   card3Meta: string;
+  // Tool Card 4: 3D Perspective & Road-Curved Text Studio
+  card4Title: string;
+  card4Desc: string;
+  card4Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -205,6 +210,38 @@ export interface CopySet {
   flowArrowThickness: string;
   flowArrowReverse: string;
   flowTextBgColor: string;
+  // 3D Perspective & Road-Curved Text Studio
+  t3dUploadImage: string;
+  t3dUploadVideo: string;
+  t3dAddLayer: string;
+  t3dExportPng: string;
+  t3dExportVideo: string;
+  t3dTab3D: string;
+  t3dTabFonts: string;
+  t3dTabMotion: string;
+  t3dNoSelection: string;
+  t3dScenePresets: string;
+  t3dCurveBend: string;
+  t3dPitch: string;
+  t3dYaw: string;
+  t3dRoll: string;
+  t3dExtrude: string;
+  t3dPerspective: string;
+  t3dSpacing: string;
+  t3dShadow: string;
+  t3dFontFamily: string;
+  t3dColorStyles: string;
+  t3dFaceColor: string;
+  t3dGradient: string;
+  t3dGradient2: string;
+  t3dSideColor: string;
+  t3dOutlineColor: string;
+  t3dGlowColor: string;
+  t3dNeonGlow: string;
+  t3dAnimRoad: string;
+  t3dAnimRise: string;
+  t3dMotionDrift: string;
+  t3dMotionDriftHint: string;
 }
 
 export const COPY: Record<Lang, CopySet> = {
@@ -214,10 +251,11 @@ export const COPY: Record<Lang, CopySet> = {
     navBgTool: 'Background Remover',
     navBRollTool: 'B-Roll Blotches',
     navFlowTool: 'Diagram B-Roll',
+    navText3DTool: '3D Road Text',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
-      'Pick a tool card below to launch its full workspace. Strip any solid background from bulk cartoon folders, animate highlights and ink blotches, or build animated lifecycle & diagram B-roll videos with timeline text.',
+      'Pick a tool card below to launch its full workspace. Strip solid backgrounds from bulk folders, animate ink blotches, build lifecycle diagram B-rolls, or place 3D perspective & road-curved text onto images and videos.',
     hubHeroMeta: 'Runs 100% locally in your browser · No uploads · Free lossless exports',
     openToolCta: 'Open Tool',
     card1Title: 'Bulk Background Remover',
@@ -232,7 +270,11 @@ export const COPY: Record<Lang, CopySet> = {
     card3Desc:
       'Connect image frames with animated arrows using circular lifecycle and explainer templates—or draw your own layout. Customize timeline text and export with transparent, chroma-green, or custom backgrounds.',
     card3Meta: 'Templates & Custom · Arrows · Remove BG · Text',
-    capEyebrow: 'Three Focused Production Tools',
+    card4Title: '3D Perspective & Road Text Studio',
+    card4Desc:
+      'Place curved 3D extruded text along winding roads, or project ground text onto top-down drone shots. Works on both Images & Videos with 8 bold fonts, 10 color styles, and timeline motion.',
+    card4Meta: 'Images & Videos · Road Curve · Drone Ground · 8 Fonts',
+    capEyebrow: 'Four Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -417,6 +459,37 @@ export const COPY: Record<Lang, CopySet> = {
     flowArrowThickness: 'Arrow Thickness',
     flowArrowReverse: 'Reverse Arrow Direction',
     flowTextBgColor: 'Box Color',
+    t3dUploadImage: 'Upload Image',
+    t3dUploadVideo: 'Upload Video',
+    t3dAddLayer: 'Add 3D Text',
+    t3dExportPng: 'Export PNG',
+    t3dExportVideo: 'Export 1080p Video',
+    t3dTab3D: '3D & Road',
+    t3dTabFonts: 'Fonts & Color',
+    t3dTabMotion: 'Timeline',
+    t3dNoSelection: 'Click any 3D text on the canvas or timeline to edit its road curve, angle, font, or colors.',
+    t3dScenePresets: '3D Surface & Camera Presets',
+    t3dCurveBend: 'Road Curve Bend',
+    t3dPitch: 'Ground Tilt (Pitch)',
+    t3dYaw: 'Side Angle (Yaw)',
+    t3dRoll: 'Spin / Direction (Roll)',
+    t3dExtrude: '3D Extrusion Depth',
+    t3dPerspective: 'Perspective Strength',
+    t3dSpacing: 'Spacing',
+    t3dShadow: 'Cast Ground Shadow',
+    t3dFontFamily: 'Display Font Family',
+    t3dColorStyles: 'Color & Material Styles',
+    t3dFaceColor: 'Face Color',
+    t3dGradient: 'Gradient',
+    t3dGradient2: '2nd Color',
+    t3dSideColor: '3D Side',
+    t3dOutlineColor: 'Outline',
+    t3dGlowColor: 'Glow',
+    t3dNeonGlow: 'Neon Glow Blur',
+    t3dAnimRoad: 'Road Sweep',
+    t3dAnimRise: '3D Ground Rise',
+    t3dMotionDrift: 'Camera Tracking Drift',
+    t3dMotionDriftHint: 'Slowly slides the 3D text across the frame to match moving road or drone video footage.',
   },
   ur: {
     brand: 'CutoutBatch',
@@ -424,10 +497,11 @@ export const COPY: Record<Lang, CopySet> = {
     navBgTool: 'بیک گراؤنڈ ریمور',
     navBRollTool: 'دھبے بی رول',
     navFlowTool: 'ڈایاگرام بی رول',
+    navText3DTool: '3D روڈ ٹیکسٹ',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
-      'نیچے دیے گئے کسی بھی ٹول کارڈ پر کلک کر کے اسے کھولیں۔ پورے فولڈر سے بیک گراؤنڈ ہٹائیں، رنگ کے دھبے اینیمیٹ کریں یا امیج فریمز، تیر کے نشان اور ٹائم لائن ٹیکسٹ کے ساتھ پروفیشنل لائف سائیکل بی رول ویڈیوز بنائیں۔',
+      'نیچے دیے گئے کسی بھی ٹول کارڈ پر کلک کر کے اسے کھولیں۔ پورے فولڈر سے بیک گراؤنڈ ہٹائیں، رنگ کے دھبے اینیمیٹ کریں، لائف سائیکل بی رول بنائیں یا تصویر اور ویڈیو میں 3D سڑک کے موڑ اور ڈرون گراؤنڈ پر ٹیکسٹ لگائیں۔',
     hubHeroMeta: '100% براؤزر میں پراسیسنگ · کوئی اپ لوڈ نہیں · فوری ڈاؤن لوڈ',
     openToolCta: 'ٹول کھولیں',
     card1Title: 'بلک بیک گراؤنڈ ریمور',
@@ -442,7 +516,11 @@ export const COPY: Record<Lang, CopySet> = {
     card3Desc:
       'سرکل لائف سائیکل اور دیگر ٹیمپلیٹس استعمال کریں یا خود فریمز اور ایروز ڈرا کریں۔ ہر فریم میں امیج لگائیں، ٹائم لائن ٹیکسٹ لکھیں اور بیک گراؤنڈ ریموو یا کسٹم سیٹ کر کے ویڈیو نکالیں۔',
     card3Meta: 'ٹیمپلیٹس و کسٹم · ایروز · بیک گراؤنڈ ریموو · ٹیکسٹ',
-    capEyebrow: 'تین خاص ویڈیو اور گرافکس ٹولز',
+    card4Title: '3D روڈ اور پرسپیکٹیو ٹیکسٹ اسٹوڈیو',
+    card4Desc:
+      'تصویر یا ویڈیو میں سڑک کے موڑ کے ساتھ گھومتا ہوا 3D ٹیکسٹ لگائیں یا اوپر سے ڈرون شاٹ میں زمین پر 3D ٹیکسٹ سیٹ کریں۔ 8 ہائی امپیکٹ فونٹس، 10 کلر اسٹائلز اور 1080p ایکسپورٹ کے ساتھ۔',
+    card4Meta: 'امیج اور ویڈیو · روڈ موڑ · ڈرون گراؤنڈ · 8 فونٹس',
+    capEyebrow: 'چار خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:
@@ -626,5 +704,36 @@ export const COPY: Record<Lang, CopySet> = {
     flowArrowThickness: 'ایرو لائن کی موٹائی',
     flowArrowReverse: 'ایرو کی سمت الٹیں',
     flowTextBgColor: 'باکس رنگ',
+    t3dUploadImage: 'تصویر اپ لوڈ کریں',
+    t3dUploadVideo: 'ویڈیو اپ لوڈ کریں',
+    t3dAddLayer: 'نیا 3D ٹیکسٹ',
+    t3dExportPng: 'PNG محفوظ کریں',
+    t3dExportVideo: '1080p ویڈیو بنائیں',
+    t3dTab3D: '3D اور موڑ',
+    t3dTabFonts: 'فونٹ اور رنگ',
+    t3dTabMotion: 'ٹائم لائن',
+    t3dNoSelection: 'کینوس یا ٹائم لائن پر کسی 3D ٹیکسٹ پر کلک کریں تاکہ اس کا موڑ، زاویہ، فونٹ یا رنگ بدلا جا سکے۔',
+    t3dScenePresets: '3D روڈ اور ڈرون پری سیٹس',
+    t3dCurveBend: 'سڑک کا موڑ (Curve)',
+    t3dPitch: 'زمین پر جھکاؤ (Pitch)',
+    t3dYaw: 'سائیڈ زاویہ (Yaw)',
+    t3dRoll: 'سمت گھماؤ (Roll)',
+    t3dExtrude: '3D موٹائی (Depth)',
+    t3dPerspective: 'پرسپیکٹیو گہرائی',
+    t3dSpacing: 'فاصلہ',
+    t3dShadow: 'زمینی سایہ (Shadow)',
+    t3dFontFamily: 'فونٹ اسٹائل منتخب کریں',
+    t3dColorStyles: 'کلر اور میٹیلک اسٹائلز',
+    t3dFaceColor: 'سامنے کا رنگ',
+    t3dGradient: 'گریڈینٹ',
+    t3dGradient2: 'دوسرا رنگ',
+    t3dSideColor: '3D سائیڈ',
+    t3dOutlineColor: 'بارڈر رنگ',
+    t3dGlowColor: 'گلو رنگ',
+    t3dNeonGlow: 'نیون گلو چمک',
+    t3dAnimRoad: 'روڈ سوئپ',
+    t3dAnimRise: 'زمین سے اُبھار',
+    t3dMotionDrift: 'چلتی ویڈیو کے ساتھ حرکت',
+    t3dMotionDriftHint: 'چلتی سڑک یا ڈرون ویڈیو کے ساتھ میچ کرنے کے لیے 3D ٹیکسٹ کو آہستہ سے حرکت دیں۔',
   },
 };

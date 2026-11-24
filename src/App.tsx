@@ -3,14 +3,16 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BRollStudio } from './components/broll/BRollStudio';
 import { FlowStudio } from './components/flow/FlowStudio';
 import { StudioWorkspace } from './components/StudioWorkspace';
+import { Text3DStudio } from './components/text3d/Text3DStudio';
 import {
   BgRemoverCardPreview,
   BRollCardPreview,
   FlowDiagramCardPreview,
+  Text3DCardPreview,
 } from './components/ToolCardPreviews';
 import { COPY, Lang } from './lib/i18n';
 
-type ActiveView = 'hub' | 'bg-remover' | 'broll-animator' | 'flow-diagram';
+type ActiveView = 'hub' | 'bg-remover' | 'broll-animator' | 'flow-diagram' | 'text-3d';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
@@ -82,16 +84,27 @@ export default function App() {
             >
               {copy.navFlowTool}
             </button>
+            <button
+              type="button"
+              onClick={() => openView('text-3d')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'text-3d'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navText3DTool}
+            </button>
           </nav>
 
           <div className="shrink-0">
             {activeView === 'hub' ? (
               <button
                 type="button"
-                onClick={() => openView('flow-diagram')}
+                onClick={() => openView('text-3d')}
                 className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {copy.navFlowTool}
+                {copy.navText3DTool}
               </button>
             ) : (
               <button
@@ -123,8 +136,8 @@ export default function App() {
                   <p className="text-xs text-slate-500">{copy.hubHeroMeta}</p>
                 </div>
 
-                {/* Clickable Tool Cards Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
+                {/* Clickable Tool Cards Grid (Clean Symmetric 2x2) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
                   {/* Card 1: Bulk Multi-Color Background Remover */}
                   <button
                     type="button"
@@ -209,6 +222,38 @@ export default function App() {
 
                       <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
                         <span className="text-xs text-slate-500 truncate">{copy.card3Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Card 4: 3D Perspective & Road-Curved Text Studio */}
+                  <button
+                    type="button"
+                    onClick={() => openView('text-3d')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <Text3DCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card4Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card4Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card4Meta}</span>
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
                           <span>{copy.openToolCta}</span>
                           <ArrowRight
@@ -319,6 +364,27 @@ export default function App() {
               </div>
 
               <FlowStudio lang={lang} onChangeLang={setLang} copy={copy} />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 4: 3D Perspective & Road-Curved Text Studio */}
+        {activeView === 'text-3d' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card4Title}</span>
+              </div>
+
+              <Text3DStudio lang={lang} onChangeLang={setLang} copy={copy} />
             </div>
           </section>
         )}

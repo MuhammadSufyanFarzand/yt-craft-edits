@@ -5,8 +5,11 @@ import { renderBRollSampleDataUrl } from '../lib/brollSamples';
 import { renderFlowFrame } from '../lib/flowEngine';
 import { FLOW_TEMPLATES } from '../lib/flowTemplates';
 import { drawSampleRocket } from '../lib/sampleCartoons';
+import { renderText3DScene } from '../lib/text3dEngine';
+import { renderText3DSampleDataUrl } from '../lib/text3dSamples';
 import { BRollItem, DEFAULT_BROLL_CONFIG } from '../types/broll';
 import { DEFAULT_FLOW_CONFIG } from '../types/flow';
+import { createDefaultText3DLayer } from '../types/text3d';
 
 /**
  * Live procedural visual preview for Tool Card 1: Bulk Multi-Color Background Remover.
@@ -304,3 +307,76 @@ export function FlowDiagramCardPreview() {
     </div>
   );
 }
+
+/**
+ * Live procedural visual preview for Tool Card 4: 3D Perspective & Road Text Studio.
+ * Renders the winding alpine road with curved 3D extruded yellow text hugging the asphalt bend.
+ */
+export function Text3DCardPreview() {
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+
+  useEffect(() => {
+    let cancelled = false;
+    const build = async () => {
+      if (typeof document !== 'undefined' && document.fonts) {
+        try {
+          await document.fonts.ready;
+        } catch {
+          // ignore
+        }
+      }
+      const roadUrl = renderText3DSampleDataUrl('winding-road');
+      const img = await loadImageElement(roadUrl);
+      if (cancelled) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 760;
+      canvas.height = 428;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const layer = createDefaultText3DLayer('t3d-card-prev', 'road-curve', 8, 'NEXT TURN AHEAD');
+      renderText3DScene(ctx, canvas.width, canvas.height, img, [layer], 3.0, 8, {
+        isRecording: true,
+      });
+
+      if (!cancelled) {
+        setPreviewUrl(canvas.toDataURL('image/png'));
+      }
+    };
+    build();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <div className="relative h-56 w-full bg-slate-900 overflow-hidden border-b border-slate-200">
+      {previewUrl && (
+        <img
+          src={previewUrl}
+          alt="Curved 3D perspective road text preview"
+          draggable={false}
+          className="w-full h-full object-cover"
+        />
+      )}
+
+      {/* Subtle mini 3D style & angle readout strip */}
+      <div
+        className="absolute inset-x-3 bottom-3 bg-white/95 border border-slate-200 rounded-md px-2.5 py-1.5 flex items-center justify-between gap-2"
+        dir="ltr"
+      >
+        <div className="flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#FACC15] border border-black/15" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B6B]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#E2E8F0] border border-slate-300" />
+        </div>
+        <span className="text-[10px] font-mono tabular-nums text-slate-600">
+          3D Pitch 62° · Curve +56 · PNG &amp; Video
+        </span>
+      </div>
+    </div>
+  );
+}
+
