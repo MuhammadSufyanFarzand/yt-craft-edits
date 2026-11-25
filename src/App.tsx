@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BRollStudio } from './components/broll/BRollStudio';
 import { FlowStudio } from './components/flow/FlowStudio';
 import { FramesStudio } from './components/frames/FramesStudio';
+import { SliceRiseStudio } from './components/slicerise/SliceRiseStudio';
 import { StudioWorkspace } from './components/StudioWorkspace';
 import { Text3DStudio } from './components/text3d/Text3DStudio';
 import {
@@ -10,6 +11,7 @@ import {
   BRollCardPreview,
   FlowDiagramCardPreview,
   FramesCardPreview,
+  SliceRiseCardPreview,
   Text3DCardPreview,
 } from './components/ToolCardPreviews';
 import { COPY, Lang } from './lib/i18n';
@@ -20,7 +22,8 @@ type ActiveView =
   | 'broll-animator'
   | 'flow-diagram'
   | 'text-3d'
-  | 'screen-frames';
+  | 'screen-frames'
+  | 'slice-rise';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
@@ -50,6 +53,17 @@ export default function App() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
             <button
               type="button"
+              onClick={() => openView('hub')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'hub'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navAllTools}
+            </button>
+            <button
+              type="button"
               onClick={() => openView('bg-remover')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'bg-remover'
@@ -58,17 +72,6 @@ export default function App() {
               }`}
             >
               {copy.navBgTool}
-            </button>
-            <button
-              type="button"
-              onClick={() => openView('broll-animator')}
-              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'broll-animator'
-                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {copy.navBRollTool}
             </button>
             <button
               type="button"
@@ -83,17 +86,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => openView('text-3d')}
-              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'text-3d'
-                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {copy.navText3DTool}
-            </button>
-            <button
-              type="button"
               onClick={() => openView('screen-frames')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'screen-frames'
@@ -103,16 +95,27 @@ export default function App() {
             >
               {copy.navFramesTool}
             </button>
+            <button
+              type="button"
+              onClick={() => openView('slice-rise')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'slice-rise'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navSliceRiseTool}
+            </button>
           </nav>
 
           <div className="shrink-0">
             {activeView === 'hub' ? (
               <button
                 type="button"
-                onClick={() => openView('screen-frames')}
+                onClick={() => openView('slice-rise')}
                 className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {copy.navFramesTool}
+                {copy.navSliceRiseTool}
               </button>
             ) : (
               <button
@@ -305,6 +308,38 @@ export default function App() {
                       </div>
                     </div>
                   </button>
+
+                  {/* Card 6: Building & Object Slice-Rise Animator */}
+                  <button
+                    type="button"
+                    onClick={() => openView('slice-rise')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <SliceRiseCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card6Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card6Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card6Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </section>
@@ -446,6 +481,27 @@ export default function App() {
               </div>
 
               <FramesStudio lang={lang} onChangeLang={setLang} copy={copy} />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 6: Building & Object Slice-Rise Animator */}
+        {activeView === 'slice-rise' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card6Title}</span>
+              </div>
+
+              <SliceRiseStudio lang={lang} onChangeLang={setLang} copy={copy} />
             </div>
           </section>
         )}

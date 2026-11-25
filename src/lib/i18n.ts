@@ -9,6 +9,7 @@ export interface CopySet {
   navFlowTool: string;
   navText3DTool: string;
   navFramesTool: string;
+  navSliceRiseTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -34,6 +35,10 @@ export interface CopySet {
   card5Title: string;
   card5Desc: string;
   card5Meta: string;
+  // Tool Card 6: Building & Object Slice-Rise Animator
+  card6Title: string;
+  card6Desc: string;
+  card6Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -309,6 +314,90 @@ export interface CopySet {
   frTextInspectorTitle: string;
   frTextBgOpacity: string;
   frSelectFrameBarHint: string;
+  // Building & Object Slice-Rise Animator
+  srUploadObject: string;
+  srAutoSlices: string;
+  srManualCut: string;
+  srTabCut: string;
+  srTabEffects: string;
+  srTabScene: string;
+  srPresets: string;
+  srSliceCount: string;
+  srManualCutsLabel: string;
+  srManualCutHint: string;
+  srAutoSliceHint: string;
+  srAnimStyle: string;
+  srStyleTelescope: string;
+  srStyleCompress: string;
+  srStyleDrop: string;
+  srStyleWeave: string;
+  srOrder: string;
+  srEasing: string;
+  srRiseSpeed: string;
+  srWaveOverlap: string;
+  srCollapseDepth: string;
+  srClipAtGround: string;
+  srReverseExit: string;
+  srShowGuides: string;
+  srEffectsHint: string;
+  srFxDust: string;
+  srFxSmoke: string;
+  srFxSparks: string;
+  srFxShockwave: string;
+  srFxSeamGlow: string;
+  srFxCameraShake: string;
+  srIntensity: string;
+  srAutoCutoutObj: string;
+  srObjectScale: string;
+  srGroundLine: string;
+  srViewCollapsed: string;
+  srPlayRise: string;
+  srCutShape: string;
+  srShapeStraight: string;
+  srShapeSlant: string;
+  srShapeAlternate: string;
+  srShapeWave: string;
+  srShapeZigzag: string;
+  srCutAngle: string;
+  srConvertToCustom: string;
+  srCutToolLine: string;
+  srCutToolFreehand: string;
+  srCutPosLabel: string;
+  srCutTiltLabel: string;
+  srAddAngledCut: string;
+  srTabSelect: string;
+  srSelectBuildingBtn: string;
+  srStep1BgTitle: string;
+  srStep2SelectTitle: string;
+  srToolMagicClick: string;
+  srToolLasso: string;
+  srToolBox: string;
+  srSelectHintClick: string;
+  srSelectHintLasso: string;
+  srSelectHintBox: string;
+  srKeepRestScene: string;
+  srSoloSelected: string;
+  srClearSelection: string;
+  srSelectedReady: string;
+  srProceedToCut: string;
+  srWholeSceneActive: string;
+  srStep1Short: string;
+  srStep2Short: string;
+  srStep3Short: string;
+  srStep4Short: string;
+  srDoneNext: string;
+  srDonePlay: string;
+  srBackStep: string;
+  srMoveHint: string;
+  srResetPos: string;
+  srOptionalBgLabel: string;
+  srOptionalShadowLabel: string;
+  srSelectedSize: string;
+  srMoveOffsetX: string;
+  srMoveOffsetY: string;
+  srStyleYtVideo: string;
+  srStyleYtShorts: string;
+  srAutoFitLabel: string;
 }
 
 export const COPY: Record<Lang, CopySet> = {
@@ -320,10 +409,11 @@ export const COPY: Record<Lang, CopySet> = {
     navFlowTool: 'Diagram B-Roll',
     navText3DTool: '3D Road Text',
     navFramesTool: 'Screen Frames',
+    navSliceRiseTool: 'Slice & Rise',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
-      'Pick a tool card below to launch its full workspace. Strip solid backgrounds from bulk folders, animate ink blotches, build lifecycle diagram B-rolls, add 3D road text, or animate full-screen video & image frames over transparent backgrounds.',
+      'Pick a tool card below to launch its full workspace. Remove bulk backgrounds, animate ink blotches, build lifecycle diagrams, add 3D road text, animate transparent screen frames, or slice buildings into rising floors with dust & impact effects.',
     hubHeroMeta: 'Runs 100% locally in your browser · No uploads · Free lossless exports',
     openToolCta: 'Open Tool',
     card1Title: 'Bulk Background Remover',
@@ -344,9 +434,13 @@ export const COPY: Record<Lang, CopySet> = {
     card4Meta: 'Images & Videos · Road Curve · Drone Ground · 8 Fonts',
     card5Title: 'Animated Screen Frames Studio',
     card5Desc:
-      'Animate resizable image & video frames gliding in from left, right, top, bottom, or slow cinematic reveals. Auto-fill, zoom in/out, pan inside each frame, and export on a transparent alpha or colored background.',
-    card5Meta: 'Transparent Default · Image & Video · Zoom/Auto-Fill · Templates',
-    capEyebrow: 'Five Focused Production Tools',
+      'Animate resizable image & video frames gliding in from left, right, top, bottom, or slow cinematic reveals. Auto-fill, zoom in/out, pan inside each frame, add custom text, and export on transparent or colored backgrounds.',
+    card5Meta: 'Transparent Default · Image & Video · Zoom · Text',
+    card6Title: 'Building & Object Slice-Rise Animator',
+    card6Desc:
+      'Cut any skyscraper, tower, or object into 2–40 floors (or click custom cut lines), push pieces down to the base, and animate them rapidly rising upward with dust clouds, smoke, sparks, shockwaves, and camera shake.',
+    card6Meta: '2–40 Floor Slices · Click-to-Cut · Dust & Sparks FX · Video',
+    capEyebrow: 'Six Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -623,6 +717,89 @@ export const COPY: Record<Lang, CopySet> = {
     frTextInspectorTitle: 'Custom Text Layer',
     frTextBgOpacity: 'Box Opacity',
     frSelectFrameBarHint: 'Select a frame to set its Image / Video:',
+    srUploadObject: 'Upload Building / Object',
+    srAutoSlices: 'Auto Slices',
+    srManualCut: 'Custom Cut',
+    srTabCut: 'Cut & Rise',
+    srTabEffects: 'Effects (FX)',
+    srTabScene: 'Scene & BG',
+    srPresets: 'Quick Construction Presets',
+    srSliceCount: 'Number of Floor Pieces',
+    srManualCutsLabel: 'Custom Cuts',
+    srManualCutHint: 'Drag across the building at any angle (or draw a curve) to slice it—cuts stay 100% invisible once placed.',
+    srAutoSliceHint: 'Pieces start collapsed down and shoot upward rapidly—no visible cut lines on the building.',
+    srAnimStyle: 'Collapse & Rise Style',
+    srStyleTelescope: 'Telescope Up',
+    srStyleCompress: 'Push Down → Lift',
+    srStyleDrop: 'Drop & Stack',
+    srStyleWeave: 'Side Slide Rise',
+    srOrder: 'Rise Order',
+    srEasing: 'Motion Feel',
+    srRiseSpeed: 'Total Rise Speed',
+    srWaveOverlap: 'Rapid Wave Overlap',
+    srCollapseDepth: 'Collapse / Push Distance',
+    srClipAtGround: 'Emerge cleanly out of ground line',
+    srReverseExit: 'Collapse back down at end',
+    srShowGuides: 'Show edit handles while paused',
+    srEffectsHint: 'Combine multiple dust, smoke, sparks, shockwave, and impact effects together.',
+    srFxDust: 'Dust & Dirt Cloud Puff',
+    srFxSmoke: 'Hydraulic Smoke / Steam',
+    srFxSparks: 'Construction Welding Sparks',
+    srFxShockwave: 'Base Impact Shockwave Rings',
+    srFxSeamGlow: 'Glowing Cut Seam Flash',
+    srFxCameraShake: 'Impact Camera Shake',
+    srIntensity: 'Intensity',
+    srAutoCutoutObj: 'Auto-remove solid background from photo',
+    srObjectScale: 'Object Size',
+    srGroundLine: 'Ground Baseline Y',
+    srViewCollapsed: 'Collapsed (0s)',
+    srPlayRise: 'Play Rise',
+    srCutShape: 'Cut Line Shape',
+    srShapeStraight: 'Straight',
+    srShapeSlant: 'Angled / Slant',
+    srShapeAlternate: 'Alternating',
+    srShapeWave: 'Curved Wave',
+    srShapeZigzag: 'Zigzag',
+    srCutAngle: 'Cut Tilt Angle',
+    srConvertToCustom: 'Customize Each Cut Individually',
+    srCutToolLine: 'Angled Slash',
+    srCutToolFreehand: 'Freehand Curve',
+    srCutPosLabel: 'Height',
+    srCutTiltLabel: 'Tilt Angle',
+    srAddAngledCut: '+ Add Cut',
+    srTabSelect: '1. Select',
+    srSelectBuildingBtn: 'Select Object',
+    srStep1BgTitle: 'Step 1 · Remove Whole Image Background',
+    srStep2SelectTitle: 'Step 2 · Pick One Building / Object to Cut',
+    srToolMagicClick: 'Click Object',
+    srToolLasso: 'Lasso Trace',
+    srToolBox: 'Box Select',
+    srSelectHintClick: 'Click directly on any single building or object in the scene—only that object will be sliced and rise.',
+    srSelectHintLasso: 'Draw a freehand outline around the specific building you want to isolate and slice.',
+    srSelectHintBox: 'Drag a rectangle around the specific building or object you want to slice and animate.',
+    srKeepRestScene: 'Keep other buildings standing in scene',
+    srSoloSelected: 'Show selected object only (solo)',
+    srClearSelection: 'Use Whole Image',
+    srSelectedReady: '1 Object Isolated · Cuts apply only to it',
+    srProceedToCut: 'Done · Next →',
+    srWholeSceneActive: 'Whole image active · Click/Lasso any object to isolate it',
+    srStep1Short: '1. Select',
+    srStep2Short: '2. Move',
+    srStep3Short: '3. Slice',
+    srStep4Short: '4. Play',
+    srDoneNext: 'Done · Next →',
+    srDonePlay: 'Done · Play →',
+    srBackStep: '← Back',
+    srMoveHint: 'Drag the object directly on the canvas to move it, adjust size, background, or shadow.',
+    srResetPos: 'Reset Position',
+    srOptionalBgLabel: 'Remove Background (Optional)',
+    srOptionalShadowLabel: 'Show Shadow (Optional)',
+    srSelectedSize: 'Selected Object Size',
+    srMoveOffsetX: 'Move Left / Right',
+    srMoveOffsetY: 'Move Up / Down',
+    srStyleYtVideo: 'YouTube Video (16:9)',
+    srStyleYtShorts: 'YouTube Shorts (9:16)',
+    srAutoFitLabel: 'Video Style (Auto-Fit)',
   },
   ur: {
     brand: 'CutoutBatch',
@@ -632,10 +809,11 @@ export const COPY: Record<Lang, CopySet> = {
     navFlowTool: 'ڈایاگرام بی رول',
     navText3DTool: '3D روڈ ٹیکسٹ',
     navFramesTool: 'اسکرین فریمز',
+    navSliceRiseTool: 'بلڈنگ سلائس',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
-      'نیچے دیے گئے کسی بھی ٹول کارڈ پر کلک کر کے اسے کھولیں۔ پورے فولڈر سے بیک گراؤنڈ ہٹائیں، رنگ کے دھبے اینیمیٹ کریں، لائف سائیکل بی رول بنائیں، 3D روڈ ٹیکسٹ لگائیں یا ٹرانسپیرنٹ بیک گراؤنڈ پر اینیمیٹڈ اسکرین فریمز تیار کریں۔',
+      'نیچے دیے گئے کسی بھی ٹول کارڈ پر کلک کر کے اسے کھولیں۔ پورے فولڈر سے بیک گراؤنڈ ہٹائیں، رنگ کے دھبے اینیمیٹ کریں، لائف سائیکل بی رول بنائیں، 3D روڈ ٹیکسٹ لگائیں، ٹرانسپیرنٹ اسکرین فریمز بنائیں یا بلڈنگز کو پیسز میں کٹ کر کے مٹی اور دھماکہ خیز ایفیکٹس کے ساتھ اوپر اُٹھائیں۔',
     hubHeroMeta: '100% براؤزر میں پراسیسنگ · کوئی اپ لوڈ نہیں · فوری ڈاؤن لوڈ',
     openToolCta: 'ٹول کھولیں',
     card1Title: 'بلک بیک گراؤنڈ ریمور',
@@ -656,9 +834,13 @@ export const COPY: Record<Lang, CopySet> = {
     card4Meta: 'امیج اور ویڈیو · روڈ موڑ · ڈرون گراؤنڈ · 8 فونٹس',
     card5Title: 'اینیمیٹڈ اسکرین فریمز اسٹوڈیو',
     card5Desc:
-      'فل اسکرین پر بائیں، دائیں، اوپر، نیچے یا آہستہ ریویل ٹرانزیشن سے آنے والے امیج اور ویڈیو فریمز بنائیں۔ فریم کی ہائٹ، وڈتھ، لینتھ، ویڈیو زوم ان/آؤٹ، آٹو فل اور ٹرانسپیرنٹ بیک گراؤنڈ کے ساتھ۔',
-    card5Meta: 'ٹرانسپیرنٹ ڈیفالٹ · امیج و ویڈیو · زوم/آٹو فل · ٹیمپلیٹس',
-    capEyebrow: 'پانچ خاص ویڈیو اور گرافکس ٹولز',
+      'فل اسکرین پر بائیں، دائیں، اوپر، نیچے یا آہستہ ریویل ٹرانزیشن سے آنے والے امیج اور ویڈیو فریمز بنائیں۔ فریم کی ہائٹ، وڈتھ، لینتھ، زوم ان/آؤٹ، کسٹم ٹیکسٹ اور ٹرانسپیرنٹ بیک گراؤنڈ کے ساتھ۔',
+    card5Meta: 'ٹرانسپیرنٹ ڈیفالٹ · امیج و ویڈیو · زوم · ٹیکسٹ',
+    card6Title: 'بلڈنگ اور آبجیکٹ سلائس رائز اینیمیٹر',
+    card6Desc:
+      'کسی بھی بلڈنگ (جیسے برج خلیفہ)، سٹرکچر یا آبجیکٹ کو 2 سے 40 پیسز میں کٹ کریں یا خود کٹ لائن لگائیں—سب نیچے دب کر ٹائم لائن چلتے ہی تیزی سے اوپر آئیں گے مٹی کے بادل، دھوئیں، چنگاریوں اور کیمرہ شیک ایفیکٹس کے ساتھ۔',
+    card6Meta: '2–40 فلور سلائسز · مینوئل کٹ · مٹی و اسپارک FX · ویڈیو',
+    capEyebrow: 'چھ خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:
@@ -934,5 +1116,88 @@ export const COPY: Record<Lang, CopySet> = {
     frTextInspectorTitle: 'کسٹم ٹیکسٹ لیئر',
     frTextBgOpacity: 'باکس شفافیت',
     frSelectFrameBarHint: 'فریم منتخب کر کے امیج یا ویڈیو لگائیں:',
+    srUploadObject: 'بلڈنگ / آبجیکٹ اپ لوڈ کریں',
+    srAutoSlices: 'آٹو پیسز',
+    srManualCut: 'کسٹم / ٹیڑھا کٹ',
+    srTabCut: 'کٹ اور رائز',
+    srTabEffects: 'ایفیکٹس (FX)',
+    srTabScene: 'سین اور BG',
+    srPresets: 'فوری بلڈنگ پری سیٹس',
+    srSliceCount: 'فلور پیسز کی تعداد',
+    srManualCutsLabel: 'اپنے کٹس (سیدھے یا ٹیڑھے)',
+    srManualCutHint: 'بلڈنگ پر کسی بھی زاویے سے ڈریگ کر کے ٹیڑھا یا فری ہینڈ کٹ لگائیں — کٹ کی کوئی لائن نظر نہیں آئے گی۔',
+    srAutoSliceHint: 'تمام پیسز نیچے سے تیزی سے اوپر آئیں گے — کٹ کی جگہ کوئی لائن نظر نہیں آئے گی۔',
+    srAnimStyle: 'اوپر آنے کا انداز',
+    srStyleTelescope: 'نیچے سے تیزی سے اوپر',
+    srStyleCompress: 'دب کر اوپر اُٹھیں',
+    srStyleDrop: 'اوپر سے گر کر جڑیں',
+    srStyleWeave: 'سائیڈ سلائیڈ رائز',
+    srOrder: 'ترتیب',
+    srEasing: 'رفتار کا احساس',
+    srRiseSpeed: 'اوپر آنے کا دورانیہ',
+    srWaveOverlap: 'تیز ویو رفتار',
+    srCollapseDepth: 'نیچے دبانے کا فاصلہ',
+    srClipAtGround: 'زمین کی لائن سے صاف باہر نکلیں',
+    srReverseExit: 'آخر میں واپس نیچے جائیں',
+    srShowGuides: 'ایڈیٹنگ کے لیے ہینڈلز دکھائیں',
+    srEffectsHint: 'مٹی کے بادل، دھواں، چنگاریاں، شاک ویو اور کیمرہ شیک ایک ساتھ ملا کر لگائیں۔',
+    srFxDust: 'مٹی اور گرد کا ہلکا ایفیکٹ (Dust)',
+    srFxSmoke: 'بھاپ اور دھوئیں کے بادل (Smoke)',
+    srFxSparks: 'ویلڈنگ چنگاریاں (Sparks)',
+    srFxShockwave: 'زمینی شاک ویو رنگز',
+    srFxSeamGlow: 'کٹ لائن پر روشن فلیش',
+    srFxCameraShake: 'کیمرہ امپیکٹ شیک',
+    srIntensity: 'شدت',
+    srAutoCutoutObj: 'تصویر کا بیک گراؤنڈ خودکار صاف کریں',
+    srObjectScale: 'آبجیکٹ کا سائز',
+    srGroundLine: 'زمین کی لائن (Ground Y)',
+    srViewCollapsed: 'نیچے دبا ہوا (0s)',
+    srPlayRise: 'اوپر اُٹھتا دیکھیں',
+    srCutShape: 'کٹ کا اسٹائل / شکل',
+    srShapeStraight: 'سیدھا',
+    srShapeSlant: 'ٹیڑھا (Slant)',
+    srShapeAlternate: 'الٹ پلٹ ٹیڑھا',
+    srShapeWave: 'لہر دار (Wave)',
+    srShapeZigzag: 'زگ زیگ',
+    srCutAngle: 'کٹ کا جھکاؤ (Angle)',
+    srConvertToCustom: 'ہر کٹ کو الگ الگ کسٹمائز کریں',
+    srCutToolLine: 'ٹیڑھی کٹ لائن',
+    srCutToolFreehand: 'فری ہینڈ کرو کٹ',
+    srCutPosLabel: 'جگہ',
+    srCutTiltLabel: 'زاویہ',
+    srAddAngledCut: '+ نیا کٹ',
+    srTabSelect: '1. سلیکٹ',
+    srSelectBuildingBtn: 'آبجیکٹ سلیکٹ',
+    srStep1BgTitle: 'مرحلہ 1 · پوری تصویر کا بیک گراؤنڈ ریموو کریں',
+    srStep2SelectTitle: 'مرحلہ 2 · صرف ایک بلڈنگ / آبجیکٹ سلیکٹ کریں',
+    srToolMagicClick: 'کلک سلیکٹ',
+    srToolLasso: 'لا سو ڈرا',
+    srToolBox: 'باکس سلیکٹ',
+    srSelectHintClick: 'پوری تصویر میں کسی ایک بلڈنگ یا آبجیکٹ پر کلک کریں — صرف اسی کے کٹس لگیں گے اور وہی اوپر آئے گی۔',
+    srSelectHintLasso: 'جس مخصوص بلڈنگ کو کٹ کرنا ہے اس کے گرد فری ہینڈ گھیرا ڈرا کریں۔',
+    srSelectHintBox: 'مخصوص بلڈنگ یا آبجیکٹ کے گرد باکس ڈریگ کر کے اسے الگ سلیکٹ کریں۔',
+    srKeepRestScene: 'باقی بلڈنگز سین میں کھڑی رکھیں',
+    srSoloSelected: 'صرف سلیکٹ کی گئی بلڈنگ دکھائیں',
+    srClearSelection: 'پوری تصویر رکھیں',
+    srSelectedReady: '1 آبجیکٹ سلیکٹ ہو گیا · اب صرف اسی کے کٹس لگیں گے',
+    srProceedToCut: 'ڈن · اگلا مرحلہ →',
+    srWholeSceneActive: 'پوری تصویر سلیکٹ ہے · کسی ایک آبجیکٹ پر کلک یا گھیرا لگائیں',
+    srStep1Short: '1. سلیکٹ',
+    srStep2Short: '2. موو / سیٹ',
+    srStep3Short: '3. سلائس',
+    srStep4Short: '4. پلے',
+    srDoneNext: 'ڈن · اگلا مرحلہ →',
+    srDonePlay: 'ڈن · پلے کریں →',
+    srBackStep: '← واپس',
+    srMoveHint: 'آبجیکٹ کو کینوس پر ماؤس سے ڈریگ کر کے اپنی جگہ سیٹ کریں، سائز، بیک گراؤنڈ یا شیڈو آن/آف کریں۔',
+    srResetPos: 'جگہ ری سیٹ',
+    srOptionalBgLabel: 'بیک گراؤنڈ ریموو کریں (اختیاری)',
+    srOptionalShadowLabel: 'شیڈو دکھائیں (اختیاری)',
+    srSelectedSize: 'سلیکٹ آبجیکٹ کا سائز',
+    srMoveOffsetX: 'بائیں / دائیں موو',
+    srMoveOffsetY: 'اوپر / نیچے موو',
+    srStyleYtVideo: 'یوٹیوب ویڈیو (16:9)',
+    srStyleYtShorts: 'یوٹیوب شارٹس (9:16)',
+    srAutoFitLabel: 'ویڈیو سائز (آٹو فٹ)',
   },
 };

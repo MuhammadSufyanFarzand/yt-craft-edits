@@ -6,11 +6,14 @@ import { renderFlowFrame } from '../lib/flowEngine';
 import { FLOW_TEMPLATES } from '../lib/flowTemplates';
 import { drawSampleRocket } from '../lib/sampleCartoons';
 import { renderFramesScene } from '../lib/framesEngine';
+import { renderSliceRiseFrame } from '../lib/sliceriseEngine';
+import { getSliceSampleImage } from '../lib/sliceriseSamples';
 import { renderText3DScene } from '../lib/text3dEngine';
 import { renderText3DSampleDataUrl } from '../lib/text3dSamples';
 import { BRollItem, DEFAULT_BROLL_CONFIG } from '../types/broll';
 import { DEFAULT_FLOW_CONFIG } from '../types/flow';
 import { DEFAULT_FRAMES_CONFIG, FRAME_TEMPLATES } from '../types/frames';
+import { DEFAULT_SLICE_CONFIG } from '../types/slicerise';
 import { createDefaultText3DLayer } from '../types/text3d';
 
 /**
@@ -448,5 +451,77 @@ export function FramesCardPreview() {
     </div>
   );
 }
+
+/**
+ * Live procedural visual preview for Tool Card 6: Building & Object Slice-Rise Animator.
+ * Renders the 25-floor Burj skyscraper mid-rise with sandy dust clouds & shockwave rings.
+ */
+export function SliceRiseCardPreview() {
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+
+  useEffect(() => {
+    let cancelled = false;
+    const render = () => {
+      const tower = getSliceSampleImage('burj-tower');
+      const canvas = document.createElement('canvas');
+      canvas.width = 760;
+      canvas.height = 428;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
+      renderSliceRiseFrame(
+        ctx,
+        canvas.width,
+        canvas.height,
+        tower,
+        {
+          ...DEFAULT_SLICE_CONFIG,
+          sliceCount: 25,
+          showCutGuides: false,
+          bgMode: 'gradient',
+          bgGradientId: 'dubai-sky',
+        },
+        1.95,
+        { isRecording: true }
+      );
+      if (!cancelled) {
+        setPreviewUrl(canvas.toDataURL('image/png'));
+      }
+    };
+    const t = setTimeout(render, 100);
+    render();
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, []);
+
+  return (
+    <div className="relative h-56 w-full bg-sky-100 overflow-hidden border-b border-slate-200">
+      {previewUrl && (
+        <img
+          src={previewUrl}
+          alt="25-floor sliced skyscraper rising with dust cloud effect preview"
+          draggable={false}
+          className="w-full h-full object-cover"
+        />
+      )}
+
+      {/* Subtle mini slice & FX indicator strip */}
+      <div
+        className="absolute inset-x-3 bottom-3 bg-white/95 border border-slate-200 rounded-md px-2.5 py-1.5 flex items-center justify-between gap-2"
+        dir="ltr"
+      >
+        <span className="text-[10px] font-mono tabular-nums text-slate-600">
+          25 Floors · Dust + Smoke + Shake
+        </span>
+        <span className="text-[10px] font-mono tabular-nums text-blue-600 font-semibold">
+          1080p
+        </span>
+      </div>
+    </div>
+  );
+}
+
 
 
