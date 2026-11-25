@@ -402,7 +402,7 @@ export interface CopySet {
 
 export const COPY: Record<Lang, CopySet> = {
   en: {
-    brand: 'CutoutBatch',
+    brand: 'YT Craft Edits',
     navAllTools: 'All Tools',
     navBgTool: 'Background Remover',
     navBRollTool: 'B-Roll Blotches',
@@ -802,7 +802,7 @@ export const COPY: Record<Lang, CopySet> = {
     srAutoFitLabel: 'Video Style (Auto-Fit)',
   },
   ur: {
-    brand: 'CutoutBatch',
+    brand: 'وائی ٹی کرافٹ ایڈٹس',
     navAllTools: 'تمام ٹولز',
     navBgTool: 'بیک گراؤنڈ ریمور',
     navBRollTool: 'دھبے بی رول',

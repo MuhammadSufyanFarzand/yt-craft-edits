@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { BrandLogo } from './components/BrandLogo';
 import { BRollStudio } from './components/broll/BRollStudio';
 import { FlowStudio } from './components/flow/FlowStudio';
 import { FramesStudio } from './components/frames/FramesStudio';
@@ -32,6 +33,13 @@ export default function App() {
   const copy = COPY[lang];
   const isRtl = lang === 'ur';
 
+  useEffect(() => {
+    document.title =
+      lang === 'ur'
+        ? `${copy.brand} — ویڈیو اور بی رول اسٹوڈیو`
+        : `${copy.brand} — Creator Video & B-Roll Studio`;
+  }, [lang, copy.brand]);
+
   const openView = (view: ActiveView) => {
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -45,9 +53,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => openView('hub')}
-            className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {copy.brand}
+            <BrandLogo className="w-8 h-8 shadow-xs rounded-[9px]" />
+            <span>{copy.brand}</span>
           </button>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
@@ -510,8 +519,11 @@ export default function App() {
       {/* Quiet Footer */}
       <footer className="bg-white border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-bold text-slate-900 text-sm">{copy.brand}</span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <BrandLogo className="w-5 h-5" />
+              <span>{copy.brand}</span>
+            </span>
             <span aria-hidden="true">·</span>
             <span>{copy.footerNote}</span>
           </div>
