@@ -409,9 +409,8 @@ export const StudioWorkspace = forwardRef<StudioWorkspaceHandle, StudioWorkspace
           ref={folderInputRef}
           type="file"
           multiple
-          // @ts-expect-error webkitdirectory is supported across desktop browsers
           webkitdirectory=""
-          directory=""
+          {...({ directory: '' } as Record<string, string>)}
           onChange={handleFolderInputChange}
           className="hidden"
         />

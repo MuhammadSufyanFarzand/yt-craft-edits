@@ -6,11 +6,13 @@ import { renderFlowFrame } from '../lib/flowEngine';
 import { FLOW_TEMPLATES } from '../lib/flowTemplates';
 import { drawSampleRocket } from '../lib/sampleCartoons';
 import { renderFramesScene } from '../lib/framesEngine';
+import { renderChartFrame } from '../lib/chartsEngine';
 import { renderSliceRiseFrame } from '../lib/sliceriseEngine';
 import { getSliceSampleImage } from '../lib/sliceriseSamples';
 import { renderText3DScene } from '../lib/text3dEngine';
 import { renderText3DSampleDataUrl } from '../lib/text3dSamples';
 import { BRollItem, DEFAULT_BROLL_CONFIG } from '../types/broll';
+import { createDefaultChartConfig } from '../types/charts';
 import { DEFAULT_FLOW_CONFIG } from '../types/flow';
 import { DEFAULT_FRAMES_CONFIG, FRAME_TEMPLATES } from '../types/frames';
 import { DEFAULT_SLICE_CONFIG } from '../types/slicerise';
@@ -517,6 +519,63 @@ export function SliceRiseCardPreview() {
         </span>
         <span className="text-[10px] font-mono tabular-nums text-blue-600 font-semibold">
           1080p
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Live procedural visual preview for Tool Card 7: Animated Graphs & Data Charts Studio.
+ * Renders the rising 10,000 vs 90,000 bar chart with badges & live numbers.
+ */
+export function ChartsCardPreview() {
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+
+  useEffect(() => {
+    let cancelled = false;
+    const render = () => {
+      const cfg = createDefaultChartConfig('16:9');
+      const canvas = document.createElement('canvas');
+      canvas.width = 760;
+      canvas.height = 428;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
+      renderChartFrame(ctx, canvas.width, canvas.height, cfg, 4.2, { isRecording: true });
+      if (!cancelled) {
+        setPreviewUrl(canvas.toDataURL('image/png'));
+      }
+    };
+    const t = setTimeout(render, 100);
+    render();
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, []);
+
+  return (
+    <div className="relative h-56 w-full bg-slate-950 overflow-hidden border-b border-slate-200">
+      {previewUrl && (
+        <img
+          src={previewUrl}
+          alt="Animated 10,000 vs 90,000 rising bar graph with bar badges preview"
+          draggable={false}
+          className="w-full h-full object-cover"
+        />
+      )}
+
+      {/* Subtle mini timeline readout strip */}
+      <div
+        className="absolute inset-x-3 bottom-3 bg-white/95 border border-slate-200 rounded-md px-2.5 py-1.5 flex items-center justify-between gap-2"
+        dir="ltr"
+      >
+        <span className="text-[10px] font-mono tabular-nums text-slate-700">
+          10,000 vs 90,000 · Bar / Race / Line / Donut
+        </span>
+        <span className="text-[10px] font-mono tabular-nums text-blue-600 font-semibold">
+          16:9 · 9:16
         </span>
       </div>
     </div>

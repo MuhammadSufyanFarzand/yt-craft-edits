@@ -10,6 +10,7 @@ export interface CopySet {
   navText3DTool: string;
   navFramesTool: string;
   navSliceRiseTool: string;
+  navChartsTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -39,6 +40,10 @@ export interface CopySet {
   card6Title: string;
   card6Desc: string;
   card6Meta: string;
+  // Tool Card 7: Animated Graphs & Data Charts Studio
+  card7Title: string;
+  card7Desc: string;
+  card7Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -398,6 +403,71 @@ export interface CopySet {
   srStyleYtVideo: string;
   srStyleYtShorts: string;
   srAutoFitLabel: string;
+  // Animated Graphs & Data Charts Studio
+  chTabData: string;
+  chTabStyle: string;
+  chTabMotion: string;
+  chGraphType: string;
+  chTypeBarV: string;
+  chTypeBarH: string;
+  chTypeLine: string;
+  chTypeArea: string;
+  chTypeDonut: string;
+  chTypeVersus: string;
+  chStagesTitle: string;
+  chAddStage: string;
+  chStageName: string;
+  chStageTime: string;
+  chCategoriesTitle: string;
+  chAddCategory: string;
+  chStartVal: string;
+  chTargetVal: string;
+  chStageVal: string;
+  chUploadBarImg: string;
+  chChangeBarImg: string;
+  chRemoveBarImg: string;
+  chBarColor: string;
+  chChartTitle: string;
+  chChartSubtitle: string;
+  chShowTitle: string;
+  chShowStageBadge: string;
+  chNumberFormat: string;
+  chPrefix: string;
+  chSuffix: string;
+  chScaleMode: string;
+  chScaleOverall: string;
+  chScaleDynamic: string;
+  chScaleCustom: string;
+  chCustomMax: string;
+  chImageSettings: string;
+  chImgPlaceTip: string;
+  chImgPlaceInside: string;
+  chImgPlaceAxis: string;
+  chImgShapeCircle: string;
+  chImgShapeRounded: string;
+  chImgShapeSquare: string;
+  chImgSize: string;
+  chBarRadius: string;
+  chBarWidth: string;
+  chLineWidth: string;
+  chValueSize: string;
+  chShowNumbers: string;
+  chShowGrid: string;
+  chShowAxes: string;
+  chShowLegend: string;
+  chBarGradient: string;
+  chBarShadow: string;
+  chAutoSortRace: string;
+  chEasingLabel: string;
+  chStaggerDelay: string;
+  chAddKeyframeHere: string;
+  chTimelineHint: string;
+  chBgDark: string;
+  chBgLight: string;
+  chComparisonCount: string;
+  chClickToEditHint: string;
+  chEditingTitleBanner: string;
+  chEditingStageBanner: string;
 }
 
 export const COPY: Record<Lang, CopySet> = {
@@ -410,6 +480,7 @@ export const COPY: Record<Lang, CopySet> = {
     navText3DTool: '3D Road Text',
     navFramesTool: 'Screen Frames',
     navSliceRiseTool: 'Slice & Rise',
+    navChartsTool: 'Animated Graphs',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
@@ -440,7 +511,11 @@ export const COPY: Record<Lang, CopySet> = {
     card6Desc:
       'Cut any skyscraper, tower, or object into 2–40 floors (or click custom cut lines), push pieces down to the base, and animate them rapidly rising upward with dust clouds, smoke, sparks, shockwaves, and camera shake.',
     card6Meta: '2–40 Floor Slices · Click-to-Cut · Dust & Sparks FX · Video',
-    capEyebrow: 'Six Focused Production Tools',
+    card7Title: 'Animated Graphs & Data Charts Studio',
+    card7Desc:
+      'Animate rising and falling bar charts, bar races, line/area trends, donuts, and VS comparisons on a multi-stage timeline. Set custom target numbers (like 10,000 vs 90,000), customize colors, add images inside each bar, and export in YouTube 16:9 or Shorts 9:16.',
+    card7Meta: 'Bar · Race · Line · Donut · Bar Images · 16:9 & Shorts',
+    capEyebrow: 'Seven Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -800,6 +875,70 @@ export const COPY: Record<Lang, CopySet> = {
     srStyleYtVideo: 'YouTube Video (16:9)',
     srStyleYtShorts: 'YouTube Shorts (9:16)',
     srAutoFitLabel: 'Video Style (Auto-Fit)',
+    chTabData: 'Data & Bars',
+    chTabStyle: 'Numbers & Style',
+    chTabMotion: 'Motion & BG',
+    chGraphType: 'Graph Type',
+    chTypeBarV: 'Bar Chart',
+    chTypeBarH: 'Bar Race',
+    chTypeLine: 'Line Graph',
+    chTypeArea: 'Area Chart',
+    chTypeDonut: 'Donut / Pie',
+    chTypeVersus: 'VS Meter',
+    chStagesTitle: 'Timeline Stages (Rise / Fall)',
+    chAddStage: '+ Add Stage',
+    chStageName: 'Stage Label',
+    chStageTime: 'Time (s)',
+    chCategoriesTitle: 'Categories / Bars',
+    chAddCategory: '+ Add Bar / Category',
+    chStartVal: 'Start',
+    chTargetVal: 'Target',
+    chStageVal: 'Value',
+    chUploadBarImg: 'Add Image',
+    chChangeBarImg: 'Change Img',
+    chRemoveBarImg: 'Remove',
+    chBarColor: 'Bar Color',
+    chChartTitle: 'Chart Title',
+    chChartSubtitle: 'Subtitle',
+    chShowTitle: 'Show Title',
+    chShowStageBadge: 'Show Stage Badge',
+    chNumberFormat: 'Number Format',
+    chPrefix: 'Prefix (e.g. $)',
+    chSuffix: 'Suffix (e.g. %)',
+    chScaleMode: 'Y-Axis / Scale Mode',
+    chScaleOverall: 'Proportional Max',
+    chScaleDynamic: 'Dynamic Auto-Zoom',
+    chScaleCustom: 'Custom Max',
+    chCustomMax: 'Custom Axis Max',
+    chImageSettings: 'Bar Image & Icon Placement',
+    chImgPlaceTip: 'Top / Tip',
+    chImgPlaceInside: 'Inside Bar',
+    chImgPlaceAxis: 'Axis Label',
+    chImgShapeCircle: 'Circle',
+    chImgShapeRounded: 'Rounded',
+    chImgShapeSquare: 'Square',
+    chImgSize: 'Image Size',
+    chBarRadius: 'Bar Corner Radius',
+    chBarWidth: 'Bar Thickness',
+    chLineWidth: 'Line Thickness',
+    chValueSize: 'Number Text Size',
+    chShowNumbers: 'Live Counting Numbers',
+    chShowGrid: 'Gridlines',
+    chShowAxes: 'Axis Labels',
+    chShowLegend: 'Legend',
+    chBarGradient: 'Gradient Gloss',
+    chBarShadow: 'Soft Shadow',
+    chAutoSortRace: 'Auto-Sort Bar Race',
+    chEasingLabel: 'Animation Easing',
+    chStaggerDelay: 'Stagger Delay Between Bars',
+    chAddKeyframeHere: '+ Add Stage Here',
+    chTimelineHint: 'Click any text, bar, or badge on the chart to edit it · Drag stages to re-time.',
+    chBgDark: 'Cinema Dark',
+    chBgLight: 'Studio Light',
+    chComparisonCount: 'Number of Comparisons',
+    chClickToEditHint: 'Tip: Click any bar, label, number, or title on the preview to jump straight to editing it.',
+    chEditingTitleBanner: 'Editing Chart Title & Subtitle',
+    chEditingStageBanner: 'Editing Timeline Stage',
   },
   ur: {
     brand: 'وائی ٹی کرافٹ ایڈٹس',
@@ -810,6 +949,7 @@ export const COPY: Record<Lang, CopySet> = {
     navText3DTool: '3D روڈ ٹیکسٹ',
     navFramesTool: 'اسکرین فریمز',
     navSliceRiseTool: 'بلڈنگ سلائس',
+    navChartsTool: 'اینیمیٹڈ گرافز',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
@@ -840,7 +980,11 @@ export const COPY: Record<Lang, CopySet> = {
     card6Desc:
       'کسی بھی بلڈنگ (جیسے برج خلیفہ)، سٹرکچر یا آبجیکٹ کو 2 سے 40 پیسز میں کٹ کریں یا خود کٹ لائن لگائیں—سب نیچے دب کر ٹائم لائن چلتے ہی تیزی سے اوپر آئیں گے مٹی کے بادل، دھوئیں، چنگاریوں اور کیمرہ شیک ایفیکٹس کے ساتھ۔',
     card6Meta: '2–40 فلور سلائسز · مینوئل کٹ · مٹی و اسپارک FX · ویڈیو',
-    capEyebrow: 'چھ خاص ویڈیو اور گرافکس ٹولز',
+    card7Title: 'اینیمیٹڈ گرافز اور ڈیٹا چارٹس اسٹوڈیو',
+    card7Desc:
+      'ٹائم لائن پر بڑھتے اور کم ہوتے بار گرافز، بار ریس، لائن، ایریا، ڈونٹ اور مقابلہ گراف بنائیں۔ ہر پٹی کا ٹارگٹ نمبر (مثلاً 10,000 اور 90,000)، کلر اور تصویر سیٹ کریں اور یوٹیوب 16:9 یا شارٹس 9:16 ویڈیو ایکسپورٹ کریں۔',
+    card7Meta: 'بار · ریس · لائن · ڈونٹ · پٹی امیج · 16:9 و شارٹس',
+    capEyebrow: 'سات خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:
@@ -1199,5 +1343,69 @@ export const COPY: Record<Lang, CopySet> = {
     srStyleYtVideo: 'یوٹیوب ویڈیو (16:9)',
     srStyleYtShorts: 'یوٹیوب شارٹس (9:16)',
     srAutoFitLabel: 'ویڈیو سائز (آٹو فٹ)',
+    chTabData: 'ڈیٹا اور پٹیاں',
+    chTabStyle: 'نمبرز اور اسٹائل',
+    chTabMotion: 'موشن و بیک گراؤنڈ',
+    chGraphType: 'گراف کی قسم',
+    chTypeBarV: 'بار گراف',
+    chTypeBarH: 'بار ریس',
+    chTypeLine: 'لائن گراف',
+    chTypeArea: 'ایریا گراف',
+    chTypeDonut: 'ڈونٹ / پائی',
+    chTypeVersus: 'مقابلہ (VS)',
+    chStagesTitle: 'ٹائم لائن مراحل (بڑھنا / کم ہونا)',
+    chAddStage: '+ نیا مرحلہ',
+    chStageName: 'مرحلے کا نام',
+    chStageTime: 'وقت (سیکنڈ)',
+    chCategoriesTitle: 'کیٹگریز / پٹیاں',
+    chAddCategory: '+ نئی پٹی شامل کریں',
+    chStartVal: 'شروع نمبر',
+    chTargetVal: 'ٹارگٹ نمبر',
+    chStageVal: 'نمبر',
+    chUploadBarImg: 'تصویر لگائیں',
+    chChangeBarImg: 'تصویر بدلیں',
+    chRemoveBarImg: 'ہٹائیں',
+    chBarColor: 'پٹی کا رنگ',
+    chChartTitle: 'گراف کا عنوان',
+    chChartSubtitle: 'ذیلی عنوان',
+    chShowTitle: 'عنوان دکھائیں',
+    chShowStageBadge: 'مرحلہ بیج دکھائیں',
+    chNumberFormat: 'نمبر کا فارمیٹ',
+    chPrefix: 'شروع علامت (مثلاً $)',
+    chSuffix: 'آخری علامت (مثلاً %)',
+    chScaleMode: 'اسکیل موڈ',
+    chScaleOverall: 'ٹارگٹ کے مطابق',
+    chScaleDynamic: 'خودکار زوم',
+    chScaleCustom: 'کسٹم حد',
+    chCustomMax: 'زیادہ سے زیادہ حد',
+    chImageSettings: 'پٹی پر تصویر کی سیٹنگ',
+    chImgPlaceTip: 'پٹی کے اوپر',
+    chImgPlaceInside: 'پٹی کے اندر',
+    chImgPlaceAxis: 'نام کے ساتھ',
+    chImgShapeCircle: 'گول',
+    chImgShapeRounded: 'راؤنڈڈ',
+    chImgShapeSquare: 'چوکور',
+    chImgSize: 'تصویر کا سائز',
+    chBarRadius: 'کونوں کی گولائی',
+    chBarWidth: 'پٹی کی چوڑائی',
+    chLineWidth: 'لائن کی موٹائی',
+    chValueSize: 'نمبروں کا سائز',
+    chShowNumbers: 'لائیو نمبرز دکھائیں',
+    chShowGrid: 'گرڈ لائنز',
+    chShowAxes: 'ایکسس لیبلز',
+    chShowLegend: 'لیجنڈ دکھائیں',
+    chBarGradient: 'چمکدار گریڈینٹ',
+    chBarShadow: 'ہلکا شیڈو',
+    chAutoSortRace: 'خودکار بار ریس ترتیب',
+    chEasingLabel: 'رفتار کا انداز',
+    chStaggerDelay: 'پٹیوں کے درمیان وقفہ',
+    chAddKeyframeHere: '+ یہاں مرحلہ لگائیں',
+    chTimelineHint: 'گراف پر کسی بھی ٹیکسٹ، پٹی یا تصویر پر کلک کر کے سیدھا ایڈٹ کریں۔',
+    chBgDark: 'سینیما ڈارک',
+    chBgLight: 'اسٹوڈیو لائٹ',
+    chComparisonCount: 'کمپیریزن کی تعداد (پٹیاں)',
+    chClickToEditHint: 'ٹپ: گراف میں جس بھی پٹی، نمبر یا ٹیکسٹ پر کلک کریں گے وہ سائیڈ میں فوراً ایڈٹ کے لیے کھل جائے گا۔',
+    chEditingTitleBanner: 'گراف کا عنوان ایڈٹ ہو رہا ہے',
+    chEditingStageBanner: 'ٹائم لائن مرحلہ ایڈٹ ہو رہا ہے',
   },
 };

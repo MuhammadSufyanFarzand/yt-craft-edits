@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
 import { BRollStudio } from './components/broll/BRollStudio';
+import { ChartsStudio } from './components/charts/ChartsStudio';
 import { FlowStudio } from './components/flow/FlowStudio';
 import { FramesStudio } from './components/frames/FramesStudio';
 import { SliceRiseStudio } from './components/slicerise/SliceRiseStudio';
@@ -10,6 +11,7 @@ import { Text3DStudio } from './components/text3d/Text3DStudio';
 import {
   BgRemoverCardPreview,
   BRollCardPreview,
+  ChartsCardPreview,
   FlowDiagramCardPreview,
   FramesCardPreview,
   SliceRiseCardPreview,
@@ -24,7 +26,8 @@ type ActiveView =
   | 'flow-diagram'
   | 'text-3d'
   | 'screen-frames'
-  | 'slice-rise';
+  | 'slice-rise'
+  | 'animated-charts';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
@@ -84,17 +87,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => openView('flow-diagram')}
-              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'flow-diagram'
-                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {copy.navFlowTool}
-            </button>
-            <button
-              type="button"
               onClick={() => openView('screen-frames')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'screen-frames'
@@ -115,16 +107,27 @@ export default function App() {
             >
               {copy.navSliceRiseTool}
             </button>
+            <button
+              type="button"
+              onClick={() => openView('animated-charts')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'animated-charts'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navChartsTool}
+            </button>
           </nav>
 
           <div className="shrink-0">
             {activeView === 'hub' ? (
               <button
                 type="button"
-                onClick={() => openView('slice-rise')}
+                onClick={() => openView('animated-charts')}
                 className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {copy.navSliceRiseTool}
+                {copy.navChartsTool}
               </button>
             ) : (
               <button
@@ -349,6 +352,38 @@ export default function App() {
                       </div>
                     </div>
                   </button>
+
+                  {/* Card 7: Animated Graphs & Data Charts Studio */}
+                  <button
+                    type="button"
+                    onClick={() => openView('animated-charts')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <ChartsCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card7Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card7Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card7Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </section>
@@ -511,6 +546,27 @@ export default function App() {
               </div>
 
               <SliceRiseStudio lang={lang} onChangeLang={setLang} copy={copy} />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 7: Animated Graphs & Data Charts Studio */}
+        {activeView === 'animated-charts' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card7Title}</span>
+              </div>
+
+              <ChartsStudio lang={lang} onChangeLang={setLang} copy={copy} />
             </div>
           </section>
         )}
