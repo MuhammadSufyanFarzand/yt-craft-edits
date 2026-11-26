@@ -7,6 +7,7 @@ import { ChartsStudio } from './components/charts/ChartsStudio';
 import { FlowStudio } from './components/flow/FlowStudio';
 import { FramesStudio } from './components/frames/FramesStudio';
 import { MapNetworkStudio } from './components/mapnetwork/MapNetworkStudio';
+import { MotionIconsStudio } from './components/motionicons/MotionIconsStudio';
 import { SliceRiseStudio } from './components/slicerise/SliceRiseStudio';
 import { StudioWorkspace } from './components/StudioWorkspace';
 import { Text3DStudio } from './components/text3d/Text3DStudio';
@@ -18,6 +19,7 @@ import {
   FlowDiagramCardPreview,
   FramesCardPreview,
   MapNetworkCardPreview,
+  MotionIconsCardPreview,
   SliceRiseCardPreview,
   Text3DCardPreview,
 } from './components/ToolCardPreviews';
@@ -33,7 +35,8 @@ type ActiveView =
   | 'slice-rise'
   | 'animated-charts'
   | 'animated-calendar'
-  | 'map-network';
+  | 'map-network'
+  | 'motion-icons';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
@@ -82,17 +85,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => openView('slice-rise')}
-              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'slice-rise'
-                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {copy.navSliceRiseTool}
-            </button>
-            <button
-              type="button"
               onClick={() => openView('animated-charts')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'animated-charts'
@@ -124,16 +116,27 @@ export default function App() {
             >
               {copy.navMapTool}
             </button>
+            <button
+              type="button"
+              onClick={() => openView('motion-icons')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'motion-icons'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navIconsTool}
+            </button>
           </nav>
 
           <div className="shrink-0">
             {activeView === 'hub' ? (
               <button
                 type="button"
-                onClick={() => openView('map-network')}
+                onClick={() => openView('motion-icons')}
                 className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {copy.navMapTool}
+                {copy.navIconsTool}
               </button>
             ) : (
               <button
@@ -454,6 +457,38 @@ export default function App() {
                       </div>
                     </div>
                   </button>
+
+                  {/* Card 10: 3D Motion Icons Studio (1,670+ Icons) */}
+                  <button
+                    type="button"
+                    onClick={() => openView('motion-icons')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <MotionIconsCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card10Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card10Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card10Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </section>
@@ -679,6 +714,27 @@ export default function App() {
               </div>
 
               <MapNetworkStudio lang={lang} onChangeLang={setLang} copy={copy} />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 10: 3D Motion Icons Studio (1,670+ Icons) */}
+        {activeView === 'motion-icons' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card10Title}</span>
+              </div>
+
+              <MotionIconsStudio lang={lang} onChangeLang={setLang} copy={copy} />
             </div>
           </section>
         )}

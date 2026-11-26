@@ -9,6 +9,7 @@ import { renderFramesScene } from '../lib/framesEngine';
 import { renderCalendarFrame } from '../lib/calendarEngine';
 import { renderChartFrame } from '../lib/chartsEngine';
 import { renderMapNetworkFrame } from '../lib/mapNetworkEngine';
+import { renderMotionIconFrame } from '../lib/motionIconsEngine';
 import { renderSliceRiseFrame } from '../lib/sliceriseEngine';
 import { getSliceSampleImage } from '../lib/sliceriseSamples';
 import { renderText3DScene } from '../lib/text3dEngine';
@@ -17,6 +18,7 @@ import { BRollItem, DEFAULT_BROLL_CONFIG } from '../types/broll';
 import { createDefaultCalendarConfig } from '../types/calendar';
 import { createDefaultChartConfig } from '../types/charts';
 import { createDefaultMapNetworkConfig } from '../types/mapnetwork';
+import { createDefaultMotionIconConfig } from '../types/motionicons';
 import { DEFAULT_FLOW_CONFIG } from '../types/flow';
 import { DEFAULT_FRAMES_CONFIG, FRAME_TEMPLATES } from '../types/frames';
 import { DEFAULT_SLICE_CONFIG } from '../types/slicerise';
@@ -698,6 +700,150 @@ export function MapNetworkCardPreview() {
     </div>
   );
 }
+
+/**
+ * Live procedural visual preview for Tool Card 10: 3D Motion Icons Studio (1,670+ Icons).
+ * Composites 3 gleaming extruded 3D icons (Question Mark, Warning Triangle, Magnifying Zoom) over a sleek dark studio backdrop.
+ */
+export function MotionIconsCardPreview() {
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+
+  useEffect(() => {
+    let cancelled = false;
+    const render = () => {
+      const w = 760;
+      const h = 428;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Dark studio gradient base
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 30, w * 0.5, h * 0.5, w * 0.65);
+      bg.addColorStop(0, '#1E293B');
+      bg.addColorStop(1, '#020617');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const renderMini = (
+        overrides: Partial<ReturnType<typeof createDefaultMotionIconConfig>>,
+        dx: number,
+        dy: number,
+        sampleT: number
+      ) => {
+        const sub = document.createElement('canvas');
+        sub.width = 460;
+        sub.height = 428;
+        const sctx = sub.getContext('2d', { alpha: true });
+        if (!sctx) return;
+        const cfg = {
+          ...createDefaultMotionIconConfig('16:9'),
+          bgMode: 'transparent' as const,
+          showLabel: false,
+          scale: 1.02,
+          ...overrides,
+        };
+        renderMotionIconFrame(sctx, sub.width, sub.height, cfg, sampleT, { isRecording: true });
+        ctx.drawImage(sub, dx, dy);
+      };
+
+      // Left: 3D Cobalt Question Mark
+      renderMini(
+        {
+          iconId: 'sig-question-bold',
+          animation: 'pop-hover',
+          material: 'glossy',
+          plateShape: 'rounded-tile',
+          primaryColor: '#2563EB',
+          secondaryColor: '#7C3AED',
+          tiltY: 22,
+          tiltX: 12,
+          showParticles: false,
+          showRings: false,
+          scale: 0.78,
+        },
+        -45,
+        -12,
+        1.2
+      );
+
+      // Right: 3D Magnifying Glass Zoom
+      renderMini(
+        {
+          iconId: 'sig-zoom-magnifying',
+          animation: 'magnify-scan',
+          material: 'glass',
+          plateShape: 'circle-coin',
+          primaryColor: '#0EA5E9',
+          secondaryColor: '#2563EB',
+          tiltY: -22,
+          tiltX: 10,
+          showParticles: false,
+          showRings: false,
+          scale: 0.78,
+        },
+        345,
+        -12,
+        0.9
+      );
+
+      // Center Hero: 3D Warning Hazard Triangle
+      renderMini(
+        {
+          iconId: 'sig-warning-triangle',
+          animation: 'warning-shake',
+          material: 'hazard',
+          plateShape: 'warning-triangle',
+          primaryColor: '#FACC15',
+          secondaryColor: '#DC2626',
+          tiltY: -14,
+          tiltX: 10,
+          scale: 1.0,
+        },
+        150,
+        -16,
+        1.15
+      );
+
+      if (!cancelled) {
+        setPreviewUrl(canvas.toDataURL('image/png'));
+      }
+    };
+    const t = setTimeout(render, 100);
+    render();
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, []);
+
+  return (
+    <div className="relative h-56 w-full bg-slate-950 overflow-hidden border-b border-slate-200">
+      {previewUrl && (
+        <img
+          src={previewUrl}
+          alt="3D extruded Question Mark, Warning Triangle, and Magnifying Zoom animated icons preview"
+          draggable={false}
+          className="w-full h-full object-cover"
+        />
+      )}
+
+      <div
+        className="absolute inset-x-3 bottom-3 bg-white/95 border border-slate-200 rounded-md px-2.5 py-1.5 flex items-center justify-between gap-2"
+        dir="ltr"
+      >
+        <span className="text-[10px] font-mono tabular-nums text-slate-700">
+          1,673 Icons · 14 3D Motions · Alpha WebM
+        </span>
+        <span className="text-[10px] font-mono tabular-nums text-blue-600 font-semibold">
+          3D Studio
+        </span>
+      </div>
+    </div>
+  );
+}
+
 
 
 

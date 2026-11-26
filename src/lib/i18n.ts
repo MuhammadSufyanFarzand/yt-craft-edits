@@ -13,6 +13,7 @@ export interface CopySet {
   navChartsTool: string;
   navCalendarTool: string;
   navMapTool: string;
+  navIconsTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -54,6 +55,10 @@ export interface CopySet {
   card9Title: string;
   card9Desc: string;
   card9Meta: string;
+  // Tool Card 10: 3D Motion Icons Studio (1,670+ Icons)
+  card10Title: string;
+  card10Desc: string;
+  card10Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -572,6 +577,36 @@ export interface CopySet {
   mapDateStyleLabel: string;
   mapDatePosLabel: string;
   mapShowDaysLabel: string;
+  // 3D Motion Icons Studio (1,670+ Icons)
+  icoBrowseAll: string;
+  icoTabIcons: string;
+  icoTabMotion: string;
+  icoTabMaterial: string;
+  icoSearchPlaceholder: string;
+  icoFoundLabel: string;
+  icoAutoStyleToggle: string;
+  icoNoMatches: string;
+  icoLoadMore: string;
+  icoMotionStyleLabel: string;
+  ico3DGeometryLabel: string;
+  icoDepth3D: string;
+  icoTiltX: string;
+  icoTiltY: string;
+  icoSizeLabel: string;
+  icoSpeedLabel: string;
+  icoFxTitle: string;
+  icoFxShadow: string;
+  icoFxRings: string;
+  icoFxParticles: string;
+  icoFxSheen: string;
+  icoFxGlow: string;
+  icoCaptionTitle: string;
+  icoMaterialLabel: string;
+  icoPlateLabel: string;
+  icoColorLabel: string;
+  icoStrokeLabel: string;
+  icoGalleryTitle: string;
+  icoGallerySubtitle: string;
 }
 
 export const COPY: Record<Lang, CopySet> = {
@@ -587,6 +622,7 @@ export const COPY: Record<Lang, CopySet> = {
     navChartsTool: 'Animated Graphs',
     navCalendarTool: '120+ Calendars',
     navMapTool: 'Map Network',
+    navIconsTool: '1,670+ 3D Icons',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
@@ -629,7 +665,11 @@ export const COPY: Record<Lang, CopySet> = {
     card9Desc:
       'Upload any map or pick a built-in world/city map, drop multiple location signs (Main HQ, Branches, Pins, Flags, Warehouses, or custom logos), and draw animated route arrows between them—running one-by-one or all simultaneously on a B-roll timeline.',
     card9Meta: 'Custom Map · 10 Signs · Draw Arrows · 1-by-1 & Simultaneous · Video',
-    capEyebrow: 'Nine Focused Production Tools',
+    card10Title: '3D Motion Icons Studio (1,670+ Icons)',
+    card10Desc:
+      'Browse 1,670+ animated 3D icons—Question Marks, every type of Warning & Hazard, Plot Twists, Budgets & Money, Magnifying Zoom, Ultra Bolts, Crowns, and everyday creator symbols—rendered with true 3D depth, 14 3D motions, 8 materials, and transparent alpha video export.',
+    card10Meta: '1,670+ Icons · True 3D Motion · Warnings & Twist · Alpha WebM',
+    capEyebrow: 'Ten Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -1145,6 +1185,35 @@ export const COPY: Record<Lang, CopySet> = {
     mapDateStyleLabel: 'Date Display Style',
     mapDatePosLabel: 'Corner Position',
     mapShowDaysLabel: 'Animate Days + Months + Years',
+    icoBrowseAll: 'Browse All',
+    icoTabIcons: 'Icons',
+    icoTabMotion: '3D Motion',
+    icoTabMaterial: 'Material & BG',
+    icoSearchPlaceholder: 'Search 1,673 icons (warning, question, twist, budget, zoom, ultra...)',
+    icoFoundLabel: 'icons',
+    icoAutoStyleToggle: 'Auto 3D Style',
+    icoNoMatches: 'No icons match your search.',
+    icoLoadMore: 'Load More Icons',
+    icoMotionStyleLabel: '3D Motion Animation (14 Styles)',
+    ico3DGeometryLabel: '3D Extrusion, Angle & Speed',
+    icoDepth3D: '3D Depth Thickness',
+    icoTiltX: '3D Tilt X',
+    icoTiltY: '3D Tilt Y',
+    icoSizeLabel: 'Icon Size',
+    icoSpeedLabel: 'Motion Speed',
+    icoFxTitle: '3D Studio Effects (FX)',
+    icoFxShadow: 'Ground Shadow',
+    icoFxRings: 'Shockwave Rings',
+    icoFxParticles: '3D Sparkles',
+    icoFxSheen: 'Specular Sheen',
+    icoFxGlow: 'Radiant Glow',
+    icoCaptionTitle: 'Optional Label Under Icon',
+    icoMaterialLabel: '3D Surface Material (8 Finishes)',
+    icoPlateLabel: '3D Backing Shape',
+    icoColorLabel: '3D Colors & Line Weight',
+    icoStrokeLabel: 'Icon Stroke Thickness',
+    icoGalleryTitle: '3D Motion Icons Library',
+    icoGallerySubtitle: 'Every icon renders in real 3D extrusion with 14 3D animations, 8 materials, and transparent alpha export.',
   },
   ur: {
     brand: 'وائی ٹی کرافٹ ایڈٹس',
@@ -1158,6 +1227,7 @@ export const COPY: Record<Lang, CopySet> = {
     navChartsTool: 'اینیمیٹڈ گرافز',
     navCalendarTool: '120+ کیلنڈرز',
     navMapTool: 'میپ نیٹ ورک',
+    navIconsTool: '1670+ 3D آئیکنز',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
@@ -1200,7 +1270,11 @@ export const COPY: Record<Lang, CopySet> = {
     card9Desc:
       'اپنا کوئی بھی میپ اپ لوڈ کریں یا بلٹ اِن ورلڈ/سٹی میپ چنیں، مین برانچ اور دیگر برانچز کے مختلف لوکیشن سائنز لگائیں، اور ان کے درمیان اینیمیٹڈ کنکشن ایروز ڈرا کریں—باری باری یا سب اکٹھے ٹائم لائن پر چلائیں اور ویڈیو نکالیں۔',
     card9Meta: 'کسٹم میپ · 10 سائنز · ایرو کنکشنز · باری باری و اکٹھے · ویڈیو',
-    capEyebrow: 'نو خاص ویڈیو اور گرافکس ٹولز',
+    card10Title: '3D موشن آئیکنز اسٹوڈیو (1,670+ آئیکنز)',
+    card10Desc:
+      '1,670+ سے زیادہ 3D اینیمیٹڈ آئیکنز—کویسچن مارک، ہر قسم کی وارننگ اور خطرے کے نشان، پلاٹ ٹویسٹ، بجٹ و پیسہ، میگنیفائنگ زوم، الٹرا آئیکنز اور ہر کیٹگری کے آئیکنز۔ حقیقی 3D گہرائی، 14 تھری ڈی موشنز اور ٹرانسپیرنٹ ویڈیو ایکسپورٹ کے ساتھ۔',
+    card10Meta: '1,670+ آئیکنز · حقیقی 3D موشن · وارننگ و ٹویسٹ · ٹرانسپیرنٹ',
+    capEyebrow: 'دس خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:
@@ -1715,5 +1789,34 @@ export const COPY: Record<Lang, CopySet> = {
     mapDateStyleLabel: 'تاریخ کا ڈیزائن',
     mapDatePosLabel: 'اسکرین پر جگہ',
     mapShowDaysLabel: 'دن، مہینہ اور سال سب چلیں',
+    icoBrowseAll: 'تمام دیکھیں',
+    icoTabIcons: 'آئیکنز',
+    icoTabMotion: '3D موشن',
+    icoTabMaterial: 'میٹیریل و BG',
+    icoSearchPlaceholder: '1,673 آئیکنز تلاش کریں (وارننگ، کویسچن، ٹویسٹ، بجٹ، زوم، الٹرا...)',
+    icoFoundLabel: 'آئیکنز',
+    icoAutoStyleToggle: 'آٹو 3D اسٹائل',
+    icoNoMatches: 'کوئی آئیکن نہیں ملا۔',
+    icoLoadMore: 'مزید آئیکنز دکھائیں',
+    icoMotionStyleLabel: '3D موشن اینیمیشن (14 اسٹائلز)',
+    ico3DGeometryLabel: '3D گہرائی، زاویہ اور رفتار',
+    icoDepth3D: '3D موٹائی (Depth)',
+    icoTiltX: '3D جھکاؤ X',
+    icoTiltY: '3D جھکاؤ Y',
+    icoSizeLabel: 'آئیکن سائز',
+    icoSpeedLabel: 'اینیمیشن رفتار',
+    icoFxTitle: '3D اسٹوڈیو ایفیکٹس (FX)',
+    icoFxShadow: 'زمینی سایہ',
+    icoFxRings: 'شاک ویو رنگز',
+    icoFxParticles: '3D چمک و ذرات',
+    icoFxSheen: 'گلوسی چمک',
+    icoFxGlow: 'بیک گراؤنڈ گلو',
+    icoCaptionTitle: 'آئیکن کے نیچے ٹیکسٹ (اختیاری)',
+    icoMaterialLabel: '3D میٹیریل اسٹائل (8 فنشز)',
+    icoPlateLabel: '3D بیک گراؤنڈ شیپ',
+    icoColorLabel: '3D رنگ اور لائن کی موٹائی',
+    icoStrokeLabel: 'آئیکن لائن کی موٹائی',
+    icoGalleryTitle: '3D موشن آئیکنز لائبریری',
+    icoGallerySubtitle: 'ہر آئیکن حقیقی 3D گہرائی، 14 تھری ڈی اینیمیشنز، 8 میٹیریلز اور ٹرانسپیرنٹ ویڈیو ایکسپورٹ کے ساتھ۔',
   },
 };
