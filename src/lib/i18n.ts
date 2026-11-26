@@ -11,6 +11,7 @@ export interface CopySet {
   navFramesTool: string;
   navSliceRiseTool: string;
   navChartsTool: string;
+  navCalendarTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -44,6 +45,10 @@ export interface CopySet {
   card7Title: string;
   card7Desc: string;
   card7Meta: string;
+  // Tool Card 8: Animated Calendar & Date Reveal Studio
+  card8Title: string;
+  card8Desc: string;
+  card8Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -468,6 +473,39 @@ export interface CopySet {
   chClickToEditHint: string;
   chEditingTitleBanner: string;
   chEditingStageBanner: string;
+  // Animated Calendar & Date Reveal Studio (120+ Templates)
+  calBrowseAll: string;
+  calTabTemplates: string;
+  calTabDateText: string;
+  calTabStyleBg: string;
+  calSearchPlaceholder: string;
+  calCatAll: string;
+  calNoMatches: string;
+  calTargetDate: string;
+  calTodayBtn: string;
+  calDayLabel: string;
+  calMonthLabel: string;
+  calYearLabel: string;
+  calStartDateLabel: string;
+  calStartAuto: string;
+  calStartCustom: string;
+  calStartDateHint: string;
+  calCustomTextTitle: string;
+  calHeadlineLabel: string;
+  calSubtitleLabel: string;
+  calShowToggle: string;
+  calDateFormatLabel: string;
+  calShowWeekday: string;
+  calShowYear: string;
+  calAccentColor: string;
+  calScaleSize: string;
+  calTimelineTiming: string;
+  calRevealSpeed: string;
+  calExitAnim: string;
+  calBgTemplate: string;
+  calClickHint: string;
+  calGalleryTitle: string;
+  calGallerySubtitle: string;
 }
 
 export const COPY: Record<Lang, CopySet> = {
@@ -481,6 +519,7 @@ export const COPY: Record<Lang, CopySet> = {
     navFramesTool: 'Screen Frames',
     navSliceRiseTool: 'Slice & Rise',
     navChartsTool: 'Animated Graphs',
+    navCalendarTool: '120+ Calendars',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
@@ -515,7 +554,11 @@ export const COPY: Record<Lang, CopySet> = {
     card7Desc:
       'Animate rising and falling bar charts, bar races, line/area trends, donuts, and VS comparisons on a multi-stage timeline. Set custom target numbers (like 10,000 vs 90,000), customize colors, add images inside each bar, and export in YouTube 16:9 or Shorts 9:16.',
     card7Meta: 'Bar · Race · Line · Donut · Bar Images · 16:9 & Shorts',
-    capEyebrow: 'Seven Focused Production Tools',
+    card8Title: 'Animated Calendar & Date Reveal Studio',
+    card8Desc:
+      'Choose from 120 animated calendar & date templates—full month grids with hand-drawn red circles, fast counting & rolling numbers that lock onto your target date, split-flaps, tear-off desk pages, and timeline strips. Set any custom date & text and export in 16:9 or Shorts 9:16.',
+    card8Meta: '120 Templates · Circle Reveal · Fast Roll · Full Grid · Timeline',
+    capEyebrow: 'Eight Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -939,6 +982,38 @@ export const COPY: Record<Lang, CopySet> = {
     chClickToEditHint: 'Tip: Click any bar, label, number, or title on the preview to jump straight to editing it.',
     chEditingTitleBanner: 'Editing Chart Title & Subtitle',
     chEditingStageBanner: 'Editing Timeline Stage',
+    calBrowseAll: 'Browse All',
+    calTabTemplates: 'Templates',
+    calTabDateText: 'Date & Text',
+    calTabStyleBg: 'Style & BG',
+    calSearchPlaceholder: 'Search 120 calendar templates (circle, roll, flip, grid...)',
+    calCatAll: 'All',
+    calNoMatches: 'No calendar templates match your search.',
+    calTargetDate: 'Target Date (Stop / Highlight Here)',
+    calTodayBtn: 'Set Today',
+    calDayLabel: 'Day',
+    calMonthLabel: 'Month',
+    calYearLabel: 'Year',
+    calStartDateLabel: 'Animation Start Date',
+    calStartAuto: 'Auto',
+    calStartCustom: 'Custom',
+    calStartDateHint: 'Used by fast-counting, rolling, hopping, and page-flip templates to rush toward your target date.',
+    calCustomTextTitle: 'Custom Text & Format',
+    calHeadlineLabel: 'Headline Text',
+    calSubtitleLabel: 'Subtitle / Event Note',
+    calShowToggle: 'Show',
+    calDateFormatLabel: 'Date Display Format',
+    calShowWeekday: 'Show Weekday',
+    calShowYear: 'Show Year',
+    calAccentColor: 'Accent & Circle Color',
+    calScaleSize: 'Calendar Size',
+    calTimelineTiming: 'Timeline & Animation Speed',
+    calRevealSpeed: 'Reveal / Count Speed',
+    calExitAnim: 'End Behavior',
+    calBgTemplate: 'Template Theme',
+    calClickHint: 'Click headline, subtitle, or calendar on stage to edit directly.',
+    calGalleryTitle: 'Animated Calendar & Date Templates',
+    calGallerySubtitle: 'Every template supports any custom date, start date, custom text, timeline playback, and 16:9 / 9:16 video export.',
   },
   ur: {
     brand: 'وائی ٹی کرافٹ ایڈٹس',
@@ -950,6 +1025,7 @@ export const COPY: Record<Lang, CopySet> = {
     navFramesTool: 'اسکرین فریمز',
     navSliceRiseTool: 'بلڈنگ سلائس',
     navChartsTool: 'اینیمیٹڈ گرافز',
+    navCalendarTool: '120+ کیلنڈرز',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
@@ -984,7 +1060,11 @@ export const COPY: Record<Lang, CopySet> = {
     card7Desc:
       'ٹائم لائن پر بڑھتے اور کم ہوتے بار گرافز، بار ریس، لائن، ایریا، ڈونٹ اور مقابلہ گراف بنائیں۔ ہر پٹی کا ٹارگٹ نمبر (مثلاً 10,000 اور 90,000)، کلر اور تصویر سیٹ کریں اور یوٹیوب 16:9 یا شارٹس 9:16 ویڈیو ایکسپورٹ کریں۔',
     card7Meta: 'بار · ریس · لائن · ڈونٹ · پٹی امیج · 16:9 و شارٹس',
-    capEyebrow: 'سات خاص ویڈیو اور گرافکس ٹولز',
+    card8Title: 'اینیمیٹڈ کیلنڈر اور ڈیٹ اسٹوڈیو (120+ ٹیمپلیٹس)',
+    card8Desc:
+      '120 اینیمیٹڈ کیلنڈر اور ڈیٹ ٹیمپلیٹس میں سے چنیں—فل کیلنڈر شیپ پر سرکل ریویل، تیزی سے بڑھتی ہوئی تاریخ جو آپ کے نمبر پر رکے، فلپ کارڈز، ڈیسک پیجز اور ٹائم لائن۔ اپنی مرضی کی تاریخ اور ٹیکسٹ سیٹ کر کے ٹائم لائن چلائیں اور ویڈیو ایکسپورٹ کریں۔',
+    card8Meta: '120 ٹیمپلیٹس · سرکل ریویل · فاسٹ رول · فل کیلنڈر · ٹائم لائن',
+    capEyebrow: 'آٹھ خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:
@@ -1407,5 +1487,37 @@ export const COPY: Record<Lang, CopySet> = {
     chClickToEditHint: 'ٹپ: گراف میں جس بھی پٹی، نمبر یا ٹیکسٹ پر کلک کریں گے وہ سائیڈ میں فوراً ایڈٹ کے لیے کھل جائے گا۔',
     chEditingTitleBanner: 'گراف کا عنوان ایڈٹ ہو رہا ہے',
     chEditingStageBanner: 'ٹائم لائن مرحلہ ایڈٹ ہو رہا ہے',
+    calBrowseAll: 'تمام دیکھیں',
+    calTabTemplates: 'ٹیمپلیٹس',
+    calTabDateText: 'تاریخ و ٹیکسٹ',
+    calTabStyleBg: 'اسٹائل و بیک گراؤنڈ',
+    calSearchPlaceholder: '120 کیلنڈر ٹیمپلیٹس تلاش کریں (سرکل، رول، فلپ، گرڈ...)',
+    calCatAll: 'تمام',
+    calNoMatches: 'کوئی کیلنڈر ٹیمپلیٹ نہیں ملا۔',
+    calTargetDate: 'ٹارگٹ تاریخ (یہاں آ کر رکے / ہائی لائٹ ہو)',
+    calTodayBtn: 'آج کی تاریخ',
+    calDayLabel: 'دن',
+    calMonthLabel: 'مہینہ',
+    calYearLabel: 'سال',
+    calStartDateLabel: 'شروع ہونے کی تاریخ',
+    calStartAuto: 'آٹو',
+    calStartCustom: 'کسٹم',
+    calStartDateHint: 'تیزی سے گنتی، رولنگ، فلپ اور جمپ کرنے والی ٹیمپلیٹس اس تاریخ سے شروع ہو کر آپ کی ٹارگٹ تاریخ پر رکیں گی۔',
+    calCustomTextTitle: 'کسٹم ٹیکسٹ اور فارمیٹ',
+    calHeadlineLabel: 'ہیڈلائن / اوپر کا ٹیکسٹ',
+    calSubtitleLabel: 'ذیلی ٹیکسٹ / ایونٹ نوٹ',
+    calShowToggle: 'دکھائیں',
+    calDateFormatLabel: 'تاریخ کا انداز',
+    calShowWeekday: 'دن کا نام دکھائیں',
+    calShowYear: 'سال دکھائیں',
+    calAccentColor: 'ہائی لائٹ / سرکل کلر',
+    calScaleSize: 'کیلنڈر کا سائز',
+    calTimelineTiming: 'ٹائم لائن اور رفتار',
+    calRevealSpeed: 'اینیمیشن کی رفتار',
+    calExitAnim: 'اختتامی انداز',
+    calBgTemplate: 'ٹیمپلیٹ تھیم',
+    calClickHint: 'پریویو پر ہیڈلائن، ٹیکسٹ یا کیلنڈر پر کلک کر کے سیدھا ایڈٹ کریں۔',
+    calGalleryTitle: 'اینیمیٹڈ کیلنڈر اور ڈیٹ ٹیمپلیٹس',
+    calGallerySubtitle: 'ہر ٹیمپلیٹ میں اپنی مرضی کی تاریخ، ٹیکسٹ، ٹائم لائن اور یوٹیوب 16:9 یا شارٹس 9:16 ایکسپورٹ موجود ہے۔',
   },
 };

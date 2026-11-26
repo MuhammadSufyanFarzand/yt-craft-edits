@@ -6,12 +6,14 @@ import { renderFlowFrame } from '../lib/flowEngine';
 import { FLOW_TEMPLATES } from '../lib/flowTemplates';
 import { drawSampleRocket } from '../lib/sampleCartoons';
 import { renderFramesScene } from '../lib/framesEngine';
+import { renderCalendarFrame } from '../lib/calendarEngine';
 import { renderChartFrame } from '../lib/chartsEngine';
 import { renderSliceRiseFrame } from '../lib/sliceriseEngine';
 import { getSliceSampleImage } from '../lib/sliceriseSamples';
 import { renderText3DScene } from '../lib/text3dEngine';
 import { renderText3DSampleDataUrl } from '../lib/text3dSamples';
 import { BRollItem, DEFAULT_BROLL_CONFIG } from '../types/broll';
+import { createDefaultCalendarConfig } from '../types/calendar';
 import { createDefaultChartConfig } from '../types/charts';
 import { DEFAULT_FLOW_CONFIG } from '../types/flow';
 import { DEFAULT_FRAMES_CONFIG, FRAME_TEMPLATES } from '../types/frames';
@@ -573,6 +575,63 @@ export function ChartsCardPreview() {
       >
         <span className="text-[10px] font-mono tabular-nums text-slate-700">
           10,000 vs 90,000 · Bar / Race / Line / Donut
+        </span>
+        <span className="text-[10px] font-mono tabular-nums text-blue-600 font-semibold">
+          16:9 · 9:16
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Live procedural visual preview for Tool Card 8: Animated Calendar & Date Reveal Studio.
+ * Renders the full monthly calendar sheet with hand-drawn red marker circle locking onto a date.
+ */
+export function CalendarCardPreview() {
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+
+  useEffect(() => {
+    let cancelled = false;
+    const render = () => {
+      const cfg = createDefaultCalendarConfig('16:9');
+      const canvas = document.createElement('canvas');
+      canvas.width = 760;
+      canvas.height = 428;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
+      renderCalendarFrame(ctx, canvas.width, canvas.height, cfg, 2.4, { isRecording: true });
+      if (!cancelled) {
+        setPreviewUrl(canvas.toDataURL('image/png'));
+      }
+    };
+    const t = setTimeout(render, 100);
+    render();
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, []);
+
+  return (
+    <div className="relative h-56 w-full bg-[#F8FAFC] overflow-hidden border-b border-slate-200">
+      {previewUrl && (
+        <img
+          src={previewUrl}
+          alt="Animated monthly calendar with hand-drawn circle date reveal preview"
+          draggable={false}
+          className="w-full h-full object-cover"
+        />
+      )}
+
+      {/* Subtle mini template count & styles readout strip */}
+      <div
+        className="absolute inset-x-3 bottom-3 bg-white/95 border border-slate-200 rounded-md px-2.5 py-1.5 flex items-center justify-between gap-2"
+        dir="ltr"
+      >
+        <span className="text-[10px] font-mono tabular-nums text-slate-700">
+          120 Templates · Circle / Roll / Flip / Full Grid
         </span>
         <span className="text-[10px] font-mono tabular-nums text-blue-600 font-semibold">
           16:9 · 9:16

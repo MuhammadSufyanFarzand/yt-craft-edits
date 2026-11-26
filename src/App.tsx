@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
 import { BRollStudio } from './components/broll/BRollStudio';
+import { CalendarStudio } from './components/calendar/CalendarStudio';
 import { ChartsStudio } from './components/charts/ChartsStudio';
 import { FlowStudio } from './components/flow/FlowStudio';
 import { FramesStudio } from './components/frames/FramesStudio';
@@ -11,6 +12,7 @@ import { Text3DStudio } from './components/text3d/Text3DStudio';
 import {
   BgRemoverCardPreview,
   BRollCardPreview,
+  CalendarCardPreview,
   ChartsCardPreview,
   FlowDiagramCardPreview,
   FramesCardPreview,
@@ -27,7 +29,8 @@ type ActiveView =
   | 'text-3d'
   | 'screen-frames'
   | 'slice-rise'
-  | 'animated-charts';
+  | 'animated-charts'
+  | 'animated-calendar';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
@@ -76,17 +79,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => openView('bg-remover')}
-              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'bg-remover'
-                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {copy.navBgTool}
-            </button>
-            <button
-              type="button"
               onClick={() => openView('screen-frames')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'screen-frames'
@@ -118,16 +110,27 @@ export default function App() {
             >
               {copy.navChartsTool}
             </button>
+            <button
+              type="button"
+              onClick={() => openView('animated-calendar')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'animated-calendar'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navCalendarTool}
+            </button>
           </nav>
 
           <div className="shrink-0">
             {activeView === 'hub' ? (
               <button
                 type="button"
-                onClick={() => openView('animated-charts')}
+                onClick={() => openView('animated-calendar')}
                 className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {copy.navChartsTool}
+                {copy.navCalendarTool}
               </button>
             ) : (
               <button
@@ -384,6 +387,38 @@ export default function App() {
                       </div>
                     </div>
                   </button>
+
+                  {/* Card 8: Animated Calendar & Date Reveal Studio (120+ Templates) */}
+                  <button
+                    type="button"
+                    onClick={() => openView('animated-calendar')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <CalendarCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card8Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card8Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card8Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </section>
@@ -567,6 +602,27 @@ export default function App() {
               </div>
 
               <ChartsStudio lang={lang} onChangeLang={setLang} copy={copy} />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 8: Animated Calendar & Date Reveal Studio (120+ Templates) */}
+        {activeView === 'animated-calendar' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card8Title}</span>
+              </div>
+
+              <CalendarStudio lang={lang} onChangeLang={setLang} copy={copy} />
             </div>
           </section>
         )}
