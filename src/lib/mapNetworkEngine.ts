@@ -8,7 +8,7 @@ import {
 } from '../types/mapnetwork';
 
 export interface MapHitTarget {
-  type: 'marker' | 'connection' | 'headline';
+  type: 'marker' | 'connection' | 'headline' | 'date';
   id: string;
 }
 
@@ -76,6 +76,341 @@ function drawRoundedRectPath(
   ctx.arcTo(x, y + h, x, y, rad);
   ctx.arcTo(x, y, x + w, y, rad);
   ctx.closePath();
+}
+
+const MONTH_SHORT_UPPER = [
+  'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+  'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+];
+
+const MONTH_FULL_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+export function parseIsoDateUtc(iso: string): { year: number; month: number; day: number; ms: number } {
+  const parts = (iso || '').split('-').map((n) => Number(n));
+  if (parts.length === 3 && parts.every((n) => Number.isFinite(n))) {
+    const y = Math.max(100, Math.min(9999, Math.round(parts[0])));
+    const m = Math.max(1, Math.min(12, Math.round(parts[1])));
+    const maxD = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const d = Math.max(1, Math.min(maxD, Math.round(parts[2])));
+    const dt = new Date(0);
+    dt.setUTCFullYear(y, m - 1, d);
+    dt.setUTCHours(0, 0, 0, 0);
+    return { year: y, month: m, day: d, ms: dt.getTime() };
+  }
+  const dt = new Date(Date.UTC(2024, 0, 1));
+  return { year: 2024, month: 1, day: 1, ms: dt.getTime() };
+}
+
+export function interpolateMapDate(
+  config: MapNetworkConfig,
+  currentTime: number
+): { year: number; month: number; day: number; progress: number; startYear: number; endYear: number } {
+  const s = parseIsoDateUtc(config.startDate);
+  const e = parseIsoDateUtc(config.endDate);
+
+  // Sync date sweep cleanly with map animation: begins at 0.2s and finishes when the last route arrives (or 0.8s before clip end)
+  const animStart = 0.2;
+  let lastRouteEnd = 0;
+  for (const c of config.connections) {
+    lastRouteEnd = Math.max(lastRouteEnd, c.startTime + c.duration);
+  }
+  const animEnd =
+    lastRouteEnd > animStart + 0.3
+      ? Math.min(config.duration - 0.15, lastRouteEnd)
+      : Math.max(animStart + 0.5, config.duration - 0.8);
+
+  const rawProg = Math.max(0, Math.min(1, (currentTime - animStart) / Math.max(0.25, animEnd - animStart)));
+  // Smooth slight ease at start & end while keeping continuous ticking through days/months/years
+  const prog = rawProg < 0.08
+    ? (rawProg / 0.08) * 0.06
+    : rawProg > 0.92
+      ? 0.94 + ((rawProg - 0.92) / 0.08) * 0.06
+      : 0.06 + ((rawProg - 0.08) / 0.84) * 0.88;
+
+  const currentMs = s.ms + (e.ms - s.ms) * prog;
+  const cur = new Date(Math.round(currentMs));
+
+  return {
+    year: cur.getUTCFullYear(),
+    month: cur.getUTCMonth() + 1,
+    day: cur.getUTCDate(),
+    progress: rawProg,
+    startYear: s.year,
+    endYear: e.year,
+  };
+}
+
+function drawAnimatedDateCounter(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  unit: number,
+  config: MapNetworkConfig,
+  currentTime: number,
+  isSelected: boolean,
+  isHovered: boolean,
+  isRecording: boolean,
+  hitBoxesOut?: MapHitBox[]
+) {
+  if (!config.showDateCounter) return;
+
+  const { year, month, day, progress, startYear, endYear } = interpolateMapDate(config, currentTime);
+  const dayStr = String(day).padStart(2, '0');
+  const monShort = MONTH_SHORT_UPPER[month - 1] ?? 'JAN';
+  const monFull = MONTH_FULL_NAMES[month - 1] ?? 'January';
+  const yearStr = String(year);
+
+  const padOuter = unit * 0.04;
+  const introAlpha = Math.min(1, currentTime / 0.35);
+
+  ctx.save();
+  ctx.globalAlpha = isRecording ? introAlpha : 1;
+
+  let boxW = 0;
+  let boxH = 0;
+
+  if (config.dateStyle === 'calendar-chip') {
+    boxW = unit * (config.showDayInDate ? 0.25 : 0.21);
+    boxH = unit * 0.145;
+  } else if (config.dateStyle === 'minimal') {
+    boxW = unit * (config.showDayInDate ? 0.31 : 0.25);
+    boxH = unit * 0.088;
+  } else {
+    // 'broadcast'
+    boxW = unit * (config.showDayInDate ? 0.33 : 0.26);
+    boxH = unit * 0.125;
+  }
+
+  let bx = w - padOuter - boxW;
+  let by = padOuter;
+  if (config.datePosition === 'bottom-left') {
+    bx = padOuter;
+    by = h - padOuter - boxH;
+  } else if (config.datePosition === 'bottom-right') {
+    bx = w - padOuter - boxW;
+    by = h - padOuter - boxH;
+  }
+
+  // On 9:16 vertical shorts, if top-right overlaps headline, move date counter cleanly below headline
+  if (w < h && config.datePosition === 'top-right' && config.showHeadline) {
+    by = padOuter + unit * 0.125;
+  }
+
+  if (config.dateStyle === 'calendar-chip') {
+    // Tear-off style documentary calendar date block (Month red header + Day + Year)
+    ctx.shadowColor = 'rgba(0,0,0,0.34)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#FFFFFF';
+    drawRoundedRectPath(ctx, bx, by, boxW, boxH, 14);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+
+    // Top crimson header bar for Month + Year
+    const headerH = boxH * 0.36;
+    ctx.save();
+    drawRoundedRectPath(ctx, bx, by, boxW, boxH, 14);
+    ctx.clip();
+    ctx.fillStyle = '#DC2626';
+    ctx.fillRect(bx, by, boxW, headerH);
+    ctx.restore();
+
+    ctx.strokeStyle =
+      !isRecording && isSelected
+        ? '#3B82F6'
+        : !isRecording && isHovered
+          ? 'rgba(59,130,246,0.7)'
+          : 'rgba(15,23,42,0.22)';
+    ctx.lineWidth = !isRecording && isSelected ? 3 : 1.5;
+    drawRoundedRectPath(ctx, bx, by, boxW, boxH, 14);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 ${Math.round(headerH * 0.56)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.fillText(monShort, bx + boxW * 0.5, by + headerH * 0.54);
+
+    // Big Day + Year body
+    ctx.fillStyle = '#0F172A';
+    if (config.showDayInDate) {
+      ctx.font = `800 ${Math.round(boxH * 0.34)}px "JetBrains Mono", monospace`;
+      ctx.fillText(`${dayStr} · ${yearStr}`, bx + boxW * 0.5, by + headerH + (boxH - headerH) * 0.48);
+    } else {
+      ctx.font = `800 ${Math.round(boxH * 0.38)}px "JetBrains Mono", monospace`;
+      ctx.fillText(yearStr, bx + boxW * 0.5, by + headerH + (boxH - headerH) * 0.48);
+    }
+
+    // Thin progress rail at bottom of card
+    const barM = boxW * 0.08;
+    const barW = boxW - barM * 2;
+    const barY = by + boxH - 8;
+    ctx.fillStyle = '#E2E8F0';
+    drawRoundedRectPath(ctx, bx + barM, barY, barW, 4, 2);
+    ctx.fill();
+    ctx.fillStyle = '#DC2626';
+    drawRoundedRectPath(ctx, bx + barM, barY, Math.max(4, barW * progress), 4, 2);
+    ctx.fill();
+  } else if (config.dateStyle === 'minimal') {
+    ctx.shadowColor = 'rgba(0,0,0,0.28)';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = 'rgba(15,23,42,0.82)';
+    drawRoundedRectPath(ctx, bx, by, boxW, boxH, 12);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+
+    ctx.strokeStyle =
+      !isRecording && isSelected
+        ? '#3B82F6'
+        : !isRecording && isHovered
+          ? 'rgba(59,130,246,0.65)'
+          : 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = !isRecording && isSelected ? 2.5 : 1.2;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `700 ${Math.round(boxH * 0.44)}px "JetBrains Mono", monospace`;
+    const text = config.showDayInDate ? `${dayStr} ${monShort} ${yearStr}` : `${monFull} ${yearStr}`;
+    ctx.fillText(text, bx + boxW / 2, by + boxH * 0.46, boxW - 20);
+
+    // Subtle timeline bar
+    const barPad = 14;
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(bx + barPad, by + boxH - 9, boxW - barPad * 2, 3);
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillRect(bx + barPad, by + boxH - 9, (boxW - barPad * 2) * progress, 3);
+  } else {
+    // 'broadcast' — Crisp Documentary Day / Month / Year Segmented Readout Plate
+    ctx.shadowColor = 'rgba(0,0,0,0.34)';
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    drawRoundedRectPath(ctx, bx, by, boxW, boxH, 14);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+
+    ctx.strokeStyle =
+      !isRecording && isSelected
+        ? '#3B82F6'
+        : !isRecording && isHovered
+          ? 'rgba(59,130,246,0.7)'
+          : 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = !isRecording && isSelected ? 2.8 : 1.3;
+    ctx.stroke();
+
+    const innerPadX = boxW * 0.065;
+    const innerPadY = boxH * 0.14;
+    const contentW = boxW - innerPadX * 2;
+    const valY = by + boxH * 0.46;
+    const lblY = by + innerPadY + 2;
+
+    const lblSize = Math.round(boxH * 0.13);
+    const valSize = Math.round(boxH * 0.32);
+
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'center';
+
+    if (config.showDayInDate) {
+      const col1X = bx + innerPadX + contentW * 0.16;
+      const col2X = bx + innerPadX + contentW * 0.47;
+      const col3X = bx + innerPadX + contentW * 0.81;
+
+      // Subtle vertical dividers
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(bx + innerPadX + contentW * 0.31, by + boxH * 0.18);
+      ctx.lineTo(bx + innerPadX + contentW * 0.31, by + boxH * 0.72);
+      ctx.moveTo(bx + innerPadX + contentW * 0.63, by + boxH * 0.18);
+      ctx.lineTo(bx + innerPadX + contentW * 0.63, by + boxH * 0.72);
+      ctx.stroke();
+
+      // Micro column headers
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = `600 ${lblSize}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText('DAY', col1X, lblY);
+      ctx.fillText('MONTH', col2X, lblY);
+      ctx.fillText('YEAR', col3X, lblY);
+
+      // Tabular live values
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = `800 ${valSize}px "JetBrains Mono", monospace`;
+      ctx.fillText(dayStr, col1X, valY + 3);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 ${Math.round(valSize * 0.92)}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(monShort, col2X, valY + 3);
+
+      ctx.fillStyle = '#F59E0B';
+      ctx.font = `800 ${valSize}px "JetBrains Mono", monospace`;
+      ctx.fillText(yearStr, col3X, valY + 3);
+    } else {
+      const col1X = bx + innerPadX + contentW * 0.32;
+      const col2X = bx + innerPadX + contentW * 0.75;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(bx + innerPadX + contentW * 0.54, by + boxH * 0.18);
+      ctx.lineTo(bx + innerPadX + contentW * 0.54, by + boxH * 0.72);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = `600 ${lblSize}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText('MONTH', col1X, lblY);
+      ctx.fillText('YEAR', col2X, lblY);
+
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 ${valSize}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(monShort, col1X, valY + 3);
+
+      ctx.fillStyle = '#F59E0B';
+      ctx.font = `800 ${valSize}px "JetBrains Mono", monospace`;
+      ctx.fillText(yearStr, col2X, valY + 3);
+    }
+
+    // Bottom progress rail with Start Year -> End Year markers
+    const barY = by + boxH * 0.8;
+    const barH = Math.max(4, boxH * 0.055);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    drawRoundedRectPath(ctx, bx + innerPadX, barY, contentW, barH, barH / 2);
+    ctx.fill();
+
+    const barGrad = ctx.createLinearGradient(bx + innerPadX, 0, bx + innerPadX + contentW, 0);
+    barGrad.addColorStop(0, '#38BDF8');
+    barGrad.addColorStop(1, '#F59E0B');
+    ctx.fillStyle = barGrad;
+    drawRoundedRectPath(ctx, bx + innerPadX, barY, Math.max(barH, contentW * progress), barH, barH / 2);
+    ctx.fill();
+
+    const microY = by + boxH * 0.91;
+    ctx.fillStyle = 'rgba(148,163,184,0.75)';
+    ctx.font = `600 ${Math.round(boxH * 0.11)}px "JetBrains Mono", monospace`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillText(String(startYear), bx + innerPadX, microY);
+    ctx.textAlign = 'right';
+    ctx.fillText(String(endYear), bx + boxW - innerPadX, microY);
+  }
+
+  ctx.restore();
+
+  if (hitBoxesOut) {
+    hitBoxesOut.push({
+      target: { type: 'date', id: 'date-range' },
+      x: bx,
+      y: by,
+      w: boxW,
+      h: boxH,
+    });
+  }
 }
 
 // ============================================================================
@@ -1300,6 +1635,20 @@ export function renderMapNetworkFrame(
       });
     }
   }
+
+  // 7. Live Animated Date Counter (Start Date -> End Date with Day / Month / Year ticking)
+  drawAnimatedDateCounter(
+    ctx,
+    w,
+    h,
+    unit,
+    config,
+    currentTime,
+    selectedTarget?.type === 'date',
+    hoveredTarget?.type === 'date',
+    isRecording,
+    hitBoxesOut
+  );
 }
 
 // ============================================================================
@@ -1311,10 +1660,10 @@ export function hitTestMapCanvas(
   py: number,
   hitBoxes: MapHitBox[]
 ): MapHitTarget | null {
-  // Prioritize markers first, then headline, then curved connections
+  // Prioritize date counter & headline overlays, then markers, then curved connections
   for (let i = hitBoxes.length - 1; i >= 0; i--) {
     const b = hitBoxes[i];
-    if (b.target.type === 'marker') {
+    if (b.target.type === 'date' || b.target.type === 'headline') {
       if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
         return b.target;
       }
@@ -1323,7 +1672,7 @@ export function hitTestMapCanvas(
 
   for (let i = hitBoxes.length - 1; i >= 0; i--) {
     const b = hitBoxes[i];
-    if (b.target.type === 'headline') {
+    if (b.target.type === 'marker') {
       if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
         return b.target;
       }

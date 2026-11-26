@@ -492,6 +492,9 @@ export interface CopySet {
   calMonthLabel: string;
   calYearLabel: string;
   calStartDateLabel: string;
+  calStartShort: string;
+  calTargetShort: string;
+  calAutoStartHelper: string;
   calStartAuto: string;
   calStartCustom: string;
   calStartDateHint: string;
@@ -563,6 +566,12 @@ export interface CopySet {
   mapCentralPointLabel: string;
   mapRadiateFromCentral: string;
   mapAutoConnectCentral: string;
+  mapDateRangeTitle: string;
+  mapStartDate: string;
+  mapEndDate: string;
+  mapDateStyleLabel: string;
+  mapDatePosLabel: string;
+  mapShowDaysLabel: string;
 }
 
 export const COPY: Record<Lang, CopySet> = {
@@ -1051,15 +1060,18 @@ export const COPY: Record<Lang, CopySet> = {
     calSearchPlaceholder: 'Search 120 calendar templates (circle, roll, flip, grid...)',
     calCatAll: 'All',
     calNoMatches: 'No calendar templates match your search.',
-    calTargetDate: 'Target Date (Stop / Highlight Here)',
+    calTargetDate: 'Target Date (Animation Ends Here)',
     calTodayBtn: 'Set Today',
     calDayLabel: 'Day',
     calMonthLabel: 'Month',
     calYearLabel: 'Year',
-    calStartDateLabel: 'Animation Start Date',
+    calStartDateLabel: 'Starting Date (Animation Starts Here)',
+    calStartShort: 'Start',
+    calTargetShort: 'Target',
+    calAutoStartHelper: 'Auto (-12d)',
     calStartAuto: 'Auto',
     calStartCustom: 'Custom',
-    calStartDateHint: 'Used by fast-counting, rolling, hopping, and page-flip templates to rush toward your target date.',
+    calStartDateHint: 'Animation starts from Starting Date and sweeps through days, months, and years to stop on Target Date.',
     calCustomTextTitle: 'Custom Text & Format',
     calHeadlineLabel: 'Headline Text',
     calSubtitleLabel: 'Subtitle / Event Note',
@@ -1127,6 +1139,12 @@ export const COPY: Record<Lang, CopySet> = {
     mapCentralPointLabel: 'Central Point (Origin of All Lines)',
     mapRadiateFromCentral: 'Radiate All Lines From Selected Central Point',
     mapAutoConnectCentral: 'Auto-draw line from Central Point when adding new pins',
+    mapDateRangeTitle: 'Animated Date Counter (Start → End)',
+    mapStartDate: 'Starting Date',
+    mapEndDate: 'Ending Date',
+    mapDateStyleLabel: 'Date Display Style',
+    mapDatePosLabel: 'Corner Position',
+    mapShowDaysLabel: 'Animate Days + Months + Years',
   },
   ur: {
     brand: 'وائی ٹی کرافٹ ایڈٹس',
@@ -1612,15 +1630,18 @@ export const COPY: Record<Lang, CopySet> = {
     calSearchPlaceholder: '120 کیلنڈر ٹیمپلیٹس تلاش کریں (سرکل، رول، فلپ، گرڈ...)',
     calCatAll: 'تمام',
     calNoMatches: 'کوئی کیلنڈر ٹیمپلیٹ نہیں ملا۔',
-    calTargetDate: 'ٹارگٹ تاریخ (یہاں آ کر رکے / ہائی لائٹ ہو)',
+    calTargetDate: 'ٹارگٹ ڈیٹ (یہاں تک جائے / رکے)',
     calTodayBtn: 'آج کی تاریخ',
     calDayLabel: 'دن',
     calMonthLabel: 'مہینہ',
     calYearLabel: 'سال',
-    calStartDateLabel: 'شروع ہونے کی تاریخ',
+    calStartDateLabel: 'اسٹارٹنگ ڈیٹ (یہاں سے شروع ہو)',
+    calStartShort: 'شروع',
+    calTargetShort: 'ٹارگٹ',
+    calAutoStartHelper: 'آٹو (-12 دن)',
     calStartAuto: 'آٹو',
     calStartCustom: 'کسٹم',
-    calStartDateHint: 'تیزی سے گنتی، رولنگ، فلپ اور جمپ کرنے والی ٹیمپلیٹس اس تاریخ سے شروع ہو کر آپ کی ٹارگٹ تاریخ پر رکیں گی۔',
+    calStartDateHint: 'اینیمیشن اسٹارٹنگ ڈیٹ سے شروع ہو کر دن، مہینے اور سال بدلتے ہوئے آپ کی ٹارگٹ ڈیٹ پر جا کر رکے گی۔',
     calCustomTextTitle: 'کسٹم ٹیکسٹ اور فارمیٹ',
     calHeadlineLabel: 'ہیڈلائن / اوپر کا ٹیکسٹ',
     calSubtitleLabel: 'ذیلی ٹیکسٹ / ایونٹ نوٹ',
@@ -1688,5 +1709,11 @@ export const COPY: Record<Lang, CopySet> = {
     mapCentralPointLabel: 'سینٹرل پوائنٹ منتخب کریں (تمام لائنوں کا مرکز)',
     mapRadiateFromCentral: 'اس سینٹرل پوائنٹ سے تمام پوائنٹس تک لائنیں نکالیں',
     mapAutoConnectCentral: 'نئی لوکیشن لگاتے ہی سینٹرل پوائنٹ سے خودکار لائن جُڑ جائے',
+    mapDateRangeTitle: 'اینیمیٹڈ تاریخ (شروع سے اختتام تک)',
+    mapStartDate: 'شروع کی تاریخ (Start)',
+    mapEndDate: 'آخری تاریخ (End)',
+    mapDateStyleLabel: 'تاریخ کا ڈیزائن',
+    mapDatePosLabel: 'اسکرین پر جگہ',
+    mapShowDaysLabel: 'دن، مہینہ اور سال سب چلیں',
   },
 };

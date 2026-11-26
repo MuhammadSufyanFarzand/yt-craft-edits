@@ -532,16 +532,32 @@ export function CalendarStudio({ lang, onChangeLang, copy }: CalendarStudioProps
             </span>
           </button>
 
-          {/* Quick Inline Target Date Picker right in top bar */}
-          <div className="hidden xl:flex items-center gap-1.5 ps-2 border-s border-slate-200">
-            <CalendarIcon className="w-3.5 h-3.5 text-slate-500" />
-            <input
-              type="date"
-              value={toIsoDate(config.targetYear, config.targetMonth, config.targetDay)}
-              onChange={(e) => handleTargetDateString(e.target.value)}
-              dir="ltr"
-              className="px-2 py-1 text-xs font-mono font-semibold bg-white border border-slate-200 rounded-md text-slate-800 focus:outline-none focus:border-blue-600"
-            />
+          {/* Quick Inline Starting Date -> Target Date Pickers right in top bar */}
+          <div className="flex flex-wrap items-center gap-1.5 ps-2 border-s border-slate-200">
+            <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+              <CalendarIcon className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <span className="whitespace-nowrap">{copy.calStartShort}</span>
+              <input
+                type="date"
+                value={toIsoDate(config.startYear, config.startMonth, config.startDay)}
+                onChange={(e) => handleStartDateString(e.target.value)}
+                dir="ltr"
+                className="px-2 py-1 text-xs font-mono font-semibold bg-white border border-slate-300 rounded-md text-slate-800 focus:outline-none focus:border-blue-600"
+              />
+            </label>
+            <span className="text-xs font-bold text-slate-400" aria-hidden="true">
+              →
+            </span>
+            <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+              <span className="whitespace-nowrap">{copy.calTargetShort}</span>
+              <input
+                type="date"
+                value={toIsoDate(config.targetYear, config.targetMonth, config.targetDay)}
+                onChange={(e) => handleTargetDateString(e.target.value)}
+                dir="ltr"
+                className="px-2 py-1 text-xs font-mono font-semibold bg-white border border-blue-300 rounded-md text-slate-900 focus:outline-none focus:border-blue-600"
+              />
+            </label>
           </div>
         </div>
 
@@ -688,154 +704,221 @@ export function CalendarStudio({ lang, onChangeLang, copy }: CalendarStudioProps
             {/* ==================== TAB 2: CUSTOM DATE & TEXT ==================== */}
             {leftTab === 'date' && (
               <section className="space-y-4">
-                {/* Target Date Controls */}
+                {/* Starting Date & Target Date Controls (Both Always Visible) */}
                 <div
                   ref={dateSectionRef}
-                  className={`space-y-2.5 rounded-xl transition-all ${
+                  className={`space-y-3 rounded-xl transition-all ${
                     selectedTarget === 'date'
                       ? 'p-2.5 -mx-1 bg-blue-50/70 ring-2 ring-blue-600 border border-blue-200'
                       : ''
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-900">
-                      {copy.calTargetDate}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const now = new Date();
-                        updateConfig({
-                          targetYear: now.getFullYear(),
-                          targetMonth: now.getMonth() + 1,
-                          targetDay: now.getDate(),
-                        });
-                      }}
-                      className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
-                    >
-                      {copy.calTodayBtn}
-                    </button>
-                  </div>
-
-                  <input
-                    ref={dateInputRef}
-                    type="date"
-                    value={toIsoDate(config.targetYear, config.targetMonth, config.targetDay)}
-                    onChange={(e) => handleTargetDateString(e.target.value)}
-                    dir="ltr"
-                    className="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600"
-                  />
-
-                  {/* Explicit Day / Month / Year numeric inputs for any historical or future year */}
-                  <div className="grid grid-cols-3 gap-2" dir="ltr">
-                    <div className="space-y-0.5">
-                      <label className="block text-[10px] font-medium text-slate-500">
-                        {copy.calDayLabel}
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={31}
-                        value={config.targetDay}
-                        onChange={(e) =>
-                          updateConfig({
-                            targetDay: clampDay(
-                              config.targetYear,
-                              config.targetMonth,
-                              Number(e.target.value) || 1
-                            ),
-                          })
-                        }
-                        className="w-full px-2 py-1.5 text-xs font-mono tabular-nums font-semibold bg-white border border-slate-200 rounded-lg text-slate-900"
-                      />
-                    </div>
-                    <div className="space-y-0.5">
-                      <label className="block text-[10px] font-medium text-slate-500">
-                        {copy.calMonthLabel}
-                      </label>
-                      <select
-                        value={config.targetMonth}
-                        onChange={(e) => {
-                          const m = Number(e.target.value);
-                          updateConfig({
-                            targetMonth: m,
-                            targetDay: clampDay(config.targetYear, m, config.targetDay),
-                          });
-                        }}
-                        className="w-full px-1.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-900"
-                      >
-                        {MONTH_NAMES_SHORT.map((mn, idx) => (
-                          <option key={mn} value={idx + 1}>
-                            {idx + 1} · {mn}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="space-y-0.5">
-                      <label className="block text-[10px] font-medium text-slate-500">
-                        {copy.calYearLabel}
-                      </label>
-                      <input
-                        type="number"
-                        min={1000}
-                        max={2999}
-                        value={config.targetYear}
-                        onChange={(e) => {
-                          const y = Math.max(1000, Math.min(2999, Number(e.target.value) || 2026));
-                          updateConfig({
-                            targetYear: y,
-                            targetDay: clampDay(y, config.targetMonth, config.targetDay),
-                          });
-                        }}
-                        className="w-full px-2 py-1.5 text-xs font-mono tabular-nums font-semibold bg-white border border-slate-200 rounded-lg text-slate-900"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Starting Date (For Rolling / Counting / Hopping Templates) */}
-                <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-900">
-                      {copy.calStartDateLabel}
-                    </span>
-                    <div className="inline-flex items-center gap-0.5 p-0.5 bg-slate-200/80 rounded-md">
+                  {/* 1. Starting Date Card */}
+                  <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-900">
+                        {copy.calStartDateLabel}
+                      </span>
                       <button
                         type="button"
-                        onClick={() => updateConfig({ startMode: 'auto' })}
-                        className={`px-2 py-0.5 text-[10px] font-semibold rounded cursor-pointer ${
-                          config.startMode === 'auto'
-                            ? 'bg-white text-blue-700 shadow-2xs'
-                            : 'text-slate-600'
-                        }`}
+                        onClick={() => {
+                          const d = new Date(
+                            config.targetYear,
+                            config.targetMonth - 1,
+                            clampDay(config.targetYear, config.targetMonth, config.targetDay)
+                          );
+                          d.setDate(d.getDate() - 12);
+                          updateConfig({
+                            startMode: 'custom',
+                            startYear: d.getFullYear(),
+                            startMonth: d.getMonth() + 1,
+                            startDay: d.getDate(),
+                          });
+                        }}
+                        className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer whitespace-nowrap"
                       >
-                        {copy.calStartAuto}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => updateConfig({ startMode: 'custom' })}
-                        className={`px-2 py-0.5 text-[10px] font-semibold rounded cursor-pointer ${
-                          config.startMode === 'custom'
-                            ? 'bg-white text-blue-700 shadow-2xs'
-                            : 'text-slate-600'
-                        }`}
-                      >
-                        {copy.calStartCustom}
+                        {copy.calAutoStartHelper}
                       </button>
                     </div>
-                  </div>
-                  <p className="text-[11px] text-slate-500 leading-relaxed">
-                    {copy.calStartDateHint}
-                  </p>
-                  {config.startMode === 'custom' && (
+
                     <input
                       type="date"
                       value={toIsoDate(config.startYear, config.startMonth, config.startDay)}
                       onChange={(e) => handleStartDateString(e.target.value)}
                       dir="ltr"
-                      className="w-full px-2.5 py-1.5 text-xs font-mono font-semibold bg-white border border-slate-300 rounded-lg text-slate-900"
+                      className="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600"
                     />
-                  )}
+
+                    <div className="grid grid-cols-3 gap-2" dir="ltr">
+                      <div className="space-y-0.5">
+                        <label className="block text-[10px] font-medium text-slate-500">
+                          {copy.calDayLabel}
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={31}
+                          value={config.startDay}
+                          onChange={(e) =>
+                            updateConfig({
+                              startMode: 'custom',
+                              startDay: clampDay(
+                                config.startYear,
+                                config.startMonth,
+                                Number(e.target.value) || 1
+                              ),
+                            })
+                          }
+                          className="w-full px-2 py-1.5 text-xs font-mono tabular-nums font-semibold bg-white border border-slate-200 rounded-lg text-slate-900"
+                        />
+                      </div>
+                      <div className="space-y-0.5">
+                        <label className="block text-[10px] font-medium text-slate-500">
+                          {copy.calMonthLabel}
+                        </label>
+                        <select
+                          value={config.startMonth}
+                          onChange={(e) => {
+                            const m = Number(e.target.value);
+                            updateConfig({
+                              startMode: 'custom',
+                              startMonth: m,
+                              startDay: clampDay(config.startYear, m, config.startDay),
+                            });
+                          }}
+                          className="w-full px-1.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-900"
+                        >
+                          {MONTH_NAMES_SHORT.map((mn, idx) => (
+                            <option key={mn} value={idx + 1}>
+                              {idx + 1} · {mn}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-0.5">
+                        <label className="block text-[10px] font-medium text-slate-500">
+                          {copy.calYearLabel}
+                        </label>
+                        <input
+                          type="number"
+                          min={1000}
+                          max={2999}
+                          value={config.startYear}
+                          onChange={(e) => {
+                            const y = Math.max(1000, Math.min(2999, Number(e.target.value) || 2026));
+                            updateConfig({
+                              startMode: 'custom',
+                              startYear: y,
+                              startDay: clampDay(y, config.startMonth, config.startDay),
+                            });
+                          }}
+                          className="w-full px-2 py-1.5 text-xs font-mono tabular-nums font-semibold bg-white border border-slate-200 rounded-lg text-slate-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 2. Target Date Card */}
+                  <div className="p-3 rounded-xl border border-blue-200/80 bg-blue-50/40 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-900">
+                        {copy.calTargetDate}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const now = new Date();
+                          updateConfig({
+                            targetYear: now.getFullYear(),
+                            targetMonth: now.getMonth() + 1,
+                            targetDay: now.getDate(),
+                          });
+                        }}
+                        className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer whitespace-nowrap"
+                      >
+                        {copy.calTodayBtn}
+                      </button>
+                    </div>
+
+                    <input
+                      ref={dateInputRef}
+                      type="date"
+                      value={toIsoDate(config.targetYear, config.targetMonth, config.targetDay)}
+                      onChange={(e) => handleTargetDateString(e.target.value)}
+                      dir="ltr"
+                      className="w-full px-3 py-2 text-xs font-mono font-bold bg-white border border-blue-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600"
+                    />
+
+                    {/* Explicit Day / Month / Year numeric inputs for any historical or future year */}
+                    <div className="grid grid-cols-3 gap-2" dir="ltr">
+                      <div className="space-y-0.5">
+                        <label className="block text-[10px] font-medium text-slate-500">
+                          {copy.calDayLabel}
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={31}
+                          value={config.targetDay}
+                          onChange={(e) =>
+                            updateConfig({
+                              targetDay: clampDay(
+                                config.targetYear,
+                                config.targetMonth,
+                                Number(e.target.value) || 1
+                              ),
+                            })
+                          }
+                          className="w-full px-2 py-1.5 text-xs font-mono tabular-nums font-semibold bg-white border border-slate-200 rounded-lg text-slate-900"
+                        />
+                      </div>
+                      <div className="space-y-0.5">
+                        <label className="block text-[10px] font-medium text-slate-500">
+                          {copy.calMonthLabel}
+                        </label>
+                        <select
+                          value={config.targetMonth}
+                          onChange={(e) => {
+                            const m = Number(e.target.value);
+                            updateConfig({
+                              targetMonth: m,
+                              targetDay: clampDay(config.targetYear, m, config.targetDay),
+                            });
+                          }}
+                          className="w-full px-1.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-900"
+                        >
+                          {MONTH_NAMES_SHORT.map((mn, idx) => (
+                            <option key={mn} value={idx + 1}>
+                              {idx + 1} · {mn}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-0.5">
+                        <label className="block text-[10px] font-medium text-slate-500">
+                          {copy.calYearLabel}
+                        </label>
+                        <input
+                          type="number"
+                          min={1000}
+                          max={2999}
+                          value={config.targetYear}
+                          onChange={(e) => {
+                            const y = Math.max(1000, Math.min(2999, Number(e.target.value) || 2026));
+                            updateConfig({
+                              targetYear: y,
+                              targetDay: clampDay(y, config.targetMonth, config.targetDay),
+                            });
+                          }}
+                          className="w-full px-2 py-1.5 text-xs font-mono tabular-nums font-semibold bg-white border border-slate-200 rounded-lg text-slate-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-slate-500 leading-relaxed px-0.5">
+                    {copy.calStartDateHint}
+                  </p>
                 </div>
 
                 <hr className="border-slate-200" />
@@ -1344,14 +1427,24 @@ export function CalendarStudio({ lang, onChangeLang, copy }: CalendarStudioProps
                 </span>
               </div>
 
-              <span className="text-[11px] font-mono tabular-nums text-slate-500" dir="ltr">
+              <span className="text-[11px] font-mono tabular-nums font-medium text-slate-600" dir="ltr">
                 {formatCalendarDate(
-                  config.targetYear,
-                  config.targetMonth,
-                  config.targetDay,
+                  config.startYear,
+                  config.startMonth,
+                  config.startDay,
                   config.dateFormat,
                   config.showYear
-                )}
+                )}{' '}
+                →{' '}
+                <strong className="text-slate-900">
+                  {formatCalendarDate(
+                    config.targetYear,
+                    config.targetMonth,
+                    config.targetDay,
+                    config.dateFormat,
+                    config.showYear
+                  )}
+                </strong>
               </span>
             </div>
 

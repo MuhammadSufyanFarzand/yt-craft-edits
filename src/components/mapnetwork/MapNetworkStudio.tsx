@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
+  Calendar as CalendarIcon,
   CheckCircle2,
   Download,
   Film,
@@ -45,6 +46,8 @@ import {
   MAP_SCENARIO_PRESETS,
   MAP_SIGN_ICONS,
   MapConnection,
+  MapDatePosition,
+  MapDateStyle,
   MapMarker,
   MapNetworkConfig,
   MapPlayMode,
@@ -116,6 +119,7 @@ export function MapNetworkStudio({ lang, onChangeLang, copy }: MapNetworkStudioP
   const mapUploadRef = useRef<HTMLInputElement | null>(null);
   const markerImgUploadRef = useRef<HTMLInputElement | null>(null);
   const headlineInputRef = useRef<HTMLInputElement | null>(null);
+  const startDateInputRef = useRef<HTMLInputElement | null>(null);
   const markerLabelInputRef = useRef<HTMLInputElement | null>(null);
   const rulerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -561,6 +565,11 @@ export function MapNetworkStudio({ lang, onChangeLang, copy }: MapNetworkStudioP
         headlineInputRef.current?.focus();
         headlineInputRef.current?.select();
       }, 40);
+    } else if (hit.type === 'date') {
+      setLeftTab('map');
+      window.setTimeout(() => {
+        startDateInputRef.current?.focus();
+      }, 40);
     }
   };
 
@@ -849,6 +858,121 @@ export function MapNetworkStudio({ lang, onChangeLang, copy }: MapNetworkStudioP
             {/* ==================== TAB 1: MAP & SCENARIOS ==================== */}
             {leftTab === 'map' && (
               <section className="space-y-4">
+                {/* Animated Date Range Card (Starting Date -> Ending Date) */}
+                <div
+                  className={`p-3 rounded-xl border space-y-2.5 transition-all ${
+                    selectedTarget?.type === 'date'
+                      ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-500/25'
+                      : 'border-slate-200 bg-slate-50/70'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                      <CalendarIcon className="w-3.5 h-3.5 text-blue-600" />
+                      <span>{copy.mapDateRangeTitle}</span>
+                    </span>
+                    <label className="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.showDateCounter}
+                        onChange={(e) => updateConfig({ showDateCounter: e.target.checked })}
+                        className="w-3.5 h-3.5 rounded text-blue-600"
+                      />
+                      <span>{copy.calShowToggle}</span>
+                    </label>
+                  </div>
+
+                  {config.showDateCounter && (
+                    <>
+                      <div className="grid grid-cols-2 gap-2" dir="ltr">
+                        <div className="space-y-0.5">
+                          <label className="block text-[10px] font-semibold text-slate-600">
+                            {copy.mapStartDate}
+                          </label>
+                          <input
+                            ref={startDateInputRef}
+                            type="date"
+                            value={config.startDate}
+                            onChange={(e) => {
+                              if (e.target.value) updateConfig({ startDate: e.target.value });
+                            }}
+                            className="w-full px-2 py-1.5 text-[11px] font-mono font-semibold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600"
+                          />
+                        </div>
+                        <div className="space-y-0.5">
+                          <label className="block text-[10px] font-semibold text-slate-600">
+                            {copy.mapEndDate}
+                          </label>
+                          <input
+                            type="date"
+                            value={config.endDate}
+                            onChange={(e) => {
+                              if (e.target.value) updateConfig({ endDate: e.target.value });
+                            }}
+                            className="w-full px-2 py-1.5 text-[11px] font-mono font-semibold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-blue-600"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-1">
+                        {(
+                          [
+                            ['broadcast', 'D · M · Y'],
+                            ['calendar-chip', 'Calendar'],
+                            ['minimal', 'Minimal'],
+                          ] as [MapDateStyle, string][]
+                        ).map(([ds, lbl]) => (
+                          <button
+                            key={ds}
+                            type="button"
+                            onClick={() => updateConfig({ dateStyle: ds })}
+                            className={`py-1 text-[10px] font-semibold rounded-md border cursor-pointer ${
+                              config.dateStyle === ds
+                                ? 'border-blue-600 bg-blue-600 text-white'
+                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            }`}
+                          >
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-1">
+                        {(
+                          [
+                            ['top-right', 'Top Right'],
+                            ['bottom-left', 'Bottom Left'],
+                            ['bottom-right', 'Bottom Right'],
+                          ] as [MapDatePosition, string][]
+                        ).map(([pos, lbl]) => (
+                          <button
+                            key={pos}
+                            type="button"
+                            onClick={() => updateConfig({ datePosition: pos })}
+                            className={`py-1 text-[10px] font-medium rounded-md border cursor-pointer ${
+                              config.datePosition === pos
+                                ? 'border-blue-600 bg-blue-50 text-blue-800 font-semibold'
+                                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                            }`}
+                          >
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+
+                      <label className="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer pt-0.5">
+                        <input
+                          type="checkbox"
+                          checked={config.showDayInDate}
+                          onChange={(e) => updateConfig({ showDayInDate: e.target.checked })}
+                          className="w-3.5 h-3.5 rounded text-blue-600"
+                        />
+                        <span>{copy.mapShowDaysLabel}</span>
+                      </label>
+                    </>
+                  )}
+                </div>
+
                 {/* Ready-to-use B-Roll Presets */}
                 <div className="space-y-2">
                   <span className="block text-xs font-semibold text-slate-900">
@@ -1763,26 +1887,56 @@ export function MapNetworkStudio({ lang, onChangeLang, copy }: MapNetworkStudioP
 
         {/* Right Stage + Multi-Track Timeline */}
         <div className="flex-1 flex flex-col min-w-0 min-h-[540px] bg-slate-100/80">
-          {/* Interactive Context Bar */}
+          {/* Interactive Context Bar + Quick Start→End Date Inputs */}
           <div className="px-4 py-2 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 text-xs text-slate-600 min-w-0">
               <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
               <span className="truncate font-medium text-slate-700">{stageHint}</span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedTarget(null);
-                setConnectFromId(null);
-                setCurrentTime(0);
-                setIsPlaying(true);
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Play className="w-3 h-3" />
-              <span>{copy.brollPlay}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {config.showDateCounter && (
+                <div
+                  className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200"
+                  dir="ltr"
+                >
+                  <CalendarIcon className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <input
+                    type="date"
+                    value={config.startDate}
+                    onChange={(e) => {
+                      if (e.target.value) updateConfig({ startDate: e.target.value });
+                    }}
+                    title={copy.mapStartDate}
+                    className="text-[11px] font-mono font-semibold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+                  />
+                  <span className="text-[11px] text-slate-400 font-bold">→</span>
+                  <input
+                    type="date"
+                    value={config.endDate}
+                    onChange={(e) => {
+                      if (e.target.value) updateConfig({ endDate: e.target.value });
+                    }}
+                    title={copy.mapEndDate}
+                    className="text-[11px] font-mono font-semibold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+                  />
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTarget(null);
+                  setConnectFromId(null);
+                  setCurrentTime(0);
+                  setIsPlaying(true);
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Play className="w-3 h-3" />
+                <span>{copy.brollPlay}</span>
+              </button>
+            </div>
           </div>
 
           {/* Interactive Map Canvas */}

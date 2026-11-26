@@ -2060,7 +2060,7 @@ export function createDefaultCalendarConfig(aspect: CalendarAspect = '16:9'): Ca
     targetYear: 2026,
     targetMonth: 11,
     targetDay: 26,
-    startMode: 'auto',
+    startMode: 'custom',
     startYear: 2026,
     startMonth: 11,
     startDay: 1,

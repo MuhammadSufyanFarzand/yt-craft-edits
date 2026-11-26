@@ -703,6 +703,31 @@ function renderFullMonthGrid(
   ctx.stroke();
   ctx.restore();
 
+  // Determine if Starting Date differs from Target Date (same month or across months/years)
+  const crossMonth = start.year !== target.year || start.month !== target.month;
+  const hasRange = crossMonth || start.day !== target.day;
+
+  // Phase 1: sweep from Starting Date -> Target Date (days, months, years)
+  // Phase 2: lock on Target Month/Year and play the target-day marker/highlight/pop/stamp reveal
+  const sweepEnd = crossMonth
+    ? 0.66
+    : hasRange && tmpl.motion !== 'grid-hop' && tmpl.motion !== 'grid-cross-off'
+    ? 0.48
+    : 0;
+
+  const isSweeping = sweepEnd > 0 && revealP < sweepEnd;
+  const sweepP = sweepEnd > 0 ? clamp(revealP / sweepEnd, 0, 1) : 1;
+  const localRevealP =
+    sweepEnd > 0 ? clamp((revealP - sweepEnd) / (1 - sweepEnd), 0, 1) : revealP;
+
+  const curSweep = hasRange
+    ? interpolateDayOffset(start, target, easeOutQuart(sweepP))
+    : { ...target, floatStep: 0, totalSteps: 0 };
+
+  const displayYear = isSweeping ? curSweep.year : target.year;
+  const displayMonth = isSweeping ? curSweep.month : target.month;
+  const isTargetMonth = displayYear === target.year && displayMonth === target.month;
+
   // Header Band (Month + Year)
   const headerH = cardH * 0.21;
   ctx.save();
@@ -710,8 +735,8 @@ function renderFullMonthGrid(
   drawTopRoundedRect(ctx, x, y, cardW, headerH, rad);
   ctx.fill();
 
-  const monthTitle = MONTH_NAMES_FULL[target.month - 1];
-  const headerLabel = config.showYear ? `${monthTitle}  ${target.year}` : monthTitle;
+  const monthTitle = MONTH_NAMES_FULL[displayMonth - 1];
+  const headerLabel = config.showYear ? `${monthTitle}  ${displayYear}` : monthTitle;
   ctx.fillStyle = palette.headerText;
   ctx.font = `800 ${Math.round((isShorts ? 42 : 46) * s)}px ${font}`;
   ctx.textAlign = 'center';
@@ -753,23 +778,28 @@ function renderFullMonthGrid(
   ctx.stroke();
   ctx.restore();
 
-  // Real Calendar Days Grid
-  const totalDays = getDaysInMonth(target.year, target.month);
-  const firstDow = getWeekdayIndex(target.year, target.month, 1);
+  // Real Calendar Days Grid for current displayed month/year
+  const totalDays = getDaysInMonth(displayYear, displayMonth);
+  const firstDow = getWeekdayIndex(displayYear, displayMonth, 1);
   const rows = Math.ceil((firstDow + totalDays) / 7);
   const gridTop = weekdayY + 34 * s;
   const gridBottom = y + cardH - 26 * s;
   const rowH = (gridBottom - gridTop) / Math.max(5, rows);
 
-  // Determine hopping active day for grid-hop
+  // Determine active hopping / sweeping day
   const hopStart = start.month === target.month && start.year === target.year ? start.day : 1;
-  const hopP = easeOutQuart(revealP);
-  const activeHopDay = Math.round(hopStart + (target.day - hopStart) * hopP);
+  const hopP = easeOutQuart(localRevealP);
+  const activeHopDay = isSweeping
+    ? curSweep.day
+    : Math.round(hopStart + (target.day - hopStart) * hopP);
 
-  // Cross-off count for grid-cross-off
-  const crossEndDay = Math.max(1, target.day - 1);
-  const crossProgress = clamp(revealP / 0.78, 0, 1);
-  const crossedFloat = crossEndDay * easeOutCubic(crossProgress);
+  // Cross-off range for grid-cross-off (from start.day to target.day)
+  const crossStartDay =
+    start.month === target.month && start.year === target.year ? start.day : 1;
+  const crossDir = target.day >= crossStartDay ? 1 : -1;
+  const crossSpan = Math.abs(target.day - crossStartDay);
+  const crossProgress = clamp(localRevealP / 0.78, 0, 1);
+  const crossedFloat = crossSpan * easeOutCubic(crossProgress);
 
   let targetCell: { cx: number; cy: number; rx: number; ry: number; cellW: number; cellH: number } | null =
     null;
@@ -782,7 +812,7 @@ function renderFullMonthGrid(
     const cellY = gridTop + row * rowH;
     const cellCx = cellX + colW / 2;
     const cellCy = cellY + rowH / 2;
-    const isTarget = d === target.day;
+    const isTarget = isTargetMonth && d === target.day;
 
     if (isTarget) {
       targetCell = {
@@ -795,10 +825,12 @@ function renderFullMonthGrid(
       };
     }
 
-    // Subtle cell hover box during grid-hop
-    if (tmpl.motion === 'grid-hop' && d === activeHopDay) {
-      const isLocked = d === target.day && revealP > 0.92;
-      const boxS = isLocked ? 1 + (1 - clamp((revealP - 0.92) / 0.08, 0, 1)) * 0.12 : 1;
+    // Active traveling cursor during sweep OR grid-hop
+    const showTravelCursor =
+      (isSweeping && d === curSweep.day) || (!isSweeping && tmpl.motion === 'grid-hop' && d === activeHopDay);
+    if (showTravelCursor) {
+      const isLocked = !isSweeping && d === target.day && localRevealP > 0.92;
+      const boxS = isLocked ? 1 + (1 - clamp((localRevealP - 0.92) / 0.08, 0, 1)) * 0.12 : 1;
       const bw = colW * 0.78 * boxS;
       const bh = rowH * 0.78 * boxS;
       ctx.save();
@@ -811,8 +843,8 @@ function renderFullMonthGrid(
     }
 
     // Highlight sweep for target day
-    if (tmpl.motion === 'grid-highlight' && isTarget && revealP > 0.1) {
-      const hp = easeOutCubic((revealP - 0.1) / 0.65);
+    if (!isSweeping && tmpl.motion === 'grid-highlight' && isTarget && localRevealP > 0.06) {
+      const hp = easeOutCubic((localRevealP - 0.06) / 0.68);
       const bw = colW * 0.84;
       const bh = rowH * 0.78;
       ctx.save();
@@ -829,17 +861,16 @@ function renderFullMonthGrid(
     }
 
     // Draw day number (skip here if 3D pop-out draws it elevated on top)
-    const isPop3D = tmpl.motion === 'grid-pop-3d' && isTarget && revealP > 0.15;
+    const isPop3D = !isSweeping && tmpl.motion === 'grid-pop-3d' && isTarget && localRevealP > 0.1;
     if (!isPop3D) {
-      const isHopFilled = tmpl.motion === 'grid-hop' && d === activeHopDay;
       ctx.save();
-      ctx.fillStyle = isHopFilled
+      ctx.fillStyle = showTravelCursor
         ? '#FFFFFF'
-        : isTarget && revealP > 0.45
+        : isTarget && !isSweeping && localRevealP > 0.35
         ? palette.accent
         : palette.text;
-      ctx.font = `${isTarget || isHopFilled ? '800' : '600'} ${Math.round(
-        (isTarget ? 32 : 27) * s
+      ctx.font = `${isTarget || showTravelCursor ? '800' : '600'} ${Math.round(
+        (isTarget && !isSweeping ? 32 : 27) * s
       )}px "JetBrains Mono", ${font}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -847,42 +878,45 @@ function renderFullMonthGrid(
       ctx.restore();
     }
 
-    // Cross-off animated X on prior days
-    if (tmpl.motion === 'grid-cross-off' && d < target.day && d <= Math.ceil(crossedFloat)) {
-      const localP = clamp(crossedFloat - (d - 1), 0, 1);
-      const half = Math.min(colW, rowH) * 0.25;
-      ctx.save();
-      ctx.strokeStyle = `${palette.accent}CC`;
-      ctx.lineWidth = 4 * s;
-      ctx.lineCap = 'round';
-      const s1 = clamp(localP * 2, 0, 1);
-      ctx.beginPath();
-      ctx.moveTo(cellCx - half, cellCy - half);
-      ctx.lineTo(cellCx - half + half * 2 * s1, cellCy - half + half * 2 * s1);
-      ctx.stroke();
-      if (localP > 0.5) {
-        const s2 = clamp((localP - 0.5) * 2, 0, 1);
+    // Cross-off animated X on days between start and target
+    if (!isSweeping && tmpl.motion === 'grid-cross-off' && crossSpan > 0) {
+      const stepIdx = (d - crossStartDay) * crossDir;
+      if (stepIdx >= 0 && stepIdx < crossSpan && stepIdx < Math.ceil(crossedFloat)) {
+        const localP = clamp(crossedFloat - stepIdx, 0, 1);
+        const half = Math.min(colW, rowH) * 0.25;
+        ctx.save();
+        ctx.strokeStyle = `${palette.accent}CC`;
+        ctx.lineWidth = 4 * s;
+        ctx.lineCap = 'round';
+        const s1 = clamp(localP * 2, 0, 1);
         ctx.beginPath();
-        ctx.moveTo(cellCx + half, cellCy - half);
-        ctx.lineTo(cellCx + half - half * 2 * s2, cellCy - half + half * 2 * s2);
+        ctx.moveTo(cellCx - half, cellCy - half);
+        ctx.lineTo(cellCx - half + half * 2 * s1, cellCy - half + half * 2 * s1);
         ctx.stroke();
+        if (localP > 0.5) {
+          const s2 = clamp((localP - 0.5) * 2, 0, 1);
+          ctx.beginPath();
+          ctx.moveTo(cellCx + half, cellCy - half);
+          ctx.lineTo(cellCx + half - half * 2 * s2, cellCy - half + half * 2 * s2);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
-      ctx.restore();
     }
   }
 
-  // Target Day Overlay Effects (drawn cleanly on top of the grid)
-  if (targetCell) {
+  // Target Day Overlay Effects (drawn cleanly on top of the grid once arrived at target month/year)
+  if (targetCell && !isSweeping) {
     const { cx: tcx, cy: tcy, rx, ry, cellW, cellH } = targetCell;
 
     if (tmpl.motion === 'marker-circle' || tmpl.motion === 'grid-cross-off') {
       const cp =
         tmpl.motion === 'grid-cross-off'
-          ? clamp((revealP - 0.72) / 0.28, 0, 1)
-          : easeOutCubic(revealP);
+          ? clamp((localRevealP - 0.72) / 0.28, 0, 1)
+          : easeOutCubic(localRevealP);
       drawAnimatedMarkerCircle(ctx, tcx, tcy, rx * 1.15, ry * 1.1, cp, palette.accent, 6.5 * s);
     } else if (tmpl.motion === 'grid-pop-3d') {
-      const pp = easeOutBack(clamp((revealP - 0.15) / 0.75, 0, 1));
+      const pp = easeOutBack(clamp((localRevealP - 0.1) / 0.8, 0, 1));
       const popScale = 1 + 0.42 * pp;
       const bw = cellW * 0.84 * popScale;
       const bh = cellH * 0.84 * popScale;
@@ -900,14 +934,14 @@ function renderFullMonthGrid(
       ctx.textBaseline = 'middle';
       ctx.fillText(String(target.day), tcx, tcy + 2 * s);
       ctx.restore();
-    } else if (tmpl.motion === 'grid-stamp' && revealP > 0.2) {
-      const sp = easeOutBack(clamp((revealP - 0.2) / 0.45, 0, 1));
+    } else if (tmpl.motion === 'grid-stamp' && localRevealP > 0.12) {
+      const sp = easeOutBack(clamp((localRevealP - 0.12) / 0.55, 0, 1));
       const slamScale = 1.9 - 0.9 * sp;
       ctx.save();
       ctx.translate(tcx, tcy);
       ctx.rotate(-0.18);
       ctx.scale(slamScale, slamScale);
-      ctx.globalAlpha = clamp((revealP - 0.2) * 3.5, 0, 1);
+      ctx.globalAlpha = clamp((localRevealP - 0.12) * 3.5, 0, 1);
       const bw = cellW * 0.92;
       const bh = cellH * 0.82;
       ctx.strokeStyle = palette.accent;
@@ -917,9 +951,9 @@ function renderFullMonthGrid(
       ctx.fillStyle = `${palette.accent}24`;
       ctx.fill();
       ctx.restore();
-    } else if (tmpl.motion === 'grid-hop' && revealP > 0.88) {
+    } else if (tmpl.motion === 'grid-hop' && localRevealP > 0.88) {
       // Shockwave ring when hop locks onto target day
-      const rp = clamp((revealP - 0.88) / 0.12, 0, 1);
+      const rp = clamp((localRevealP - 0.88) / 0.12, 0, 1);
       ctx.save();
       ctx.strokeStyle = palette.accent;
       ctx.globalAlpha = (1 - rp) * 0.85;
@@ -1130,9 +1164,8 @@ function renderFastCounter(
   const easeP = easeOutQuart(revealP);
 
   if (tmpl.motion === 'year-sprint') {
-    const startY =
-      config.startMode === 'custom' ? start.year : Math.max(1900, target.year - 24);
-    const curYear = Math.round(startY + (target.year - startY) * easeP);
+    const cur = interpolateDayOffset(start, target, easeP);
+    const curYear = cur.year;
     const lockPop = revealP > 0.9 ? 1 + Math.sin(((revealP - 0.9) / 0.1) * Math.PI) * 0.05 : 1;
 
     drawOuterTexts(
@@ -1153,8 +1186,8 @@ function renderFastCounter(
     ctx.fillText(String(curYear), 0, -18 * s);
     registerLocalBox('date', -420 * s, -170 * s, 840 * s, 320 * s);
 
-    // Accent bar + exact Month & Day smoothly revealed as year locks
-    const subReveal = easeOutCubic(clamp((revealP - 0.55) / 0.4, 0, 1));
+    // Accent bar + live Month & Day counting smoothly from start to target
+    const subReveal = easeOutCubic(clamp(revealP / 0.25, 0, 1));
     ctx.globalAlpha = subReveal;
     const pillW = (isShorts ? 440 : 520) * s;
     const pillH = 66 * s;
@@ -1164,7 +1197,7 @@ function renderFastCounter(
 
     ctx.fillStyle = palette.headerText;
     ctx.font = `800 ${Math.round(30 * s)}px ${font}`;
-    const fullStr = `${MONTH_NAMES_FULL[target.month - 1]} ${String(target.day).padStart(2, '0')}`;
+    const fullStr = `${MONTH_NAMES_FULL[cur.month - 1]} ${String(cur.day).padStart(2, '0')}`;
     ctx.fillText(fullStr, 0, 108 * s + pillH / 2 + 1 * s);
     ctx.restore();
     return;
@@ -1886,21 +1919,21 @@ function renderEditorialSlate(
   ctx.fillRect(x + 48 * s, y + 44 * s, (boxW - 96 * s) * easeP, 6 * s);
   ctx.restore();
 
-  // Compute displayed date string (typewriter vs count-rush vs year-sprint)
+  // Compute displayed date string (interpolates live from Starting Date -> Target Date)
+  const cur = interpolateDayOffset(start, target, easeP);
   let dateDisplay: string;
   if (tmpl.motion === 'typewriter-slate') {
     const full = formatCalendarDate(
-      target.year,
-      target.month,
-      target.day,
+      cur.year,
+      cur.month,
+      cur.day,
       config.dateFormat,
       config.showYear
     );
-    const chars = Math.max(1, Math.round(full.length * clamp(revealP * 1.18, 0, 1)));
+    const chars = Math.max(1, Math.round(full.length * clamp(revealP * 1.45, 0, 1)));
     const showCursor = revealP < 0.95 && Math.floor(revealP * 18) % 2 === 0;
     dateDisplay = full.slice(0, chars) + (showCursor ? '_' : '');
   } else {
-    const cur = interpolateDayOffset(start, target, easeP);
     dateDisplay = formatCalendarDate(
       cur.year,
       cur.month,
@@ -1944,7 +1977,7 @@ function renderEditorialSlate(
 
   const subParts: string[] = [];
   if (config.showWeekday) {
-    subParts.push(WEEKDAYS_FULL[getWeekdayIndex(target.year, target.month, target.day)]);
+    subParts.push(WEEKDAYS_FULL[getWeekdayIndex(cur.year, cur.month, cur.day)]);
   }
   if (config.showSubtitle && config.subtitle.trim()) {
     subParts.push(config.subtitle);

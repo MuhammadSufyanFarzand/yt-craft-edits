@@ -34,6 +34,10 @@ export type MapPlayMode = 'sequential' | 'simultaneous' | 'wave' | 'custom';
 
 export type MapToolMode = 'select' | 'add-pin' | 'connect';
 
+export type MapDatePosition = 'top-right' | 'bottom-left' | 'bottom-right';
+
+export type MapDateStyle = 'broadcast' | 'calendar-chip' | 'minimal';
+
 export interface MapMarker {
   id: string;
   label: string;
@@ -77,6 +81,12 @@ export interface MapNetworkConfig {
   showHeadline: boolean;
   headline: string;
   subtitle: string;
+  showDateCounter: boolean;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  datePosition: MapDatePosition;
+  dateStyle: MapDateStyle;
+  showDayInDate: boolean;
   cameraZoom: boolean;
   showArrivalRipple: boolean;
   markers: MapMarker[];
@@ -276,6 +286,12 @@ export const MAP_SCENARIO_PRESETS: MapScenarioPreset[] = [
         showHeadline: true,
         headline: 'MAIN BRANCH EXPANSION',
         subtitle: 'HQ Connected to 5 Regional Branches',
+        showDateCounter: true,
+        startDate: '2021-01-10',
+        endDate: '2026-11-26',
+        datePosition: 'top-right',
+        dateStyle: 'broadcast',
+        showDayInDate: true,
         cameraZoom: true,
         showArrivalRipple: true,
         markers: [
@@ -458,6 +474,12 @@ export const MAP_SCENARIO_PRESETS: MapScenarioPreset[] = [
         showHeadline: true,
         headline: 'GLOBAL NETWORK LAUNCH',
         subtitle: 'Simultaneous Expansion Across 5 Continents',
+        showDateCounter: true,
+        startDate: '2018-03-01',
+        endDate: '2026-10-15',
+        datePosition: 'top-right',
+        dateStyle: 'broadcast',
+        showDayInDate: true,
         cameraZoom: true,
         showArrivalRipple: true,
         markers: [
@@ -640,6 +662,12 @@ export const MAP_SCENARIO_PRESETS: MapScenarioPreset[] = [
         showHeadline: true,
         headline: 'HISTORIC TRADE ROUTE',
         subtitle: 'Tracking Every Stop Along the Journey',
+        showDateCounter: true,
+        startDate: '1995-04-12',
+        endDate: '2025-09-20',
+        datePosition: 'top-right',
+        dateStyle: 'calendar-chip',
+        showDayInDate: true,
         cameraZoom: true,
         showArrivalRipple: true,
         markers: [
@@ -766,6 +794,12 @@ export const MAP_SCENARIO_PRESETS: MapScenarioPreset[] = [
         showHeadline: true,
         headline: 'REGIONAL SUPPLY NETWORK',
         subtitle: 'Central Depot → 4 Distribution Outlets',
+        showDateCounter: true,
+        startDate: '2024-01-01',
+        endDate: '2026-06-30',
+        datePosition: 'top-right',
+        dateStyle: 'broadcast',
+        showDayInDate: true,
         cameraZoom: true,
         showArrivalRipple: true,
         markers: [
