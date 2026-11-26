@@ -12,6 +12,7 @@ export interface CopySet {
   navSliceRiseTool: string;
   navChartsTool: string;
   navCalendarTool: string;
+  navMapTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -49,6 +50,10 @@ export interface CopySet {
   card8Title: string;
   card8Desc: string;
   card8Meta: string;
+  // Tool Card 9: Map Locations & Branch Network B-Roll Studio
+  card9Title: string;
+  card9Desc: string;
+  card9Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -506,6 +511,58 @@ export interface CopySet {
   calClickHint: string;
   calGalleryTitle: string;
   calGallerySubtitle: string;
+  // Map Locations & Branch Network B-Roll Studio
+  mapToolSelect: string;
+  mapToolAddPin: string;
+  mapToolConnect: string;
+  mapUploadCustom: string;
+  mapTabMap: string;
+  mapTabLocations: string;
+  mapTabConnections: string;
+  mapPresetsTitle: string;
+  mapStyleTitle: string;
+  mapCustomUploaded: string;
+  mapDimLabel: string;
+  mapVignetteLabel: string;
+  mapArrivalRipple: string;
+  mapAddLocationBtn: string;
+  mapClickToDrop: string;
+  mapSelectedLoc: string;
+  mapLocName: string;
+  mapLocSub: string;
+  mapRoleMain: string;
+  mapRoleBranch: string;
+  mapSignStyle: string;
+  mapUploadMarkerLogo: string;
+  mapSignColor: string;
+  mapSignSize: string;
+  mapRadarPulse: string;
+  mapShowPinLabel: string;
+  mapConnectFromHere: string;
+  mapSelectLocHint: string;
+  mapAllLocations: string;
+  mapPlayPattern: string;
+  mapModeSequential: string;
+  mapModeSimultaneous: string;
+  mapModeWave: string;
+  mapModeCustom: string;
+  mapQuickConnect: string;
+  mapConnectHqAll: string;
+  mapChainAll: string;
+  mapArrowSpeed: string;
+  mapTravelerHead: string;
+  mapRouteTag: string;
+  mapAllConnections: string;
+  mapNoConnections: string;
+  mapHintSelect: string;
+  mapHintAddPin: string;
+  mapHintConnectStep1: string;
+  mapHintConnectStep2: string;
+  mapSetCentralBtn: string;
+  mapIsCentralBadge: string;
+  mapCentralPointLabel: string;
+  mapRadiateFromCentral: string;
+  mapAutoConnectCentral: string;
 }
 
 export const COPY: Record<Lang, CopySet> = {
@@ -520,6 +577,7 @@ export const COPY: Record<Lang, CopySet> = {
     navSliceRiseTool: 'Slice & Rise',
     navChartsTool: 'Animated Graphs',
     navCalendarTool: '120+ Calendars',
+    navMapTool: 'Map Network',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
@@ -558,7 +616,11 @@ export const COPY: Record<Lang, CopySet> = {
     card8Desc:
       'Choose from 120 animated calendar & date templates—full month grids with hand-drawn red circles, fast counting & rolling numbers that lock onto your target date, split-flaps, tear-off desk pages, and timeline strips. Set any custom date & text and export in 16:9 or Shorts 9:16.',
     card8Meta: '120 Templates · Circle Reveal · Fast Roll · Full Grid · Timeline',
-    capEyebrow: 'Eight Focused Production Tools',
+    card9Title: 'Map Locations & Branch Network B-Roll',
+    card9Desc:
+      'Upload any map or pick a built-in world/city map, drop multiple location signs (Main HQ, Branches, Pins, Flags, Warehouses, or custom logos), and draw animated route arrows between them—running one-by-one or all simultaneously on a B-roll timeline.',
+    card9Meta: 'Custom Map · 10 Signs · Draw Arrows · 1-by-1 & Simultaneous · Video',
+    capEyebrow: 'Nine Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -1014,6 +1076,57 @@ export const COPY: Record<Lang, CopySet> = {
     calClickHint: 'Click headline, subtitle, or calendar on stage to edit directly.',
     calGalleryTitle: 'Animated Calendar & Date Templates',
     calGallerySubtitle: 'Every template supports any custom date, start date, custom text, timeline playback, and 16:9 / 9:16 video export.',
+    mapToolSelect: 'Select / Move',
+    mapToolAddPin: 'Add Location',
+    mapToolConnect: 'Draw Arrow',
+    mapUploadCustom: 'Upload Map',
+    mapTabMap: 'Map',
+    mapTabLocations: 'Locations',
+    mapTabConnections: 'Routes',
+    mapPresetsTitle: 'Quick B-Roll Map Scenarios',
+    mapStyleTitle: 'Built-In Map Style',
+    mapCustomUploaded: 'Uploaded Map',
+    mapDimLabel: 'Map Dim (Contrast)',
+    mapVignetteLabel: 'Edge Vignette',
+    mapArrivalRipple: 'Arrival Ripple',
+    mapAddLocationBtn: 'Add Location',
+    mapClickToDrop: 'Click Map',
+    mapSelectedLoc: 'Editing',
+    mapLocName: 'Location Name',
+    mapLocSub: 'Tag / Branch',
+    mapRoleMain: 'Main Branch (HQ)',
+    mapRoleBranch: 'Branch / Stop',
+    mapSignStyle: 'Map Sign / Icon',
+    mapUploadMarkerLogo: 'Upload Logo / Photo',
+    mapSignColor: 'Sign Color',
+    mapSignSize: 'Sign Size',
+    mapRadarPulse: 'Radar Pulse',
+    mapShowPinLabel: 'Show Label',
+    mapConnectFromHere: 'Draw Connection From Here →',
+    mapSelectLocHint: 'Click any location sign on the map or list below to customize its icon, label, logo, or color.',
+    mapAllLocations: 'All Map Locations',
+    mapPlayPattern: 'Arrow Animation Order',
+    mapModeSequential: 'One by One',
+    mapModeSimultaneous: 'All Together',
+    mapModeWave: 'Rapid Wave',
+    mapModeCustom: 'Custom Timing',
+    mapQuickConnect: '1-Click Auto Connections',
+    mapConnectHqAll: 'Connect Main HQ → All Branches',
+    mapChainAll: 'Chain All Stops (1 → 2 → 3)',
+    mapArrowSpeed: 'Arrow Travel Time',
+    mapTravelerHead: 'Arrow / Traveler Icon',
+    mapRouteTag: 'Route Label',
+    mapAllConnections: 'Active Connections',
+    mapNoConnections: 'Switch to "Draw Arrow" and click two pins on the map, or use 1-Click Auto Connect above.',
+    mapHintSelect: 'Drag any location pin on the map, or click a pin/arrow/title to edit it directly.',
+    mapHintAddPin: 'Click anywhere on the map to place a new location sign.',
+    mapHintConnectStep1: 'Step 1: Click the starting location (e.g., Main Branch) on the map.',
+    mapHintConnectStep2: 'Step 2: Now click the destination branch to draw an animated connection arrow.',
+    mapSetCentralBtn: 'Make Central Point (All Lines From Here)',
+    mapIsCentralBadge: 'Central Point · All lines radiate from here',
+    mapCentralPointLabel: 'Central Point (Origin of All Lines)',
+    mapRadiateFromCentral: 'Radiate All Lines From Selected Central Point',
+    mapAutoConnectCentral: 'Auto-draw line from Central Point when adding new pins',
   },
   ur: {
     brand: 'وائی ٹی کرافٹ ایڈٹس',
@@ -1026,6 +1139,7 @@ export const COPY: Record<Lang, CopySet> = {
     navSliceRiseTool: 'بلڈنگ سلائس',
     navChartsTool: 'اینیمیٹڈ گرافز',
     navCalendarTool: '120+ کیلنڈرز',
+    navMapTool: 'میپ نیٹ ورک',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
@@ -1064,7 +1178,11 @@ export const COPY: Record<Lang, CopySet> = {
     card8Desc:
       '120 اینیمیٹڈ کیلنڈر اور ڈیٹ ٹیمپلیٹس میں سے چنیں—فل کیلنڈر شیپ پر سرکل ریویل، تیزی سے بڑھتی ہوئی تاریخ جو آپ کے نمبر پر رکے، فلپ کارڈز، ڈیسک پیجز اور ٹائم لائن۔ اپنی مرضی کی تاریخ اور ٹیکسٹ سیٹ کر کے ٹائم لائن چلائیں اور ویڈیو ایکسپورٹ کریں۔',
     card8Meta: '120 ٹیمپلیٹس · سرکل ریویل · فاسٹ رول · فل کیلنڈر · ٹائم لائن',
-    capEyebrow: 'آٹھ خاص ویڈیو اور گرافکس ٹولز',
+    card9Title: 'میپ لوکیشنز اور برانچ نیٹ ورک بی رول میکر',
+    card9Desc:
+      'اپنا کوئی بھی میپ اپ لوڈ کریں یا بلٹ اِن ورلڈ/سٹی میپ چنیں، مین برانچ اور دیگر برانچز کے مختلف لوکیشن سائنز لگائیں، اور ان کے درمیان اینیمیٹڈ کنکشن ایروز ڈرا کریں—باری باری یا سب اکٹھے ٹائم لائن پر چلائیں اور ویڈیو نکالیں۔',
+    card9Meta: 'کسٹم میپ · 10 سائنز · ایرو کنکشنز · باری باری و اکٹھے · ویڈیو',
+    capEyebrow: 'نو خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:
@@ -1519,5 +1637,56 @@ export const COPY: Record<Lang, CopySet> = {
     calClickHint: 'پریویو پر ہیڈلائن، ٹیکسٹ یا کیلنڈر پر کلک کر کے سیدھا ایڈٹ کریں۔',
     calGalleryTitle: 'اینیمیٹڈ کیلنڈر اور ڈیٹ ٹیمپلیٹس',
     calGallerySubtitle: 'ہر ٹیمپلیٹ میں اپنی مرضی کی تاریخ، ٹیکسٹ، ٹائم لائن اور یوٹیوب 16:9 یا شارٹس 9:16 ایکسپورٹ موجود ہے۔',
+    mapToolSelect: 'سلیکٹ / موو',
+    mapToolAddPin: 'لوکیشن لگائیں',
+    mapToolConnect: 'کنکشن ڈرا کریں',
+    mapUploadCustom: 'میپ اپ لوڈ کریں',
+    mapTabMap: 'میپ',
+    mapTabLocations: 'لوکیشنز',
+    mapTabConnections: 'کنکشنز',
+    mapPresetsTitle: 'تیار شدہ میپ بی رول پری سیٹس',
+    mapStyleTitle: 'بلٹ اِن میپ اسٹائل',
+    mapCustomUploaded: 'اپ لوڈ شدہ میپ',
+    mapDimLabel: 'میپ ڈارکنیس (کنٹراسٹ)',
+    mapVignetteLabel: 'کونوں کا شیڈو',
+    mapArrivalRipple: 'پہنچنے پر لہر (Ripple)',
+    mapAddLocationBtn: 'نئی لوکیشن شامل کریں',
+    mapClickToDrop: 'میپ پر کلک',
+    mapSelectedLoc: 'ایڈٹ ہو رہا ہے',
+    mapLocName: 'لوکیشن کا نام',
+    mapLocSub: 'برانچ / ٹیگ',
+    mapRoleMain: 'مین برانچ (HQ)',
+    mapRoleBranch: 'دوسری برانچ',
+    mapSignStyle: 'لوکیشن سائن / آئیکن',
+    mapUploadMarkerLogo: 'لوگو / تصویر لگائیں',
+    mapSignColor: 'سائن کا رنگ',
+    mapSignSize: 'سائن کا سائز',
+    mapRadarPulse: 'ریڈار پلس',
+    mapShowPinLabel: 'نام دکھائیں',
+    mapConnectFromHere: 'یہاں سے کنکشن کھینچیں ←',
+    mapSelectLocHint: 'میپ یا نیچے دی گئی فہرست میں کسی بھی لوکیشن پر کلک کر کے اس کا سائن، نام یا رنگ بدلیں۔',
+    mapAllLocations: 'میپ پر موجود لوکیشنز',
+    mapPlayPattern: 'ایرو چلنے کا انداز',
+    mapModeSequential: 'باری باری (1→2→3)',
+    mapModeSimultaneous: 'سب اکٹھے',
+    mapModeWave: 'تیز لہر (Wave)',
+    mapModeCustom: 'کسٹم وقت',
+    mapQuickConnect: 'ایک کلک آٹو کنکشن',
+    mapConnectHqAll: 'مین برانچ سے تمام برانچز کنیکٹ کریں',
+    mapChainAll: 'سب کو ترتیب سے جوڑیں (1→2→3)',
+    mapArrowSpeed: 'ایرو پہنچنے کا وقت',
+    mapTravelerHead: 'ایرو / آئیکن ہیڈ',
+    mapRouteTag: 'روٹ لیبل',
+    mapAllConnections: 'موجودہ کنکشنز',
+    mapNoConnections: '"کنکشن ڈرا کریں" منتخب کر کے دو لوکیشنز پر کلک کریں یا اوپر آٹو کنکشن بٹن دبائیں۔',
+    mapHintSelect: 'میپ پر کسی بھی لوکیشن کو ڈریگ کر کے موو کریں یا ایرو/نام پر کلک کر کے ایڈٹ کریں۔',
+    mapHintAddPin: 'میپ پر جہاں بھی کلک کریں گے وہاں نئی لوکیشن کا سائن لگ جائے گا۔',
+    mapHintConnectStep1: 'مرحلہ 1: میپ پر شروع والی لوکیشن (مثلاً مین برانچ) پر کلک کریں۔',
+    mapHintConnectStep2: 'مرحلہ 2: اب دوسری برانچ پر کلک کریں تاکہ اینیمیٹڈ کنکشن ایرو بن جائے۔',
+    mapSetCentralBtn: 'سینٹرل پوائنٹ بنائیں (ساری لائنیں یہاں سے نکلیں)',
+    mapIsCentralBadge: 'سینٹرل پوائنٹ · تمام لائنیں یہاں سے نکل رہی ہیں',
+    mapCentralPointLabel: 'سینٹرل پوائنٹ منتخب کریں (تمام لائنوں کا مرکز)',
+    mapRadiateFromCentral: 'اس سینٹرل پوائنٹ سے تمام پوائنٹس تک لائنیں نکالیں',
+    mapAutoConnectCentral: 'نئی لوکیشن لگاتے ہی سینٹرل پوائنٹ سے خودکار لائن جُڑ جائے',
   },
 };

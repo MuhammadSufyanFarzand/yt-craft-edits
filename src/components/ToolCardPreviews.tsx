@@ -8,6 +8,7 @@ import { drawSampleRocket } from '../lib/sampleCartoons';
 import { renderFramesScene } from '../lib/framesEngine';
 import { renderCalendarFrame } from '../lib/calendarEngine';
 import { renderChartFrame } from '../lib/chartsEngine';
+import { renderMapNetworkFrame } from '../lib/mapNetworkEngine';
 import { renderSliceRiseFrame } from '../lib/sliceriseEngine';
 import { getSliceSampleImage } from '../lib/sliceriseSamples';
 import { renderText3DScene } from '../lib/text3dEngine';
@@ -15,6 +16,7 @@ import { renderText3DSampleDataUrl } from '../lib/text3dSamples';
 import { BRollItem, DEFAULT_BROLL_CONFIG } from '../types/broll';
 import { createDefaultCalendarConfig } from '../types/calendar';
 import { createDefaultChartConfig } from '../types/charts';
+import { createDefaultMapNetworkConfig } from '../types/mapnetwork';
 import { DEFAULT_FLOW_CONFIG } from '../types/flow';
 import { DEFAULT_FRAMES_CONFIG, FRAME_TEMPLATES } from '../types/frames';
 import { DEFAULT_SLICE_CONFIG } from '../types/slicerise';
@@ -632,6 +634,62 @@ export function CalendarCardPreview() {
       >
         <span className="text-[10px] font-mono tabular-nums text-slate-700">
           120 Templates · Circle / Roll / Flip / Full Grid
+        </span>
+        <span className="text-[10px] font-mono tabular-nums text-blue-600 font-semibold">
+          16:9 · 9:16
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Live procedural visual preview for Tool Card 9: Map Locations & Branch Network B-Roll.
+ * Renders the central Main HQ radiating animated curved route arrows to 5 city branches.
+ */
+export function MapNetworkCardPreview() {
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+
+  useEffect(() => {
+    let cancelled = false;
+    const render = () => {
+      const cfg = createDefaultMapNetworkConfig('16:9');
+      const canvas = document.createElement('canvas');
+      canvas.width = 760;
+      canvas.height = 428;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      renderMapNetworkFrame(ctx, canvas.width, canvas.height, cfg, 4.8, { isRecording: true });
+      if (!cancelled) {
+        setPreviewUrl(canvas.toDataURL('image/png'));
+      }
+    };
+    const t = setTimeout(render, 100);
+    render();
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, []);
+
+  return (
+    <div className="relative h-56 w-full bg-slate-950 overflow-hidden border-b border-slate-200">
+      {previewUrl && (
+        <img
+          src={previewUrl}
+          alt="Animated map locations with Main HQ connected to regional branches preview"
+          draggable={false}
+          className="w-full h-full object-cover"
+        />
+      )}
+
+      <div
+        className="absolute inset-x-3 bottom-3 bg-white/95 border border-slate-200 rounded-md px-2.5 py-1.5 flex items-center justify-between gap-2"
+        dir="ltr"
+      >
+        <span className="text-[10px] font-mono tabular-nums text-slate-700">
+          Main HQ → Branches · 1-by-1 / All Together
         </span>
         <span className="text-[10px] font-mono tabular-nums text-blue-600 font-semibold">
           16:9 · 9:16
