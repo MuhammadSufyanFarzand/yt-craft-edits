@@ -674,26 +674,202 @@ export function renderMotionIconFrame(
   ctx.globalAlpha = pose.alpha;
 
   const baseRadius = 215 * s;
+  const fxAmp = clamp(config.fxIntensity ?? 1, 0.3, 1.5);
+  const fxCx = cx + pose.tx;
+  const fxCy = cy + pose.ty;
 
   // 2. Ambient Radiant Glow behind 3D Object
   if (config.showGlow) {
     ctx.save();
-    const glowR = baseRadius * (1.8 + pose.strobeBoost * 0.45) * pose.scale;
+    const glowR = baseRadius * (1.75 + pose.strobeBoost * 0.45) * pose.scale * (0.75 + 0.25 * fxAmp);
     const glow = ctx.createRadialGradient(
-      cx + pose.tx,
-      cy + pose.ty,
+      fxCx,
+      fxCy,
       baseRadius * 0.25 * pose.scale,
-      cx + pose.tx,
-      cy + pose.ty,
+      fxCx,
+      fxCy,
       glowR
     );
-    glow.addColorStop(0, `${mat.glowColor}${pose.strobeBoost > 0.3 ? '66' : '42'}`);
-    glow.addColorStop(0.55, `${mat.glowColor}14`);
+    glow.addColorStop(0, `${mat.glowColor}${pose.strobeBoost > 0.3 ? '6B' : '44'}`);
+    glow.addColorStop(0.55, `${mat.glowColor}16`);
     glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = pose.alpha * clamp(fxAmp, 0.3, 1.15);
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(cx + pose.tx, cy + pose.ty, glowR, 0, Math.PI * 2);
+    ctx.arc(fxCx, fxCy, glowR, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+  }
+
+  // 2B. Speed Action Sunburst Rays (rotating graphic speed lines behind icon)
+  if (config.fxRays) {
+    const rayCount = 18;
+    const rot = time * config.speed * 0.45;
+    const outerR = baseRadius * (2.35 * (0.75 + 0.25 * fxAmp)) * pose.scale;
+    const innerR = baseRadius * 0.82 * pose.scale;
+    ctx.save();
+    ctx.translate(fxCx, fxCy);
+    ctx.rotate(rot);
+    for (let i = 0; i < rayCount; i++) {
+      const a = (i / rayCount) * Math.PI * 2;
+      const spread = (Math.PI / rayCount) * (i % 2 === 0 ? 0.42 : 0.24);
+      const rg = ctx.createRadialGradient(0, 0, innerR, 0, 0, outerR);
+      rg.addColorStop(0, `${mat.glowColor}66`);
+      rg.addColorStop(0.55, `${config.primaryColor}24`);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = pose.alpha * clamp(0.65 * fxAmp, 0.2, 0.95);
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a - spread) * innerR, Math.sin(a - spread) * innerR);
+      ctx.lineTo(Math.cos(a - spread * 1.45) * outerR, Math.sin(a - spread * 1.45) * outerR);
+      ctx.lineTo(Math.cos(a + spread * 1.45) * outerR, Math.sin(a + spread * 1.45) * outerR);
+      ctx.lineTo(Math.cos(a + spread) * innerR, Math.sin(a + spread) * innerR);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 2C. Warning Radar Sweep & Tactical Target Dashes
+  if (config.fxRadar) {
+    const radR = baseRadius * 1.72 * pose.scale * (0.85 + 0.15 * fxAmp);
+    const sweepAng = time * config.speed * 2.8;
+    ctx.save();
+    ctx.translate(fxCx, fxCy);
+
+    // Concentric dashed radar circles
+    ctx.strokeStyle = mat.glowColor;
+    ctx.globalAlpha = pose.alpha * clamp(0.42 * fxAmp, 0.15, 0.72);
+    ctx.lineWidth = 3 * s;
+    ctx.setLineDash([14 * s, 12 * s]);
+    ctx.beginPath();
+    ctx.arc(0, 0, radR * 0.78, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, radR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Rotating radar sweep cone
+    const coneSpan = 1.05;
+    for (let k = 0; k < 8; k++) {
+      const a0 = sweepAng - (k / 8) * coneSpan;
+      const a1 = sweepAng - ((k + 1) / 8) * coneSpan;
+      ctx.fillStyle = mat.glowColor;
+      ctx.globalAlpha = pose.alpha * (1 - k / 8) * clamp(0.24 * fxAmp, 0.08, 0.42);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, radR, a1, a0);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Crisp leading radar beam
+    ctx.strokeStyle = mat.rimHighlight;
+    ctx.globalAlpha = pose.alpha * clamp(0.75 * fxAmp, 0.25, 0.95);
+    ctx.lineWidth = 3.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(sweepAng) * radR, Math.sin(sweepAng) * radR);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 2D. Cyber Tech HUD Brackets & Rotating Degree Ring
+  if (config.fxHud) {
+    const hudR = baseRadius * 1.66 * pose.scale * (0.85 + 0.15 * fxAmp);
+    const rot1 = time * config.speed * 0.75;
+    const rot2 = -time * config.speed * 1.1;
+    ctx.save();
+    ctx.translate(fxCx, fxCy);
+
+    // Outer segmented arc ring
+    ctx.save();
+    ctx.rotate(rot1);
+    ctx.strokeStyle = mat.glowColor;
+    ctx.globalAlpha = pose.alpha * clamp(0.65 * fxAmp, 0.2, 0.9);
+    ctx.lineWidth = 5 * s;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const base = (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, hudR, base + 0.18, base + 1.15);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Inner precision tick marks
+    ctx.save();
+    ctx.rotate(rot2);
+    ctx.strokeStyle = mat.rimHighlight;
+    ctx.globalAlpha = pose.alpha * clamp(0.55 * fxAmp, 0.18, 0.85);
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const major = i % 3 === 0;
+      const r1 = hudR * (major ? 0.84 : 0.87);
+      const r2 = hudR * 0.92;
+      ctx.lineWidth = (major ? 3.2 : 1.6) * s;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 4 Corner Lock-On Viewfinder Brackets
+    const bDist = hudR * 0.95;
+    const bLen = 42 * s * pose.scale;
+    ctx.strokeStyle = config.primaryColor;
+    ctx.globalAlpha = pose.alpha * clamp(0.8 * fxAmp, 0.25, 0.95);
+    ctx.lineWidth = 5 * s;
+    ctx.lineCap = 'square';
+    const corners: [number, number][] = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ];
+    for (const [sx, sy] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(sx * bDist, sy * (bDist - bLen));
+      ctx.lineTo(sx * bDist, sy * bDist);
+      ctx.lineTo(sx * (bDist - bLen), sy * bDist);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 2E. Dual Tilted 3D Gyroscope Orbiting Halo Rings (back half drawn behind icon)
+  if (config.fxOrbitRings) {
+    const orbRx = baseRadius * 1.65 * pose.scale * (0.85 + 0.15 * fxAmp);
+    const orbRy = orbRx * 0.36;
+    const tilts = [0.42, -0.48];
+    ctx.save();
+    ctx.translate(fxCx, fxCy);
+    tilts.forEach((tiltAng, idx) => {
+      const spin = time * config.speed * (idx === 0 ? 1.8 : -1.45) + idx * 1.9;
+      ctx.save();
+      ctx.rotate(tiltAng + Math.sin(time * config.speed * 0.5 + idx) * 0.14);
+
+      ctx.strokeStyle = idx === 0 ? mat.glowColor : config.primaryColor;
+      ctx.globalAlpha = pose.alpha * clamp(0.62 * fxAmp, 0.2, 0.9);
+      ctx.lineWidth = (idx === 0 ? 6 : 4) * s;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, orbRx, orbRy, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Glowing orbiting energy orb riding the halo track
+      const bx = Math.cos(spin) * orbRx;
+      const by = Math.sin(spin) * orbRy;
+      ctx.fillStyle = mat.rimHighlight;
+      ctx.shadowColor = mat.glowColor;
+      ctx.shadowBlur = 18 * s;
+      ctx.globalAlpha = pose.alpha * clamp(0.9 * fxAmp, 0.3, 1);
+      ctx.beginPath();
+      ctx.arc(bx, by, (idx === 0 ? 11 : 8) * s * pose.scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
     ctx.restore();
   }
 
@@ -712,13 +888,21 @@ export function renderMotionIconFrame(
       shadowY,
       Math.max(10, shadowW)
     );
-    const shAlpha = clamp(0.36 - liftNorm * 0.22, 0.08, 0.44);
+    const shAlpha = clamp((0.36 - liftNorm * 0.22) * fxAmp, 0.08, 0.5);
     shGrad.addColorStop(0, `rgba(2, 6, 23, ${shAlpha.toFixed(3)})`);
     shGrad.addColorStop(0.65, `rgba(2, 6, 23, ${(shAlpha * 0.35).toFixed(3)})`);
     shGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
     ctx.fillStyle = shGrad;
     ctx.beginPath();
-    ctx.ellipse(cx + pose.tx * 0.6, shadowY, Math.max(8, shadowW), Math.max(4, shadowH), 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      cx + pose.tx * 0.6,
+      shadowY,
+      Math.max(8, shadowW),
+      Math.max(4, shadowH),
+      0,
+      0,
+      Math.PI * 2
+    );
     ctx.fill();
     ctx.restore();
   }
@@ -729,13 +913,13 @@ export function renderMotionIconFrame(
     for (let i = 0; i < 2; i++) {
       const rp = (ringCycle + i * 0.5) % 1;
       const eased = easeOutCubic(rp);
-      const rx = baseRadius * (0.95 + eased * 1.15) * pose.scale;
+      const rx = baseRadius * (0.95 + eased * 1.15 * (0.8 + 0.2 * fxAmp)) * pose.scale;
       const ry = rx * (config.animation === 'ultra-levitate' ? 0.38 : 0.92);
       ctx.save();
-      ctx.translate(cx + pose.tx, cy + pose.ty + (config.animation === 'ultra-levitate' ? 90 * s : 0));
+      ctx.translate(fxCx, fxCy + (config.animation === 'ultra-levitate' ? 90 * s : 0));
       ctx.strokeStyle = mat.glowColor;
-      ctx.globalAlpha = pose.alpha * (1 - rp) * (0.55 + pose.impactPulse * 0.35);
-      ctx.lineWidth = (7 - eased * 4.5) * s;
+      ctx.globalAlpha = pose.alpha * (1 - rp) * clamp((0.55 + pose.impactPulse * 0.35) * fxAmp, 0.15, 0.95);
+      ctx.lineWidth = (7 - eased * 4.5) * s * (0.75 + 0.25 * fxAmp);
       ctx.beginPath();
       ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -743,22 +927,113 @@ export function renderMotionIconFrame(
     }
   }
 
+  // 4B. Electric Lightning Arcs crackling around the 3D Icon
+  if (config.fxLightning) {
+    const boltCount = Math.round(5 + fxAmp * 3);
+    const frameSeed = Math.floor(time * config.speed * 16);
+    ctx.save();
+    ctx.translate(fxCx, fxCy);
+    for (let b = 0; b < boltCount; b++) {
+      const h1 = Math.sin((frameSeed * 19.3 + b * 73.1)) * 43758.5453;
+      const randA = (h1 - Math.floor(h1)) * Math.PI * 2;
+      const rStart = baseRadius * 0.92 * pose.scale;
+      const rEnd = baseRadius * (1.42 + (b % 3) * 0.22 * fxAmp) * pose.scale;
+      const segs = 6;
+
+      ctx.save();
+      ctx.strokeStyle = b % 2 === 0 ? mat.rimHighlight : mat.glowColor;
+      ctx.shadowColor = mat.glowColor;
+      ctx.shadowBlur = 16 * s;
+      ctx.globalAlpha = pose.alpha * clamp(0.85 * fxAmp, 0.25, 1);
+      ctx.lineWidth = (b % 2 === 0 ? 4.2 : 2.6) * s;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let k = 0; k <= segs; k++) {
+        const u = k / segs;
+        const jitterSeed = Math.sin(frameSeed * 31.7 + b * 41.3 + k * 17.9) * 10000;
+        const jitter = ((jitterSeed - Math.floor(jitterSeed)) - 0.5) * 0.36 * (k === 0 || k === segs ? 0 : 1);
+        const curR = rStart + (rEnd - rStart) * u;
+        const curA = randA + jitter;
+        const px = Math.cos(curA) * curR;
+        const py = Math.sin(curA) * curR;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 4C. Rising Fire Embers & Hot Sparks
+  if (config.fxFireEmbers) {
+    const emberCount = Math.round(18 + fxAmp * 12);
+    const emberColors = ['#FEF08A', '#FACC15', '#F97316', '#EF4444'];
+    ctx.save();
+    for (let i = 0; i < emberCount; i++) {
+      const seed = (i * 0.6180339) % 1;
+      const life = (time * config.speed * (0.45 + (i % 5) * 0.12) + seed) % 1;
+      const spreadX = Math.sin(i * 12.9898) * baseRadius * 1.45 * pose.scale;
+      const driftX = Math.sin(life * Math.PI * 3 + i) * 32 * s;
+      const px = fxCx + spreadX + driftX;
+      const py = fxCy + baseRadius * 1.15 * pose.scale - life * baseRadius * 2.75 * pose.scale;
+      const er = (3.5 + (i % 4) * 2.4) * s * (1 - life * 0.65) * (0.75 + 0.25 * fxAmp);
+      const fade = Math.sin(life * Math.PI);
+
+      ctx.fillStyle = emberColors[i % emberColors.length];
+      ctx.shadowColor = '#F97316';
+      ctx.shadowBlur = 12 * s;
+      ctx.globalAlpha = pose.alpha * fade * clamp(0.9 * fxAmp, 0.25, 1);
+      ctx.beginPath();
+      ctx.ellipse(px, py, er * 0.75, er * 1.45, Math.sin(life * 4 + i) * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 4D. Celebratory Confetti & 3D Ribbon Burst
+  if (config.fxConfetti) {
+    const pieces = Math.round(20 + fxAmp * 12);
+    const confettiPalette = ['#FACC15', '#EC4899', '#38BDF8', '#22C55E', '#A855F7', '#F97316'];
+    ctx.save();
+    for (let i = 0; i < pieces; i++) {
+      const ang = (i / pieces) * Math.PI * 2 + Math.sin(i * 4.3) * 0.25;
+      const cycle = (time * config.speed * (0.48 + (i % 4) * 0.08) + (i * 0.17) % 1) % 1;
+      const dist = baseRadius * (0.85 + easeOutCubic(cycle) * 1.55) * pose.scale;
+      const px = fxCx + Math.cos(ang) * dist;
+      const py = fxCy + Math.sin(ang) * dist * 0.85 + cycle * cycle * 70 * s;
+      const spin = time * config.speed * 5 + i * 2.1;
+      const cw = (12 + (i % 3) * 5) * s * (0.75 + 0.25 * fxAmp);
+      const ch = cw * 0.45 * Math.max(0.25, Math.abs(Math.cos(spin)));
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(ang + spin * 0.45);
+      ctx.globalAlpha = pose.alpha * (1 - cycle) * clamp(0.95 * fxAmp, 0.3, 1);
+      ctx.fillStyle = confettiPalette[i % confettiPalette.length];
+      ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   // 5. Orbiting 3D Sparkles & Kinetic Particles
   if (config.showParticles) {
-    const count = 14;
+    const count = Math.round(10 + fxAmp * 8);
     for (let i = 0; i < count; i++) {
       const seed = i * 1.6180339;
       const ang = seed * Math.PI * 2 + time * config.speed * (i % 2 === 0 ? 1.15 : -0.85);
       const orbitR = baseRadius * (1.18 + (i % 4) * 0.16 + Math.sin(time * 3 + i) * 0.08) * pose.scale;
-      const px = cx + pose.tx + Math.cos(ang) * orbitR;
-      const py = cy + pose.ty + Math.sin(ang) * orbitR * 0.72;
+      const px = fxCx + Math.cos(ang) * orbitR;
+      const py = fxCy + Math.sin(ang) * orbitR * 0.72;
       const depthFactor = 0.55 + 0.45 * Math.sin(ang);
-      const pr = (4.5 + (i % 3) * 3.2) * s * depthFactor * pose.scale;
+      const pr = (4.5 + (i % 3) * 3.2) * s * depthFactor * pose.scale * (0.75 + 0.25 * fxAmp);
 
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(ang * 1.5);
-      ctx.globalAlpha = pose.alpha * (0.35 + depthFactor * 0.55);
+      ctx.globalAlpha = pose.alpha * clamp((0.35 + depthFactor * 0.55) * fxAmp, 0.15, 0.98);
       ctx.fillStyle = i % 3 === 0 ? mat.rimHighlight : i % 2 === 0 ? mat.glowColor : config.primaryColor;
 
       if (i % 2 === 0) {

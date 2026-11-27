@@ -94,12 +94,20 @@ export interface MotionIconConfig {
   speed: number; // 0.4..2.4
   duration: number; // 2..10s
   exitAnim: IconExitAnim;
-  // 3D Visual FX
+  // 3D Visual FX (all individually toggleable, or 1-click None for solo icon)
   showShadow: boolean;
   showRings: boolean;
   showParticles: boolean;
   showSheen: boolean;
   showGlow: boolean;
+  fxLightning: boolean;
+  fxOrbitRings: boolean;
+  fxRays: boolean;
+  fxFireEmbers: boolean;
+  fxRadar: boolean;
+  fxConfetti: boolean;
+  fxHud: boolean;
+  fxIntensity: number; // 0.3..1.5
   // Optional caption label underneath 3D icon
   showLabel: boolean;
   labelText: string;
@@ -186,6 +194,113 @@ export const ICON_BG_GRADIENTS: { id: string; label: string; from: string; to: s
   { id: 'ultra-sunset', label: 'Ultra Sunset', from: '#7C2D12', to: '#1E1B4B' },
   { id: 'clean-paper', label: 'Clean Studio', from: '#FFFFFF', to: '#E2E8F0' },
 ];
+
+export type IconFxPatch = Pick<
+  MotionIconConfig,
+  | 'showShadow'
+  | 'showRings'
+  | 'showParticles'
+  | 'showGlow'
+  | 'fxLightning'
+  | 'fxOrbitRings'
+  | 'fxRays'
+  | 'fxFireEmbers'
+  | 'fxRadar'
+  | 'fxConfetti'
+  | 'fxHud'
+>;
+
+export const NO_FX_PATCH: IconFxPatch = {
+  showShadow: false,
+  showRings: false,
+  showParticles: false,
+  showGlow: false,
+  fxLightning: false,
+  fxOrbitRings: false,
+  fxRays: false,
+  fxFireEmbers: false,
+  fxRadar: false,
+  fxConfetti: false,
+  fxHud: false,
+};
+
+export const ICON_FX_PRESETS: {
+  id: string;
+  nameEn: string;
+  nameUr: string;
+  patch: IconFxPatch;
+}[] = [
+  {
+    id: 'none',
+    nameEn: 'None (Icon Only)',
+    nameUr: 'کوئی ایفیکٹ نہیں (صرف آئیکن)',
+    patch: NO_FX_PATCH,
+  },
+  {
+    id: 'studio-clean',
+    nameEn: 'Glow + Rings',
+    nameUr: 'گلو + شاک ویو',
+    patch: { ...NO_FX_PATCH, showShadow: true, showRings: true, showParticles: true, showGlow: true },
+  },
+  {
+    id: 'ultra-lightning',
+    nameEn: 'Electric Lightning',
+    nameUr: 'بجلی کے شعلے',
+    patch: { ...NO_FX_PATCH, showShadow: true, showGlow: true, fxLightning: true, showParticles: true },
+  },
+  {
+    id: 'orbit-rings',
+    nameEn: '3D Orbit Rings',
+    nameUr: '3D آربٹ رنگز',
+    patch: { ...NO_FX_PATCH, showShadow: true, showGlow: true, fxOrbitRings: true, showParticles: true },
+  },
+  {
+    id: 'action-rays',
+    nameEn: 'Sunburst Rays',
+    nameUr: 'ایکشن کرنیں (Rays)',
+    patch: { ...NO_FX_PATCH, showShadow: true, showGlow: true, fxRays: true, showRings: true },
+  },
+  {
+    id: 'fire-embers',
+    nameEn: 'Fire & Embers',
+    nameUr: 'آگ اور چنگاریاں',
+    patch: { ...NO_FX_PATCH, showShadow: true, showGlow: true, fxFireEmbers: true },
+  },
+  {
+    id: 'warning-radar',
+    nameEn: 'Alert Radar',
+    nameUr: 'وارننگ ریڈار',
+    patch: { ...NO_FX_PATCH, showShadow: true, showGlow: true, fxRadar: true, showRings: true },
+  },
+  {
+    id: 'cyber-hud',
+    nameEn: 'Cyber Tech HUD',
+    nameUr: 'سائبر ٹیک HUD',
+    patch: { ...NO_FX_PATCH, showShadow: true, showGlow: true, fxHud: true, fxOrbitRings: true },
+  },
+  {
+    id: 'confetti-party',
+    nameEn: 'Confetti Burst',
+    nameUr: 'کنفیٹی برسٹ',
+    patch: { ...NO_FX_PATCH, showShadow: true, fxConfetti: true, showParticles: true, showGlow: true },
+  },
+];
+
+export function hasAnySurroundingFx(cfg: MotionIconConfig): boolean {
+  return Boolean(
+    cfg.showShadow ||
+      cfg.showRings ||
+      cfg.showParticles ||
+      cfg.showGlow ||
+      cfg.fxLightning ||
+      cfg.fxOrbitRings ||
+      cfg.fxRays ||
+      cfg.fxFireEmbers ||
+      cfg.fxRadar ||
+      cfg.fxConfetti ||
+      cfg.fxHud
+  );
+}
 
 /**
  * 36 Bespoke Signature 3D Creator Hero Icons (Question Marks, Every Warning Type,
@@ -930,6 +1045,14 @@ export function createDefaultMotionIconConfig(aspect: IconAspect = '16:9'): Moti
     showParticles: true,
     showSheen: true,
     showGlow: true,
+    fxLightning: false,
+    fxOrbitRings: false,
+    fxRays: false,
+    fxFireEmbers: false,
+    fxRadar: false,
+    fxConfetti: false,
+    fxHud: false,
+    fxIntensity: 1.0,
     showLabel: false,
     labelText: first.recommendedLabel ?? 'WARNING!',
     labelColor: '#FFFFFF',

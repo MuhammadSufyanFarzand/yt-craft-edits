@@ -6,6 +6,7 @@ import {
   Film,
   Grid2x2,
   Image as ImageIcon,
+  Layers,
   Loader2,
   MousePointerClick,
   Pause,
@@ -51,10 +52,13 @@ import {
 
 type LeftTab = 'templates' | 'date' | 'style';
 
+import { MasterClipDraft } from '../../types/masterStudio';
+
 interface CalendarStudioProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
 const DURATION_OPTIONS = [3, 4, 5, 6, 8, 10];
@@ -222,7 +226,12 @@ function toIsoDate(y: number, m: number, d: number): string {
   return `${safeY}-${safeM}-${safeD}`;
 }
 
-export function CalendarStudio({ lang, onChangeLang, copy }: CalendarStudioProps) {
+export function CalendarStudio({
+  lang,
+  onChangeLang,
+  copy,
+  onSendToMaster,
+}: CalendarStudioProps) {
   const [config, setConfig] = useState<CalendarConfig>(() => createDefaultCalendarConfig('16:9'));
   const [leftTab, setLeftTab] = useState<LeftTab>('templates');
   const [categoryFilter, setCategoryFilter] = useState<CalendarCategory | 'all'>('all');
@@ -562,6 +571,30 @@ export function CalendarStudio({ lang, onChangeLang, copy }: CalendarStudioProps
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onSendToMaster && (
+            <button
+              type="button"
+              onClick={() =>
+                onSendToMaster({
+                  name: config.headline.trim() || `${config.targetDay}/${config.targetMonth}/${config.targetYear}`,
+                  toolId: 'animated-calendar',
+                  duration: config.duration,
+                  defaultTransparentBg: true,
+                  defaultScale: 0.72,
+                  payload: {
+                    kind: 'animated-calendar',
+                    config: { ...config },
+                    bgImage,
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{copy.msSendToTimeline}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleExportPng}

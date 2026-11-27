@@ -6,6 +6,7 @@ import {
   Download,
   Film,
   ImagePlus,
+  Layers,
   LayoutGrid,
   Loader2,
   Minus,
@@ -57,13 +58,16 @@ function uid(): string {
 
 type SidebarTab = 'edit' | 'style' | 'background';
 
+import { MasterClipDraft } from '../../types/masterStudio';
+
 interface FlowStudioProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
-export function FlowStudio({ lang, onChangeLang, copy }: FlowStudioProps) {
+export function FlowStudio({ lang, onChangeLang, copy, onSendToMaster }: FlowStudioProps) {
   const initialTemplate = FLOW_TEMPLATES[0];
   const initialData = initialTemplate.build();
 
@@ -670,21 +674,50 @@ export function FlowStudio({ lang, onChangeLang, copy }: FlowStudioProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleExportVideo}
-          disabled={recordingPct !== null}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-45"
-        >
-          {recordingPct !== null ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          ) : (
-            <Film className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-2 shrink-0">
+          {onSendToMaster && (
+            <button
+              type="button"
+              onClick={() =>
+                onSendToMaster({
+                  name: frames[0]?.caption.trim() || 'Diagram B-Roll',
+                  toolId: 'flow-diagram',
+                  duration: config.duration,
+                  defaultTransparentBg: true,
+                  defaultScale: 0.9,
+                  payload: {
+                    kind: 'flow-diagram',
+                    frames: frames.map((f) => ({ ...f })),
+                    arrows: arrows.map((a) => ({ ...a })),
+                    texts: texts.map((t) => ({ ...t })),
+                    config: { ...config, bg: { ...config.bg } },
+                    imageCache: new Map(imageCacheRef.current),
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{copy.msSendToTimeline}</span>
+            </button>
           )}
-          <span>
-            {recordingPct !== null ? copy.brollRecording(recordingPct) : copy.brollExportVideo}
-          </span>
-        </button>
+
+          <button
+            type="button"
+            onClick={handleExportVideo}
+            disabled={recordingPct !== null}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-45"
+          >
+            {recordingPct !== null ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Film className="w-3.5 h-3.5" />
+            )}
+            <span>
+              {recordingPct !== null ? copy.brollRecording(recordingPct) : copy.brollExportVideo}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Contextual Helper Bar when Connect Arrow or Add Frame is active */}

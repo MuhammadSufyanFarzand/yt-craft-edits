@@ -10,6 +10,7 @@ import {
   Film,
   Image as ImageIcon,
   ImagePlus,
+  Layers,
   Loader2,
   Minus,
   MousePointerClick,
@@ -66,10 +67,13 @@ import {
 
 type LeftTab = 'data' | 'style' | 'motion';
 
+import { MasterClipDraft } from '../../types/masterStudio';
+
 interface ChartsStudioProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
 const DURATION_OPTIONS = [4, 6, 8, 10, 12, 16];
@@ -82,7 +86,12 @@ const FONT_OPTIONS: ChartFontId[] = [
   'JetBrains Mono',
 ];
 
-export function ChartsStudio({ lang, onChangeLang, copy }: ChartsStudioProps) {
+export function ChartsStudio({
+  lang,
+  onChangeLang,
+  copy,
+  onSendToMaster,
+}: ChartsStudioProps) {
   const [config, setConfig] = useState<ChartConfig>(() => createDefaultChartConfig('16:9'));
   const [activeTemplateId, setActiveTemplateId] = useState<string>('10k-vs-90k');
   const [leftTab, setLeftTab] = useState<LeftTab>('data');
@@ -679,6 +688,35 @@ export function ChartsStudio({ lang, onChangeLang, copy }: ChartsStudioProps) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onSendToMaster && (
+            <button
+              type="button"
+              onClick={() =>
+                onSendToMaster({
+                  name: config.title.trim() || 'Animated Graph',
+                  toolId: 'animated-charts',
+                  duration: config.duration,
+                  defaultTransparentBg: config.bgMode === 'transparent',
+                  defaultScale: 0.88,
+                  payload: {
+                    kind: 'animated-charts',
+                    config: {
+                      ...config,
+                      series: config.series.map((s) => ({ ...s })),
+                      keyframes: config.keyframes.map((k) => ({ ...k, values: { ...k.values } })),
+                    },
+                    seriesImages: new Map(seriesImages),
+                    bgImage,
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{copy.msSendToTimeline}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleExportPng}

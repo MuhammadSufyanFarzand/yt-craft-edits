@@ -79,16 +79,24 @@ import {
 
 type WizardStep = 'select' | 'move' | 'slice' | 'play';
 
+import { MasterClipDraft } from '../../types/masterStudio';
+
 interface SliceRiseStudioProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
 const QUICK_SLICE_COUNTS = [2, 5, 12, 25, 35];
 const DURATION_OPTIONS = [4, 6, 8, 10, 12];
 
-export function SliceRiseStudio({ lang, onChangeLang, copy }: SliceRiseStudioProps) {
+export function SliceRiseStudio({
+  lang,
+  onChangeLang,
+  copy,
+  onSendToMaster,
+}: SliceRiseStudioProps) {
   const [config, setConfig] = useState<SliceRiseConfig>(DEFAULT_SLICE_CONFIG);
   const [step, setStep] = useState<WizardStep>('select');
   const [activeSampleId, setActiveSampleId] = useState<string | null>('city-skyline');
@@ -940,6 +948,39 @@ export function SliceRiseStudio({ lang, onChangeLang, copy }: SliceRiseStudioPro
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onSendToMaster && effectiveSource && (
+            <button
+              type="button"
+              onClick={() =>
+                onSendToMaster({
+                  name: uploadedName || 'Slice-Rise Building',
+                  toolId: 'slice-rise',
+                  duration: config.duration,
+                  defaultTransparentBg: true,
+                  defaultScale: 0.85,
+                  payload: {
+                    kind: 'slice-rise',
+                    config: {
+                      ...config,
+                      effects: { ...config.effects },
+                      manualCuts: config.manualCuts.map((c) => ({
+                        ...c,
+                        points: c.points.map((p) => ({ ...p })),
+                      })),
+                    },
+                    sourceImg: effectiveSource,
+                    bgImage,
+                    isolatedLayers,
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{copy.msSendToTimeline}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleExportPng}

@@ -11,6 +11,7 @@ import {
   Hand,
   Image as ImageIcon,
   ImagePlus,
+  Layers,
   LayoutGrid,
   Loader2,
   Move,
@@ -71,16 +72,19 @@ type LeftTab = 'size' | 'media' | 'motion';
 type ResizeHandle = 'nw' | 'ne' | 'sw' | 'se';
 type CanvasInteractMode = 'frame' | 'media';
 
+import { MasterClipDraft } from '../../types/masterStudio';
+
 interface FramesStudioProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
 const DURATION_OPTIONS = [4, 6, 8, 10, 12, 15, 20];
 const VIDEO_SPEEDS = [0.5, 1, 1.5, 2];
 
-export function FramesStudio({ lang, onChangeLang, copy }: FramesStudioProps) {
+export function FramesStudio({ lang, onChangeLang, copy, onSendToMaster }: FramesStudioProps) {
   const [config, setConfig] = useState<FramesProjectConfig>(DEFAULT_FRAMES_CONFIG);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(FRAME_TEMPLATES[1].id);
   const [frames, setFrames] = useState<OverlayFrameItem[]>(() => FRAME_TEMPLATES[1].build());
@@ -847,6 +851,32 @@ export function FramesStudio({ lang, onChangeLang, copy }: FramesStudioProps) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onSendToMaster && (
+            <button
+              type="button"
+              onClick={() =>
+                onSendToMaster({
+                  name: frames[0]?.label.trim() || 'Screen Frames',
+                  toolId: 'screen-frames',
+                  duration: config.duration,
+                  defaultTransparentBg: true,
+                  defaultScale: 1.0,
+                  payload: {
+                    kind: 'screen-frames',
+                    frames: frames.map((f) => ({ ...f })),
+                    texts: texts.map((t) => ({ ...t })),
+                    config: { ...config },
+                    mediaMap: new Map(mediaMapRef.current),
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{copy.msSendToTimeline}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleDownloadPng}

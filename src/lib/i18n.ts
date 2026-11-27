@@ -4,6 +4,7 @@ export interface CopySet {
   brand: string;
   // Hub Navigation & Hero
   navAllTools: string;
+  navMasterTool: string;
   navBgTool: string;
   navBRollTool: string;
   navFlowTool: string;
@@ -55,10 +56,18 @@ export interface CopySet {
   card9Title: string;
   card9Desc: string;
   card9Meta: string;
+  // Central Master Video Studio (All 10 Tools Linked)
+  cardMasterTitle: string;
+  cardMasterDesc: string;
+  cardMasterMeta: string;
   // Tool Card 10: 3D Motion Icons Studio (1,670+ Icons)
   card10Title: string;
   card10Desc: string;
   card10Meta: string;
+  // Tool Card 11: Opening Objects & Media Frames Studio
+  card11Title: string;
+  card11Desc: string;
+  card11Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -595,11 +604,22 @@ export interface CopySet {
   icoSizeLabel: string;
   icoSpeedLabel: string;
   icoFxTitle: string;
+  icoNoFxBtn: string;
+  icoFxPresetsLabel: string;
+  icoFxCustomMixLabel: string;
+  icoFxIntensity: string;
   icoFxShadow: string;
   icoFxRings: string;
   icoFxParticles: string;
   icoFxSheen: string;
   icoFxGlow: string;
+  icoFxLightning: string;
+  icoFxOrbitRings: string;
+  icoFxRays: string;
+  icoFxFireEmbers: string;
+  icoFxRadar: string;
+  icoFxConfetti: string;
+  icoFxHud: string;
   icoCaptionTitle: string;
   icoMaterialLabel: string;
   icoPlateLabel: string;
@@ -607,12 +627,113 @@ export interface CopySet {
   icoStrokeLabel: string;
   icoGalleryTitle: string;
   icoGallerySubtitle: string;
+  // Central Master Video Studio
+  msSendToTimeline: string;
+  msImportVideo: string;
+  msImportMusic: string;
+  msImportOverlay: string;
+  msExportFinal: string;
+  msTabTools: string;
+  msTabMedia: string;
+  msTabLayer: string;
+  msToolsHeading: string;
+  msToolsSubtext: string;
+  msTransparentReady: string;
+  msBRollClipTag: string;
+  msQuickExtras: string;
+  msAddQuickText: string;
+  msMainVideosLabel: string;
+  msNoVideoHint: string;
+  msVolumeLabel: string;
+  msMusicTracksLabel: string;
+  msNoMusicHint: string;
+  msBackdropAndLength: string;
+  msTotalDuration: string;
+  msSelectLayerHint: string;
+  msTransparentBgToggle: string;
+  msTransparentBgDesc: string;
+  msTimingSection: string;
+  msMoveToPlayhead: string;
+  msQuickPlacement: string;
+  msLayerOrder: string;
+  msBringUp: string;
+  msSendDown: string;
+  msAddedToast: string;
+  msEmptyTitle: string;
+  msEmptyDesc: string;
+  msStageDragHint: string;
+  msAddToolAtPlayhead: string;
+  msOverlayTrackEmpty: string;
+  msVideoTrackEmpty: string;
+  msAudioTrackEmpty: string;
+  msExportReadyTitle: string;
+  msModalHint: (tc: string) => string;
+  msBackToTimeline: string;
+  // Opening Objects & Media Frames Studio (12 Objects)
+  orTabObjects: string;
+  orTabMedia: string;
+  orTabMotion: string;
+  orUploadScreenMedia: string;
+  orUploadLeftPageMedia: string;
+  orUsingBuiltInDemo: string;
+  orResetToDemo: string;
+  orCatAll: string;
+  orCatTech: string;
+  orCatPrint: string;
+  orCatCinema: string;
+  orFinishLabel: string;
+  orAccentLabel: string;
+  orPrimaryMediaTitle: string;
+  orSecondaryMediaTitle: string;
+  orMediaFitLabel: string;
+  orMediaZoomLabel: string;
+  orMediaPanX: string;
+  orMediaPanY: string;
+  orRealismLabel: string;
+  orScreenGlare: string;
+  orScreenGlow: string;
+  orDropShadow: string;
+  orLabelTextSection: string;
+  orShowCoverLabel: string;
+  orTitlePlaceholder: string;
+  orSubtitlePlaceholder: string;
+  orTimingSection: string;
+  orClosedDelay: string;
+  orOpenSpeed: string;
+  orCloseAtEnd: string;
+  orEasingLabel: string;
+  orEaseSmooth: string;
+  orEaseSpring: string;
+  orEaseDramatic: string;
+  orEaseSnappy: string;
+  orCameraLabel: string;
+  orCamStatic: string;
+  orCamPushIn: string;
+  orCamOrbit: string;
+  orCamZoomScreen: string;
+  orObjectSize: string;
+  orVerticalPos: string;
+  orPhaseClosed: string;
+  orPhaseOpening: string;
+  orPhasePlaying: string;
+  orPhaseClosing: string;
+  orDragPanHint: string;
+  orCatNewspapers: string;
+  orFullScreenBtn: string;
+  orResetPositionBtn: string;
+  orPositionX: string;
+  orPaperBgTitle: string;
+  orPaperPreset: string;
+  orPaperCustomColor: string;
+  orPaperTransparent: string;
+  orSceneBgQuickLabel: string;
 }
 
 export const COPY: Record<Lang, CopySet> = {
   en: {
     brand: 'YT Craft Edits',
     navAllTools: 'All Tools',
+    navMasterTool: 'Master Video Studio',
     navBgTool: 'Background Remover',
     navBRollTool: 'B-Roll Blotches',
     navFlowTool: 'Diagram B-Roll',
@@ -665,11 +786,19 @@ export const COPY: Record<Lang, CopySet> = {
     card9Desc:
       'Upload any map or pick a built-in world/city map, drop multiple location signs (Main HQ, Branches, Pins, Flags, Warehouses, or custom logos), and draw animated route arrows between them—running one-by-one or all simultaneously on a B-roll timeline.',
     card9Meta: 'Custom Map · 10 Signs · Draw Arrows · 1-by-1 & Simultaneous · Video',
+    cardMasterTitle: 'Master Video Studio (All 11 Tools Combined)',
+    cardMasterDesc:
+      'Your central multi-track video timeline linking every tool in YT Craft Edits. Import your main video & music (or create from scratch without a video), launch any tool—Opening Laptops/Books/Phones, 3D Icons, Calendars, Graphs, Maps, 3D Text, Diagrams, Frames, Slice-Rise, Blotches, or Cutouts—and layer them transparently right on top of your video.',
+    cardMasterMeta: 'Video + Music Tracks · All 11 Tools Linked · Transparent Overlays · Full Export',
     card10Title: '3D Motion Icons Studio (1,670+ Icons)',
     card10Desc:
       'Browse 1,670+ animated 3D icons—Question Marks, every type of Warning & Hazard, Plot Twists, Budgets & Money, Magnifying Zoom, Ultra Bolts, Crowns, and everyday creator symbols—rendered with true 3D depth, 14 3D motions, 8 materials, and transparent alpha video export.',
     card10Meta: '1,670+ Icons · True 3D Motion · Warnings & Twist · Alpha WebM',
-    capEyebrow: 'Ten Focused Production Tools',
+    card11Title: 'Opening Objects & Newspaper Frames Studio',
+    card11Desc:
+      'Animate 17 physical objects & 6 Newspaper editions—Laptop lid opening, Desktop PC boot, Hardcover Book, Smartphone, Classic Broadsheet, Breaking Tabloid, Vintage Gazette, Double-Page Spread, Financial Press, Modern Press, TV, Envelope, Billboard & Polaroid—with your Video or Image inside, drag anywhere, Auto-Fill Full Screen, and custom or transparent backgrounds.',
+    card11Meta: '17 Objects · 6 Newspapers · Drag & Auto-Fill · Transparent BG',
+    capEyebrow: 'Eleven Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -1201,12 +1330,23 @@ export const COPY: Record<Lang, CopySet> = {
     icoTiltY: '3D Tilt Y',
     icoSizeLabel: 'Icon Size',
     icoSpeedLabel: 'Motion Speed',
-    icoFxTitle: '3D Studio Effects (FX)',
+    icoFxTitle: 'Surrounding Effects (FX)',
+    icoNoFxBtn: 'No Effects (Icon Only)',
+    icoFxPresetsLabel: 'Surrounding Effects Presets',
+    icoFxCustomMixLabel: 'Combine Multiple Effects',
+    icoFxIntensity: 'Effect Intensity',
     icoFxShadow: 'Ground Shadow',
     icoFxRings: 'Shockwave Rings',
     icoFxParticles: '3D Sparkles',
     icoFxSheen: 'Specular Sheen',
     icoFxGlow: 'Radiant Glow',
+    icoFxLightning: 'Electric Lightning',
+    icoFxOrbitRings: '3D Orbit Rings',
+    icoFxRays: 'Sunburst Rays',
+    icoFxFireEmbers: 'Fire Embers',
+    icoFxRadar: 'Alert Radar',
+    icoFxConfetti: 'Confetti Burst',
+    icoFxHud: 'Cyber Tech HUD',
     icoCaptionTitle: 'Optional Label Under Icon',
     icoMaterialLabel: '3D Surface Material (8 Finishes)',
     icoPlateLabel: '3D Backing Shape',
@@ -1214,10 +1354,109 @@ export const COPY: Record<Lang, CopySet> = {
     icoStrokeLabel: 'Icon Stroke Thickness',
     icoGalleryTitle: '3D Motion Icons Library',
     icoGallerySubtitle: 'Every icon renders in real 3D extrusion with 14 3D animations, 8 materials, and transparent alpha export.',
+    msSendToTimeline: 'Add to Master Timeline',
+    msImportVideo: 'Import Video',
+    msImportMusic: 'Import Music',
+    msImportOverlay: 'Add Image/Clip',
+    msExportFinal: 'Export Final Video',
+    msTabTools: 'All 11 Tools',
+    msTabMedia: 'Video & Music',
+    msTabLayer: 'Edit Layer',
+    msToolsHeading: 'Launch Any Linked Tool Over Your Video',
+    msToolsSubtext: 'Open any tool below, design your B-roll or transparent overlay, and click "Add to Master Timeline" to drop it right at your playhead.',
+    msTransparentReady: 'Transparent Overlay Ready',
+    msBRollClipTag: 'B-Roll / PiP Scene',
+    msQuickExtras: 'Quick Direct Overlays',
+    msAddQuickText: 'Quick Text',
+    msMainVideosLabel: 'Main Video Track (V1)',
+    msNoVideoHint: 'No video imported yet — optional! You can import a main video or build a complete animated video directly from the 11 tools + music.',
+    msVolumeLabel: 'Volume',
+    msMusicTracksLabel: 'Music & Voiceover Tracks (A1)',
+    msNoMusicHint: 'Import background music or voiceover audio (MP3, WAV, M4A). Mixed automatically into your final exported video.',
+    msBackdropAndLength: 'Canvas Backdrop & Timeline Length',
+    msTotalDuration: 'Total Video Duration',
+    msSelectLayerHint: 'Click any tool overlay on the preview canvas or timeline to adjust its transparency, position, size, and timing.',
+    msTransparentBgToggle: 'Transparent Background',
+    msTransparentBgDesc: 'Keep background clear so your main video plays behind it',
+    msTimingSection: 'Timeline Timing',
+    msMoveToPlayhead: 'Set to Playhead',
+    msQuickPlacement: 'Quick Placement on Video',
+    msLayerOrder: 'Layer Stack',
+    msBringUp: 'Up',
+    msSendDown: 'Down',
+    msAddedToast: 'Added to Master Timeline',
+    msEmptyTitle: 'All 11 Tools + Video & Music in One Timeline',
+    msEmptyDesc: 'Import a main video & music track—or start directly without a video by adding opening Laptops/Books, transparent 3D Icons, Calendars, Graphs, Maps, or B-Roll scenes.',
+    msStageDragHint: 'Drag any overlay directly on the video to move it · Drag the blue corner dot to resize.',
+    msAddToolAtPlayhead: 'Add Tool Here',
+    msOverlayTrackEmpty: 'Add any tool from the left panel to layer overlays here',
+    msVideoTrackEmpty: '+ Import Main Video (Optional)',
+    msAudioTrackEmpty: '+ Import Background Music / Voiceover',
+    msExportReadyTitle: 'Master Video Exported',
+    msModalHint: (tc) => `Adding live onto Master Timeline at ${tc} · Click "Add to Master Timeline" when ready`,
+    msBackToTimeline: 'Back to Master Timeline',
+    orTabObjects: 'Objects (17)',
+    orTabMedia: 'Screen Media',
+    orTabMotion: 'Size & BG',
+    orUploadScreenMedia: 'Video / Image Inside',
+    orUploadLeftPageMedia: 'Left Page Media (Optional)',
+    orUsingBuiltInDemo: 'Showing live built-in demo footage — upload your own video or image anytime',
+    orResetToDemo: 'Use Built-In Demo',
+    orCatAll: 'All (17)',
+    orCatTech: 'Tech',
+    orCatPrint: 'Books & Print',
+    orCatCinema: 'TV & Cinema',
+    orFinishLabel: 'Body Finish & Material',
+    orAccentLabel: 'Screen Glow & Accent Color',
+    orPrimaryMediaTitle: 'Main Screen / Page Content',
+    orSecondaryMediaTitle: 'Left Page Content (Optional)',
+    orMediaFitLabel: 'Media Fit Inside Screen',
+    orMediaZoomLabel: 'Zoom Inside Screen',
+    orMediaPanX: 'Horizontal Pan X',
+    orMediaPanY: 'Vertical Pan Y',
+    orRealismLabel: 'Size, Position & Lighting',
+    orScreenGlare: 'Glass Reflection Glare',
+    orScreenGlow: 'Ambient Screen Glow',
+    orDropShadow: 'Studio Floor Shadow',
+    orLabelTextSection: 'Cover / Masthead / Caption Text',
+    orShowCoverLabel: 'Show cover or masthead title on object',
+    orTitlePlaceholder: 'Title / Masthead / Cover',
+    orSubtitlePlaceholder: 'Subtitle / Edition note',
+    orTimingSection: 'Opening & Closing Timeline',
+    orClosedDelay: 'Closed Hold Before Open',
+    orOpenSpeed: 'Opening Duration',
+    orCloseAtEnd: 'Close / Power-Off smoothly at end',
+    orEasingLabel: 'Opening Feel',
+    orEaseSmooth: 'Smooth',
+    orEaseSpring: 'Spring',
+    orEaseDramatic: 'Dramatic',
+    orEaseSnappy: 'Snappy',
+    orCameraLabel: '3D Camera Motion',
+    orCamStatic: 'Static',
+    orCamPushIn: 'Slow Push-In',
+    orCamOrbit: '3D Float',
+    orCamZoomScreen: 'Zoom Into Screen',
+    orObjectSize: 'Object / Newspaper Size',
+    orVerticalPos: 'Vertical Position Y',
+    orPhaseClosed: 'Closed / Off',
+    orPhaseOpening: 'Opening',
+    orPhasePlaying: 'Playing Live',
+    orPhaseClosing: 'Closing',
+    orDragPanHint: 'Drag directly on the canvas to move anywhere · Drag the blue corner handle to resize · Or click Auto-Fill Full Screen.',
+    orCatNewspapers: 'Newspapers (6)',
+    orFullScreenBtn: 'Auto-Fill Full Screen',
+    orResetPositionBtn: 'Center',
+    orPositionX: 'Horizontal Position X',
+    orPaperBgTitle: 'Newspaper Paper Background',
+    orPaperPreset: 'Default Paper',
+    orPaperCustomColor: 'Custom Color',
+    orPaperTransparent: 'Transparent Sheet',
+    orSceneBgQuickLabel: 'Scene Background Color',
   },
   ur: {
     brand: 'وائی ٹی کرافٹ ایڈٹس',
     navAllTools: 'تمام ٹولز',
+    navMasterTool: 'ماسٹر ویڈیو اسٹوڈیو',
     navBgTool: 'بیک گراؤنڈ ریمور',
     navBRollTool: 'دھبے بی رول',
     navFlowTool: 'ڈایاگرام بی رول',
@@ -1270,11 +1509,19 @@ export const COPY: Record<Lang, CopySet> = {
     card9Desc:
       'اپنا کوئی بھی میپ اپ لوڈ کریں یا بلٹ اِن ورلڈ/سٹی میپ چنیں، مین برانچ اور دیگر برانچز کے مختلف لوکیشن سائنز لگائیں، اور ان کے درمیان اینیمیٹڈ کنکشن ایروز ڈرا کریں—باری باری یا سب اکٹھے ٹائم لائن پر چلائیں اور ویڈیو نکالیں۔',
     card9Meta: 'کسٹم میپ · 10 سائنز · ایرو کنکشنز · باری باری و اکٹھے · ویڈیو',
+    cardMasterTitle: 'ماسٹر ویڈیو اسٹوڈیو (تمام 11 ٹولز ایک ساتھ)',
+    cardMasterDesc:
+      'مرکزی ملٹی ٹریک ویڈیو ٹائم لائن جو تمام 11 ٹولز سے براہِ راست لنک ہے۔ اپنی ویڈیو اور میوزک امپورٹ کریں (یا بغیر ویڈیو کے بنائیں)، اوپر اوپننگ لیپ ٹاپ/کتاب/موبائل، ٹرانسپیرنٹ 3D آئیکنز، کیلنڈر، گراف، میپ یا کوئی بھی بی رول ڈائریکٹ ٹائم لائن پر لگا کر مکمل ویڈیو ایکسپورٹ کریں۔',
+    cardMasterMeta: 'ویڈیو + میوزک ٹریکس · تمام 11 ٹولز لنکڈ · ٹرانسپیرنٹ اوورلے · مکمل ایکسپورٹ',
     card10Title: '3D موشن آئیکنز اسٹوڈیو (1,670+ آئیکنز)',
     card10Desc:
       '1,670+ سے زیادہ 3D اینیمیٹڈ آئیکنز—کویسچن مارک، ہر قسم کی وارننگ اور خطرے کے نشان، پلاٹ ٹویسٹ، بجٹ و پیسہ، میگنیفائنگ زوم، الٹرا آئیکنز اور ہر کیٹگری کے آئیکنز۔ حقیقی 3D گہرائی، 14 تھری ڈی موشنز اور ٹرانسپیرنٹ ویڈیو ایکسپورٹ کے ساتھ۔',
     card10Meta: '1,670+ آئیکنز · حقیقی 3D موشن · وارننگ و ٹویسٹ · ٹرانسپیرنٹ',
-    capEyebrow: 'دس خاص ویڈیو اور گرافکس ٹولز',
+    card11Title: 'اوپننگ آبجیکٹس اور اخبار فریمز اسٹوڈیو',
+    card11Desc:
+      '17 مختلف 3D آبجیکٹس اور 6 قسم کے اخبارات—لیپ ٹاپ، کمپیوٹر، کتاب، موبائل، کلاسک اخبار، بریکنگ ٹیبلائیڈ، 1920 ونٹیج اخبار، ڈبل صفحہ اخبار، فنانشل پریس، ماڈرن اخبار، ٹی وی، لفافہ، بل بورڈ اور پولارائیڈ—جنہیں پکڑ کر کہیں بھی رکھیں، چھوٹا بڑا یا فل اسکرین آٹو فل کریں اور کوئی بھی بیک گراؤنڈ رنگ یا ٹرانسپیرنٹ لگائیں۔',
+    card11Meta: '17 آبجیکٹس · 6 اخبارات · ڈریگ و آٹو فل · ٹرانسپیرنٹ BG',
+    capEyebrow: 'گیارہ خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:
@@ -1805,12 +2052,23 @@ export const COPY: Record<Lang, CopySet> = {
     icoTiltY: '3D جھکاؤ Y',
     icoSizeLabel: 'آئیکن سائز',
     icoSpeedLabel: 'اینیمیشن رفتار',
-    icoFxTitle: '3D اسٹوڈیو ایفیکٹس (FX)',
+    icoFxTitle: 'اردگرد کے ایفیکٹس (FX)',
+    icoNoFxBtn: 'کوئی ایفیکٹ نہیں (صرف آئیکن)',
+    icoFxPresetsLabel: 'اردگرد ایفیکٹس پری سیٹس',
+    icoFxCustomMixLabel: 'ملٹیپل ایفیکٹس ملا کر لگائیں',
+    icoFxIntensity: 'ایفیکٹ کی شدت',
     icoFxShadow: 'زمینی سایہ',
     icoFxRings: 'شاک ویو رنگز',
     icoFxParticles: '3D چمک و ذرات',
     icoFxSheen: 'گلوسی چمک',
     icoFxGlow: 'بیک گراؤنڈ گلو',
+    icoFxLightning: 'بجلی کے شعلے',
+    icoFxOrbitRings: '3D آربٹ رنگز',
+    icoFxRays: 'ایکشن کرنیں',
+    icoFxFireEmbers: 'آگ و چنگاریاں',
+    icoFxRadar: 'وارننگ ریڈار',
+    icoFxConfetti: 'کنفیٹی برسٹ',
+    icoFxHud: 'سائبر ٹیک HUD',
     icoCaptionTitle: 'آئیکن کے نیچے ٹیکسٹ (اختیاری)',
     icoMaterialLabel: '3D میٹیریل اسٹائل (8 فنشز)',
     icoPlateLabel: '3D بیک گراؤنڈ شیپ',
@@ -1818,5 +2076,103 @@ export const COPY: Record<Lang, CopySet> = {
     icoStrokeLabel: 'آئیکن لائن کی موٹائی',
     icoGalleryTitle: '3D موشن آئیکنز لائبریری',
     icoGallerySubtitle: 'ہر آئیکن حقیقی 3D گہرائی، 14 تھری ڈی اینیمیشنز، 8 میٹیریلز اور ٹرانسپیرنٹ ویڈیو ایکسپورٹ کے ساتھ۔',
+    msSendToTimeline: 'ماسٹر ٹائم لائن میں لگائیں',
+    msImportVideo: 'ویڈیو امپورٹ کریں',
+    msImportMusic: 'میوزک امپورٹ کریں',
+    msImportOverlay: 'تصویر/کلپ لگائیں',
+    msExportFinal: 'مکمل ویڈیو ایکسپورٹ کریں',
+    msTabTools: 'تمام 11 ٹولز',
+    msTabMedia: 'ویڈیو و میوزک',
+    msTabLayer: 'لیئر ایڈٹ',
+    msToolsHeading: 'ویڈیو کے اوپر کوئی بھی ٹول کھول کر لگائیں',
+    msToolsSubtext: 'نیچے سے کوئی بھی ٹول کھولیں، اپنا اوپننگ لیپ ٹاپ، آئیکن، کیلنڈر یا بی رول بنائیں اور "ماسٹر ٹائم لائن میں لگائیں" دبا کر سیدھا ٹائم لائن پر رکھ دیں۔',
+    msTransparentReady: 'ٹرانسپیرنٹ اوورلے تیار',
+    msBRollClipTag: 'بی رول / پکچر ان پکچر',
+    msQuickExtras: 'فوری اوورلے شامل کریں',
+    msAddQuickText: 'ٹیکسٹ لکھیں',
+    msMainVideosLabel: 'مین ویڈیو ٹریک (V1)',
+    msNoVideoHint: 'ابھی کوئی ویڈیو امپورٹ نہیں کی — یہ اختیاری ہے! آپ ویڈیو امپورٹ کر سکتے ہیں یا بغیر ویڈیو کے تمام 11 ٹولز + میوزک سے مکمل ویڈیو بنا سکتے ہیں۔',
+    msVolumeLabel: 'آواز (Volume)',
+    msMusicTracksLabel: 'میوزک اور وائس اوور ٹریکس (A1)',
+    msNoMusicHint: 'بیک گراؤنڈ میوزک یا وائس اوور (MP3, WAV) امپورٹ کریں — فائنل ویڈیو میں خودکار مکس ہو کر ایکسپورٹ ہوگا۔',
+    msBackdropAndLength: 'بیک گراؤنڈ اور ویڈیو کا دورانیہ',
+    msTotalDuration: 'مکمل ویڈیو دورانیہ',
+    msSelectLayerHint: 'پریویو یا ٹائم لائن پر کسی بھی اوورلے پر کلک کریں تاکہ اس کا ٹرانسپیرنٹ بیک گراؤنڈ، جگہ، سائز اور وقت سیٹ کر سکیں۔',
+    msTransparentBgToggle: 'ٹرانسپیرنٹ بیک گراؤنڈ',
+    msTransparentBgDesc: 'بیک گراؤنڈ صاف رکھیں تاکہ پیچھے آپ کی ویڈیو چلتی نظر آئے',
+    msTimingSection: 'ٹائم لائن وقت',
+    msMoveToPlayhead: 'موجودہ وقت پر لائیں',
+    msQuickPlacement: 'ویڈیو پر فوری جگہ سیٹ کریں',
+    msLayerOrder: 'لیئر ترتیب',
+    msBringUp: 'اوپر',
+    msSendDown: 'نیچے',
+    msAddedToast: 'ماسٹر ٹائم لائن میں شامل ہو گیا',
+    msEmptyTitle: 'تمام 11 ٹولز + ویڈیو اور میوزک ایک ہی ٹائم لائن میں',
+    msEmptyDesc: 'مین ویڈیو اور میوزک امپورٹ کریں یا بغیر ویڈیو کے سیدھا اوپننگ لیپ ٹاپ/کتاب، 3D آئیکنز، کیلنڈر، گراف، میپ اور بی رول شامل کر کے اپنی ویڈیو بنائیں۔',
+    msStageDragHint: 'ویڈیو کے اوپر کسی بھی آئیکن یا بی رول کو ماؤس سے ڈریگ کر کے جگہ بدلیں · نیلے کونے سے سائز چھوٹا بڑا کریں۔',
+    msAddToolAtPlayhead: 'یہاں ٹول شامل کریں',
+    msOverlayTrackEmpty: 'بائیں پینل سے کوئی بھی ٹول چنیں، اوورلے یہاں ٹائم لائن پر آجائے گا',
+    msVideoTrackEmpty: '+ مین ویڈیو امپورٹ کریں (اختیاری)',
+    msAudioTrackEmpty: '+ بیک گراؤنڈ میوزک / وائس اوور امپورٹ کریں',
+    msExportReadyTitle: 'ماسٹر ویڈیو تیار ہے',
+    msModalHint: (tc) => `ماسٹر ٹائم لائن کے وقت ${tc} پر شامل ہو رہا ہے · تیار ہونے پر "ماسٹر ٹائم لائن میں لگائیں" دبائیں`,
+    msBackToTimeline: 'واپس ماسٹر ٹائم لائن پر',
+    orTabObjects: 'آبجیکٹس (17)',
+    orTabMedia: 'اسکرین میڈیا',
+    orTabMotion: 'سائز اور BG',
+    orUploadScreenMedia: 'ویڈیو / امیج لگائیں',
+    orUploadLeftPageMedia: 'بایاں صفحہ میڈیا (اختیاری)',
+    orUsingBuiltInDemo: 'ابھی بلٹ اِن ڈیمو ویڈیو چل رہی ہے — اوپر سے اپنی ویڈیو یا تصویر لگائیں',
+    orResetToDemo: 'بلٹ اِن ڈیمو لگائیں',
+    orCatAll: 'تمام (17)',
+    orCatTech: 'ٹیک ڈیوائسز',
+    orCatPrint: 'کتاب و پرنٹ',
+    orCatCinema: 'ٹی وی و سینیما',
+    orFinishLabel: 'باڈی کلر اور فنش',
+    orAccentLabel: 'اسکرین گلو اور ایکسنٹ رنگ',
+    orPrimaryMediaTitle: 'اسکرین / صفحے کی ویڈیو یا تصویر',
+    orSecondaryMediaTitle: 'بائیں صفحے کی تصویر/ویڈیو (اختیاری)',
+    orMediaFitLabel: 'اسکرین میں فٹ موڈ',
+    orMediaZoomLabel: 'اسکرین کے اندر زوم',
+    orMediaPanX: 'دائیں / بائیں سیٹ (Pan X)',
+    orMediaPanY: 'اوپر / نیچے سیٹ (Pan Y)',
+    orRealismLabel: 'سائز، پوزیشن اور لائٹنگ',
+    orScreenGlare: 'شیشے کی چمک (Glare)',
+    orScreenGlow: 'اسکرین کی روشنی (Glow)',
+    orDropShadow: 'زمینی سایہ',
+    orLabelTextSection: 'کور / اخبار / کیپشن ٹیکسٹ',
+    orShowCoverLabel: 'آبجیکٹ یا اخبار پر ٹائٹل دکھائیں',
+    orTitlePlaceholder: 'ٹائٹل / اخبار کا نام',
+    orSubtitlePlaceholder: 'سب ٹائٹل / تفصیل',
+    orTimingSection: 'کھلنے اور بند ہونے کی ٹائم لائن',
+    orClosedDelay: 'کھلنے سے پہلے وقفہ',
+    orOpenSpeed: 'کھلنے کی رفتار / دورانیہ',
+    orCloseAtEnd: 'آخر میں آہستہ بند / آف ہو',
+    orEasingLabel: 'کھلنے کا احساس',
+    orEaseSmooth: 'نرم (Smooth)',
+    orEaseSpring: 'اسپرنگ باؤنس',
+    orEaseDramatic: 'ڈرامائی سلو',
+    orEaseSnappy: 'تیز (Snappy)',
+    orCameraLabel: '3D کیمرہ حرکت',
+    orCamStatic: 'ساکن',
+    orCamPushIn: 'آہستہ زوم ان',
+    orCamOrbit: '3D فلوٹ',
+    orCamZoomScreen: 'اسکرین کے اندر زوم',
+    orObjectSize: 'آبجیکٹ / اخبار کا سائز',
+    orVerticalPos: 'اوپر / نیچے پوزیشن Y',
+    orPhaseClosed: 'بند / آف',
+    orPhaseOpening: 'کھل رہا ہے',
+    orPhasePlaying: 'ویڈیو چل رہی ہے',
+    orPhaseClosing: 'بند ہو رہا ہے',
+    orDragPanHint: 'کینوس پر آبجیکٹ کو پکڑ کر کہیں بھی لے جائیں · نیلے کونے سے چھوٹا بڑا کریں · یا فل اسکرین آٹو فل دبائیں۔',
+    orCatNewspapers: 'اخبارات (6)',
+    orFullScreenBtn: 'آٹو فل (فل اسکرین)',
+    orResetPositionBtn: 'سینٹر کریں',
+    orPositionX: 'دائیں / بائیں پوزیشن X',
+    orPaperBgTitle: 'اخبار کے کاغذ کا بیک گراؤنڈ',
+    orPaperPreset: 'اصل کاغذ',
+    orPaperCustomColor: 'کسٹم رنگ',
+    orPaperTransparent: 'ٹرانسپیرنٹ پیپر',
+    orSceneBgQuickLabel: 'بیک گراؤنڈ کا رنگ',
   },
 };

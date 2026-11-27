@@ -7,7 +7,9 @@ import { ChartsStudio } from './components/charts/ChartsStudio';
 import { FlowStudio } from './components/flow/FlowStudio';
 import { FramesStudio } from './components/frames/FramesStudio';
 import { MapNetworkStudio } from './components/mapnetwork/MapNetworkStudio';
+import { MasterVideoStudio } from './components/master/MasterVideoStudio';
 import { MotionIconsStudio } from './components/motionicons/MotionIconsStudio';
+import { ObjectRevealStudio } from './components/objectreveal/ObjectRevealStudio';
 import { SliceRiseStudio } from './components/slicerise/SliceRiseStudio';
 import { StudioWorkspace } from './components/StudioWorkspace';
 import { Text3DStudio } from './components/text3d/Text3DStudio';
@@ -19,14 +21,19 @@ import {
   FlowDiagramCardPreview,
   FramesCardPreview,
   MapNetworkCardPreview,
+  MasterStudioCardPreview,
   MotionIconsCardPreview,
+  ObjectRevealCardPreview,
   SliceRiseCardPreview,
   Text3DCardPreview,
 } from './components/ToolCardPreviews';
 import { COPY, Lang } from './lib/i18n';
+import { MasterProjectProvider, useMasterProject } from './lib/masterProjectContext';
+import { MasterClipDraft } from './types/masterStudio';
 
 type ActiveView =
   | 'hub'
+  | 'master-studio'
   | 'bg-remover'
   | 'broll-animator'
   | 'flow-diagram'
@@ -36,11 +43,13 @@ type ActiveView =
   | 'animated-charts'
   | 'animated-calendar'
   | 'map-network'
-  | 'motion-icons';
+  | 'motion-icons'
+  | 'object-reveal';
 
-export default function App() {
+function AppShell() {
   const [lang, setLang] = useState<Lang>('en');
   const [activeView, setActiveView] = useState<ActiveView>('hub');
+  const { addOverlayDraft } = useMasterProject();
 
   const copy = COPY[lang];
   const isRtl = lang === 'ur';
@@ -55,6 +64,12 @@ export default function App() {
   const openView = (view: ActiveView) => {
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  /** Called when user clicks "Add to Master Timeline" inside any standalone tool */
+  const handleSendToolToMaster = (draft: MasterClipDraft) => {
+    addOverlayDraft(draft);
+    openView('master-studio');
   };
 
   return (
@@ -85,6 +100,17 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => openView('master-studio')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'master-studio'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navMasterTool}
+            </button>
+            <button
+              type="button"
               onClick={() => openView('animated-charts')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'animated-charts'
@@ -107,17 +133,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => openView('map-network')}
-              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'map-network'
-                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {copy.navMapTool}
-            </button>
-            <button
-              type="button"
               onClick={() => openView('motion-icons')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'motion-icons'
@@ -133,10 +148,10 @@ export default function App() {
             {activeView === 'hub' ? (
               <button
                 type="button"
-                onClick={() => openView('motion-icons')}
+                onClick={() => openView('master-studio')}
                 className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {copy.navIconsTool}
+                {copy.navMasterTool}
               </button>
             ) : (
               <button
@@ -155,7 +170,7 @@ export default function App() {
       <main className="flex-1">
         {activeView === 'hub' && (
           <>
-            {/* Hub Hero + Interactive Tool Cards Grid */}
+            {/* Hub Hero + Featured Central Master Studio + 10 Tool Cards Grid */}
             <section className="bg-white border-b border-slate-200">
               <div className="max-w-7xl mx-auto px-6 py-12 lg:py-16 space-y-10">
                 <div className="max-w-3xl space-y-4">
@@ -168,7 +183,39 @@ export default function App() {
                   <p className="text-xs text-slate-500">{copy.hubHeroMeta}</p>
                 </div>
 
-                {/* Clickable Tool Cards Grid */}
+                {/* Featured Central Hub Card: Master Video Studio (All 10 Tools Linked) */}
+                <button
+                  type="button"
+                  onClick={() => openView('master-studio')}
+                  className="group w-full text-start grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 items-stretch"
+                >
+                  <div className="lg:col-span-5">
+                    <MasterStudioCardPreview />
+                  </div>
+                  <div className="lg:col-span-7 p-6 lg:p-8 flex flex-col justify-between gap-6">
+                    <div className="space-y-3">
+                      <h2 className="text-2xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors text-balance">
+                        {copy.cardMasterTitle}
+                      </h2>
+                      <p className="text-sm leading-relaxed text-slate-600">
+                        {copy.cardMasterDesc}
+                      </p>
+                    </div>
+                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                      <span className="text-xs text-slate-500 truncate">{copy.cardMasterMeta}</span>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                        <span>{copy.openToolCta}</span>
+                        <ArrowRight
+                          className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                            isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                          }`}
+                        />
+                      </span>
+                    </div>
+                  </div>
+                </button>
+
+                {/* Clickable 10 Individual Tool Cards Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
                   {/* Card 1: Bulk Multi-Color Background Remover */}
                   <button
@@ -489,6 +536,38 @@ export default function App() {
                       </div>
                     </div>
                   </button>
+
+                  {/* Card 11: Opening Objects & Media Frames Studio (12 3D Objects) */}
+                  <button
+                    type="button"
+                    onClick={() => openView('object-reveal')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <ObjectRevealCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card11Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card11Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card11Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </section>
@@ -529,6 +608,27 @@ export default function App() {
           </>
         )}
 
+        {/* Central Master Video Studio (All 10 Tools Linked) */}
+        {activeView === 'master-studio' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.cardMasterTitle}</span>
+              </div>
+
+              <MasterVideoStudio lang={lang} onChangeLang={setLang} copy={copy} />
+            </div>
+          </section>
+        )}
+
         {/* Active Tool 1: Bulk Background Remover */}
         {activeView === 'bg-remover' && (
           <section className="py-6 lg:py-8">
@@ -545,7 +645,12 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card1Title}</span>
               </div>
 
-              <StudioWorkspace lang={lang} onChangeLang={setLang} copy={copy} />
+              <StudioWorkspace
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -566,7 +671,12 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card2Title}</span>
               </div>
 
-              <BRollStudio lang={lang} onChangeLang={setLang} copy={copy} />
+              <BRollStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -587,7 +697,12 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card3Title}</span>
               </div>
 
-              <FlowStudio lang={lang} onChangeLang={setLang} copy={copy} />
+              <FlowStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -608,7 +723,12 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card4Title}</span>
               </div>
 
-              <Text3DStudio lang={lang} onChangeLang={setLang} copy={copy} />
+              <Text3DStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -629,7 +749,12 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card5Title}</span>
               </div>
 
-              <FramesStudio lang={lang} onChangeLang={setLang} copy={copy} />
+              <FramesStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -650,7 +775,12 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card6Title}</span>
               </div>
 
-              <SliceRiseStudio lang={lang} onChangeLang={setLang} copy={copy} />
+              <SliceRiseStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -671,7 +801,12 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card7Title}</span>
               </div>
 
-              <ChartsStudio lang={lang} onChangeLang={setLang} copy={copy} />
+              <ChartsStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -692,7 +827,12 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card8Title}</span>
               </div>
 
-              <CalendarStudio lang={lang} onChangeLang={setLang} copy={copy} />
+              <CalendarStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -713,7 +853,12 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card9Title}</span>
               </div>
 
-              <MapNetworkStudio lang={lang} onChangeLang={setLang} copy={copy} />
+              <MapNetworkStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -734,7 +879,38 @@ export default function App() {
                 <span className="text-slate-900 font-semibold">{copy.card10Title}</span>
               </div>
 
-              <MotionIconsStudio lang={lang} onChangeLang={setLang} copy={copy} />
+              <MotionIconsStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 11: Opening Objects & Media Frames Studio */}
+        {activeView === 'object-reveal' && (
+          <section className="py-6 lg:py-8">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card11Title}</span>
+              </div>
+
+              <ObjectRevealStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
             </div>
           </section>
         )}
@@ -776,5 +952,13 @@ export default function App() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <MasterProjectProvider>
+      <AppShell />
+    </MasterProjectProvider>
   );
 }

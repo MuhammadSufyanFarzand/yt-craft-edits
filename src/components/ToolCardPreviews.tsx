@@ -844,6 +844,169 @@ export function MotionIconsCardPreview() {
   );
 }
 
+/** Visual Card Preview for the Central Master Video Studio (All 10 Tools Linked) */
+export function MasterStudioCardPreview() {
+  return (
+    <div
+      className="relative h-56 lg:h-full min-h-[240px] w-full bg-slate-950 overflow-hidden p-4 flex flex-col justify-between gap-3"
+      dir="ltr"
+    >
+      {/* Mini Composited Video Monitor */}
+      <div className="relative flex-1 rounded-xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 overflow-hidden p-3 flex flex-col justify-between">
+        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span>1920×1080 · 30 FPS</span>
+          <span className="text-emerald-400 font-semibold">ALPHA COMPOSITOR</span>
+        </div>
+
+        {/* Floating Transparent Tool Overlays Preview */}
+        <div className="grid grid-cols-3 gap-2 items-center my-1">
+          <div className="rounded-lg border border-blue-400/50 bg-blue-600/20 px-2.5 py-2 text-center">
+            <div className="text-[10px] font-bold text-white">3D ICON</div>
+            <div className="text-[9px] font-mono text-blue-200">ALPHA</div>
+          </div>
+          <div className="rounded-lg border border-sky-400/50 bg-sky-500/20 px-2.5 py-2 text-center">
+            <div className="text-[10px] font-bold text-white">CALENDAR</div>
+            <div className="text-[9px] font-mono text-sky-200">120+ TEMPLATES</div>
+          </div>
+          <div className="rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-2 text-center">
+            <div className="text-[10px] font-bold text-white">GRAPHS</div>
+            <div className="text-[9px] font-mono text-emerald-200">LIVE DATA</div>
+          </div>
+        </div>
+
+        <div className="text-[10px] font-mono text-slate-300 flex items-center justify-between">
+          <span>Main Video + 11 Linked Tools</span>
+          <span className="text-amber-300">00:04.2 / 00:15.0</span>
+        </div>
+      </div>
+
+      {/* Mini Multi-Track Timeline */}
+      <div className="space-y-1.5 relative">
+        {/* Playhead needle */}
+        <div className="absolute top-0 bottom-0 left-[44%] w-0.5 bg-red-500 z-10" />
+        {/* V3 Overlay Track */}
+        <div className="h-4 rounded bg-slate-900 border border-slate-800 relative overflow-hidden">
+          <div className="absolute left-[14%] w-[26%] inset-y-0.5 rounded-xs bg-indigo-500 px-1.5 flex items-center text-[8px] font-mono font-bold text-white truncate">
+            Laptop Open
+          </div>
+          <div className="absolute left-[46%] w-[24%] inset-y-0.5 rounded-xs bg-blue-600 px-1.5 flex items-center text-[8px] font-mono font-bold text-white truncate">
+            3D Icon
+          </div>
+          <div className="absolute left-[74%] w-[22%] inset-y-0.5 rounded-xs bg-sky-500 px-1.5 flex items-center text-[8px] font-mono font-bold text-white truncate">
+            Calendar
+          </div>
+        </div>
+        {/* V1 Video Track */}
+        <div className="h-4 rounded bg-slate-900 border border-slate-800 relative overflow-hidden">
+          <div className="absolute left-0 w-[92%] inset-y-0.5 rounded-xs bg-slate-700 px-1.5 flex items-center text-[8px] font-mono text-slate-200">
+            V1 · Main Video Footage.mp4
+          </div>
+        </div>
+        {/* A1 Audio Waveform Track */}
+        <div className="h-4 rounded bg-slate-900 border border-slate-800 relative overflow-hidden">
+          <div className="absolute left-0 w-[96%] inset-y-0.5 rounded-xs bg-emerald-700/90 px-1.5 flex items-center text-[8px] font-mono text-emerald-100">
+            A1 · Background_Music.mp3
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Card 11 Preview: 3D Opening Laptop + Book + Phone with Video Playing Inside */
+export function ObjectRevealCardPreview() {
+  return (
+    <div
+      className="relative h-48 w-full bg-slate-950 border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      {/* Subtle studio radial backdrop */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 42%, rgba(99, 102, 241, 0.24), rgba(2, 6, 23, 0.96) 72%)',
+        }}
+      />
+
+      <svg
+        viewBox="0 0 360 175"
+        className="relative z-10 w-full h-full max-w-[330px]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="orLidMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#94A3B8" />
+            <stop offset="50%" stopColor="#475569" />
+            <stop offset="100%" stopColor="#1E293B" />
+          </linearGradient>
+          <linearGradient id="orScreenVid" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#1D4ED8" />
+            <stop offset="50%" stopColor="#312E81" />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+          <linearGradient id="orBookCov" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#991B1B" />
+            <stop offset="100%" stopColor="#450A0A" />
+          </linearGradient>
+        </defs>
+
+        {/* Left Mini Open Book */}
+        <g transform="translate(20, 44)">
+          <rect x="0" y="10" width="54" height="68" rx="4" fill="url(#orBookCov)" />
+          <rect x="4" y="13" width="22" height="62" rx="2" fill="#FAF6EE" />
+          <rect x="28" y="13" width="22" height="62" rx="2" fill="#EFF6FF" />
+          <rect x="31" y="18" width="16" height="24" rx="2" fill="#3B82F6" />
+          <line x1="27" y1="11" x2="27" y2="76" stroke="#1E293B" strokeWidth="1.5" />
+          <text x="27" y="92" textAnchor="middle" fill="#94A3B8" fontSize="8" fontFamily="monospace">
+            BOOK
+          </text>
+        </g>
+
+        {/* Center Hero Opening 3D Laptop with Video Playing Inside */}
+        <g transform="translate(94, 16)">
+          {/* Floor shadow */}
+          <ellipse cx="86" cy="134" rx="78" ry="10" fill="rgba(0,0,0,0.55)" />
+          {/* Hinged Screen Bezel */}
+          <rect x="18" y="8" width="136" height="86" rx="7" fill="#0F172A" stroke="#64748B" strokeWidth="1.5" />
+          {/* Active Video Screen */}
+          <rect x="24" y="14" width="124" height="72" rx="3" fill="url(#orScreenVid)" />
+          {/* Animated Video Bars & Play Indicator inside Laptop Screen */}
+          <rect x="34" y="54" width="14" height="24" rx="2" fill="#38BDF8" />
+          <rect x="54" y="42" width="14" height="36" rx="2" fill="#6366F1" />
+          <rect x="74" y="34" width="14" height="44" rx="2" fill="#38BDF8" />
+          <rect x="94" y="48" width="14" height="30" rx="2" fill="#818CF8" />
+          <rect x="114" y="28" width="14" height="50" rx="2" fill="#38BDF8" />
+          <circle cx="86" cy="48" r="11" fill="rgba(255,255,255,0.22)" />
+          <polygon points="83,43 92,48 83,53" fill="#FFFFFF" />
+          {/* 3D Perspective Keyboard Deck */}
+          <polygon points="18,95 154,95 170,126 2,126" fill="url(#orLidMetal)" />
+          <polygon points="28,100 144,100 151,115 21,115" fill="#0F172A" opacity="0.82" />
+          <polygon points="68,118 104,118 106,124 66,124" fill="#1E293B" opacity="0.45" />
+          <rect x="2" y="126" width="168" height="4" rx="2" fill="#94A3B8" />
+          <text x="86" y="147" textAnchor="middle" fill="#CBD5E1" fontSize="8.5" fontWeight="700" fontFamily="monospace">
+            LAPTOP · VIDEO INSIDE
+          </text>
+        </g>
+
+        {/* Right Mini Smartphone Turn-On */}
+        <g transform="translate(284, 38)">
+          <rect x="4" y="8" width="46" height="80" rx="9" fill="#0F172A" stroke="#64748B" strokeWidth="1.5" />
+          <rect x="8" y="13" width="38" height="70" rx="6" fill="#1E3A8A" />
+          <rect x="20" y="16" width="14" height="3.5" rx="1.75" fill="#020617" />
+          <circle cx="27" cy="48" r="8" fill="rgba(56,189,248,0.35)" />
+          <polygon points="25,44 31,48 25,52" fill="#FFFFFF" />
+          <text x="27" y="101" textAnchor="middle" fill="#94A3B8" fontSize="8" fontFamily="monospace">
+            MOBILE
+          </text>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+
+
 
 
 

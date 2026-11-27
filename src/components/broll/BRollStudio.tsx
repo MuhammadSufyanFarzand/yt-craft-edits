@@ -6,6 +6,7 @@ import {
   Film,
   Highlighter,
   ImagePlus,
+  Layers,
   Loader2,
   MousePointer2,
   PenTool,
@@ -80,13 +81,16 @@ function hitTestItem(pt: NormPoint, items: BRollItem[], currentTime: number): st
   return null;
 }
 
+import { MasterClipDraft } from '../../types/masterStudio';
+
 interface BRollStudioProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
-export function BRollStudio({ lang, onChangeLang, copy }: BRollStudioProps) {
+export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollStudioProps) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [loadedImg, setLoadedImg] = useState<HTMLImageElement | null>(null);
 
@@ -539,6 +543,31 @@ export function BRollStudio({ lang, onChangeLang, copy }: BRollStudioProps) {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          {onSendToMaster && loadedImg && (
+            <button
+              type="button"
+              onClick={() =>
+                onSendToMaster({
+                  name: 'B-Roll Blotches',
+                  toolId: 'broll-animator',
+                  duration: config.duration,
+                  defaultTransparentBg: false,
+                  defaultScale: 0.92,
+                  payload: {
+                    kind: 'broll-animator',
+                    img: loadedImg,
+                    items: items.map((it) => ({ ...it })),
+                    config: { ...config },
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{copy.msSendToTimeline}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}

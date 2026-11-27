@@ -59,10 +59,13 @@ import {
 
 type LeftTab = 'map' | 'locations' | 'connections';
 
+import { MasterClipDraft } from '../../types/masterStudio';
+
 interface MapNetworkStudioProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
 const DURATION_OPTIONS = [4, 6, 8, 10, 12, 15];
@@ -85,7 +88,12 @@ function nextId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${uidSeq}`;
 }
 
-export function MapNetworkStudio({ lang, onChangeLang, copy }: MapNetworkStudioProps) {
+export function MapNetworkStudio({
+  lang,
+  onChangeLang,
+  copy,
+  onSendToMaster,
+}: MapNetworkStudioProps) {
   const [config, setConfig] = useState<MapNetworkConfig>(() => createDefaultMapNetworkConfig('16:9'));
   const [leftTab, setLeftTab] = useState<LeftTab>('locations');
   const [toolMode, setToolMode] = useState<MapToolMode>('select');
@@ -796,6 +804,35 @@ export function MapNetworkStudio({ lang, onChangeLang, copy }: MapNetworkStudioP
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onSendToMaster && (
+            <button
+              type="button"
+              onClick={() =>
+                onSendToMaster({
+                  name: config.headline.trim() || 'Map Network B-Roll',
+                  toolId: 'map-network',
+                  duration: config.duration,
+                  defaultTransparentBg: false,
+                  defaultScale: 0.92,
+                  payload: {
+                    kind: 'map-network',
+                    config: {
+                      ...config,
+                      markers: config.markers.map((m) => ({ ...m })),
+                      connections: config.connections.map((c) => ({ ...c })),
+                    },
+                    customMapImage,
+                    markerImages: new Map(markerImages),
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{copy.msSendToTimeline}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleExportPng}

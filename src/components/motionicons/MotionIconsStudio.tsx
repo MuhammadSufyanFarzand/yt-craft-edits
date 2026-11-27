@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Ban,
   CheckCircle2,
   Download,
   Film,
   Grid2x2,
   Image as ImageIcon,
+  Layers,
   Loader2,
   Pause,
   Play,
@@ -12,6 +14,7 @@ import {
   RotateCcw,
   Search,
   Smartphone,
+  Sparkles,
   Tv,
   X,
 } from 'lucide-react';
@@ -30,18 +33,24 @@ import {
   ALL_MOTION_ICONS,
   createDefaultMotionIconConfig,
   getMotionIconById,
+  hasAnySurroundingFx,
   ICON_3D_ANIMATIONS,
   ICON_3D_MATERIALS,
   ICON_3D_PLATES,
   ICON_BG_GRADIENTS,
   ICON_CATEGORIES,
+  ICON_FX_PRESETS,
   IconBgMode,
   IconExitAnim,
+  IconFxPatch,
   IconSvgNode,
   MotionIconCategory,
   MotionIconConfig,
   MotionIconSpec,
+  NO_FX_PATCH,
 } from '../../types/motionicons';
+
+import { MasterClipDraft } from '../../types/masterStudio';
 
 type LeftTab = 'icons' | 'motion' | 'style';
 
@@ -49,6 +58,7 @@ interface MotionIconsStudioProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
 const DURATION_OPTIONS = [2, 3, 4, 5, 6, 8, 10];
@@ -107,7 +117,12 @@ const MiniVectorSvg = React.memo(function MiniVectorSvg({
 
 const PAGE_STEP = 96;
 
-export function MotionIconsStudio({ lang, onChangeLang, copy }: MotionIconsStudioProps) {
+export function MotionIconsStudio({
+  lang,
+  onChangeLang,
+  copy,
+  onSendToMaster,
+}: MotionIconsStudioProps) {
   const [config, setConfig] = useState<MotionIconConfig>(() =>
     createDefaultMotionIconConfig('16:9')
   );
@@ -297,6 +312,10 @@ export function MotionIconsStudio({ lang, onChangeLang, copy }: MotionIconsStudi
   const activeAnimMeta =
     ICON_3D_ANIMATIONS.find((a) => a.id === config.animation) ?? ICON_3D_ANIMATIONS[0];
   const playheadPct = (currentTime / Math.max(0.1, config.duration)) * 100;
+  const hasAnyFx = hasAnySurroundingFx(config);
+
+  const isPresetActive = (patch: IconFxPatch): boolean =>
+    (Object.keys(patch) as (keyof IconFxPatch)[]).every((k) => Boolean(config[k]) === Boolean(patch[k]));
 
   return (
     <div className="relative rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden flex flex-col min-h-[820px] lg:h-[900px]">
@@ -389,9 +408,53 @@ export function MotionIconsStudio({ lang, onChangeLang, copy }: MotionIconsStudi
               {copy.colorGreen}
             </button>
           </div>
+
+          {/* 1-Click Solo Icon (No Effects) Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              if (hasAnyFx) {
+                updateConfig(NO_FX_PATCH);
+              } else {
+                updateConfig(ICON_FX_PRESETS[1].patch);
+              }
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+              !hasAnyFx
+                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-50'
+            }`}
+          >
+            {!hasAnyFx ? <Ban className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5 text-blue-600" />}
+            <span>{copy.icoNoFxBtn}</span>
+          </button>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onSendToMaster && (
+            <button
+              type="button"
+              onClick={() =>
+                onSendToMaster({
+                  name: lang === 'ur' && activeIcon.nameUr ? activeIcon.nameUr : activeIcon.name,
+                  toolId: 'motion-icons',
+                  duration: config.duration,
+                  defaultTransparentBg: true,
+                  defaultScale: 0.62,
+                  payload: {
+                    kind: 'motion-icons',
+                    config: { ...config },
+                    bgImage,
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{copy.msSendToTimeline}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleExportPng}
@@ -718,36 +781,126 @@ export function MotionIconsStudio({ lang, onChangeLang, copy }: MotionIconsStudi
 
                 <hr className="border-slate-200" />
 
-                {/* 3D Motion FX Toggles */}
-                <div className="space-y-2">
-                  <span className="block text-xs font-semibold text-slate-900">
-                    {copy.icoFxTitle}
-                  </span>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(
-                      [
-                        ['showShadow', copy.icoFxShadow],
-                        ['showRings', copy.icoFxRings],
-                        ['showParticles', copy.icoFxParticles],
-                        ['showSheen', copy.icoFxSheen],
-                        ['showGlow', copy.icoFxGlow],
-                      ] as [keyof MotionIconConfig, string][]
-                    ).map(([key, label]) => (
-                      <label
-                        key={key}
-                        className="flex items-center gap-2 px-2.5 py-2 rounded-lg border border-slate-200 text-[11px] font-medium text-slate-700 cursor-pointer hover:bg-slate-50"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={Boolean(config[key])}
-                          onChange={(e) =>
-                            updateConfig({ [key]: e.target.checked } as Partial<MotionIconConfig>)
-                          }
-                          className="w-3.5 h-3.5 rounded text-blue-600"
-                        />
-                        <span className="truncate">{label}</span>
-                      </label>
-                    ))}
+                {/* Surrounding 3D Motion FX Presets + Solo Clean Mode + Combinable Multi-FX */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-900">
+                      {copy.icoFxTitle}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateConfig(NO_FX_PATCH)}
+                      className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                        !hasAnyFx
+                          ? 'border-slate-900 bg-slate-900 text-white'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400'
+                      }`}
+                    >
+                      <Ban className="w-3 h-3" />
+                      <span>{copy.icoNoFxBtn}</span>
+                    </button>
+                  </div>
+
+                  {/* 9 Quick 1-Click FX Presets (None / Icon Only + 8 Rich Surrounding Combos) */}
+                  <div className="space-y-1.5">
+                    <span className="block text-[11px] font-medium text-slate-500">
+                      {copy.icoFxPresetsLabel}
+                    </span>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {ICON_FX_PRESETS.map((preset) => {
+                        const isNone = preset.id === 'none';
+                        const active = isNone ? !hasAnyFx : isPresetActive(preset.patch);
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => updateConfig(preset.patch)}
+                            className={`px-2.5 py-2 text-[11px] font-semibold rounded-lg border text-start truncate transition-colors cursor-pointer ${
+                              isNone ? 'col-span-2 flex items-center justify-center gap-1.5' : ''
+                            } ${
+                              active
+                                ? isNone
+                                  ? 'border-slate-900 bg-slate-900 text-white'
+                                  : 'border-blue-600 bg-blue-50 text-blue-900'
+                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            }`}
+                          >
+                            {isNone && <Ban className="w-3.5 h-3.5 shrink-0" />}
+                            <span className="truncate">
+                              {lang === 'ur' ? preset.nameUr : preset.nameEn}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* FX Intensity Slider (active when at least 1 surrounding FX is ON) */}
+                  {hasAnyFx && (
+                    <div className="space-y-1 pt-0.5">
+                      <div className="flex justify-between text-[11px]">
+                        <span className="text-slate-600">{copy.icoFxIntensity}</span>
+                        <span className="font-mono tabular-nums font-semibold text-slate-900" dir="ltr">
+                          {Math.round((config.fxIntensity ?? 1) * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0.3}
+                        max={1.5}
+                        step={0.05}
+                        value={config.fxIntensity ?? 1}
+                        onChange={(e) => updateConfig({ fxIntensity: Number(e.target.value) })}
+                        className="w-full accent-blue-600 cursor-pointer"
+                      />
+                    </div>
+                  )}
+
+                  {/* Combine Multiple Effects Checkboxes (12 Individually Mixable Layers) */}
+                  <div className="space-y-1.5">
+                    <span className="block text-[11px] font-medium text-slate-500">
+                      {copy.icoFxCustomMixLabel}
+                    </span>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {(
+                        [
+                          ['showGlow', copy.icoFxGlow],
+                          ['showRings', copy.icoFxRings],
+                          ['showParticles', copy.icoFxParticles],
+                          ['fxLightning', copy.icoFxLightning],
+                          ['fxOrbitRings', copy.icoFxOrbitRings],
+                          ['fxRays', copy.icoFxRays],
+                          ['fxFireEmbers', copy.icoFxFireEmbers],
+                          ['fxRadar', copy.icoFxRadar],
+                          ['fxConfetti', copy.icoFxConfetti],
+                          ['fxHud', copy.icoFxHud],
+                          ['showShadow', copy.icoFxShadow],
+                          ['showSheen', copy.icoFxSheen],
+                        ] as [keyof MotionIconConfig, string][]
+                      ).map(([key, label]) => {
+                        const checked = Boolean(config[key]);
+                        return (
+                          <label
+                            key={key}
+                            className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium cursor-pointer transition-colors ${
+                              checked
+                                ? 'border-blue-300 bg-blue-50/70 text-blue-900'
+                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) =>
+                                updateConfig({ [key]: e.target.checked } as Partial<MotionIconConfig>)
+                              }
+                              className="w-3.5 h-3.5 rounded text-blue-600 shrink-0"
+                            />
+                            <span className="truncate">{label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 

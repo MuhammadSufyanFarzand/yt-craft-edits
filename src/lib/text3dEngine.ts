@@ -501,7 +501,7 @@ export function renderText3DScene(
   ctx: CanvasRenderingContext2D,
   canvasW: number,
   canvasH: number,
-  media: MediaSourceElement,
+  media: MediaSourceElement | null,
   layers: Text3DLayer[],
   currentTime: number,
   duration: number,
@@ -514,7 +514,9 @@ export function renderText3DScene(
   ctx.imageSmoothingQuality = 'high';
 
   ctx.clearRect(0, 0, canvasW, canvasH);
-  ctx.drawImage(media, 0, 0, canvasW, canvasH);
+  if (media) {
+    ctx.drawImage(media, 0, 0, canvasW, canvasH);
+  }
 
   for (const layer of layers) {
     drawText3DLayer(

@@ -7,6 +7,7 @@ import {
   Film,
   Image as ImageIcon,
   ImagePlus,
+  Layers,
   Loader2,
   Pause,
   Play,
@@ -47,15 +48,23 @@ function uid(): string {
 
 type LeftTab = '3d' | 'style' | 'motion';
 
+import { MasterClipDraft } from '../../types/masterStudio';
+
 interface Text3DStudioProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
 const IMAGE_DURATION_OPTIONS = [4, 6, 8, 10, 12, 15];
 
-export function Text3DStudio({ lang, onChangeLang, copy }: Text3DStudioProps) {
+export function Text3DStudio({
+  lang,
+  onChangeLang,
+  copy,
+  onSendToMaster,
+}: Text3DStudioProps) {
   const [mediaKind, setMediaKind] = useState<'image' | 'video'>('image');
   const [activeSampleId, setActiveSampleId] = useState<string | null>('winding-road');
   const [loadedImg, setLoadedImg] = useState<HTMLImageElement | null>(null);
@@ -533,6 +542,31 @@ export function Text3DStudio({ lang, onChangeLang, copy }: Text3DStudioProps) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onSendToMaster && (
+            <button
+              type="button"
+              onClick={() =>
+                onSendToMaster({
+                  name: layers[0]?.text.trim() || '3D Road Text',
+                  toolId: 'text-3d',
+                  duration,
+                  defaultTransparentBg: true,
+                  defaultScale: 1.0,
+                  payload: {
+                    kind: 'text-3d',
+                    layers: layers.map((l) => ({ ...l })),
+                    duration,
+                    media: activeMedia,
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{copy.msSendToTimeline}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleDownloadPng}

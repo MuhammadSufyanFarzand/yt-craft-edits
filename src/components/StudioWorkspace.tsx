@@ -51,14 +51,17 @@ export interface StudioWorkspaceHandle {
   openFolderPicker: () => void;
 }
 
+import { MasterClipDraft } from '../types/masterStudio';
+
 interface StudioWorkspaceProps {
   lang: Lang;
   onChangeLang: (lang: Lang) => void;
   copy: CopySet;
+  onSendToMaster?: (draft: MasterClipDraft) => void;
 }
 
 export const StudioWorkspace = forwardRef<StudioWorkspaceHandle, StudioWorkspaceProps>(
-  function StudioWorkspace({ lang, onChangeLang, copy }, ref) {
+  function StudioWorkspace({ lang, onChangeLang, copy, onSendToMaster }, ref) {
     const [items, setItems] = useState<BatchImageItem[]>([]);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [settings, setSettings] = useState<RemovalSettings>(DEFAULT_SETTINGS);
@@ -440,6 +443,39 @@ export const StudioWorkspace = forwardRef<StudioWorkspaceHandle, StudioWorkspace
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            {onSendToMaster && selectedItem && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const srcImg = await loadImageElement(selectedItem.originalUrl);
+                    const res = processCartoonImage(srcImg, settings, selectedItem.extraSeeds);
+                    const dataUrl = res.canvas.toDataURL('image/png');
+                    const cutoutImg = await loadImageElement(dataUrl);
+                    onSendToMaster({
+                      name: selectedItem.name.replace(/\.[^.]+$/, ''),
+                      toolId: 'bg-remover',
+                      duration: 5,
+                      defaultTransparentBg: true,
+                      defaultScale: 0.55,
+                      payload: {
+                        kind: 'image',
+                        img: cutoutImg,
+                        url: dataUrl,
+                        fromBgRemover: true,
+                      },
+                    });
+                  } catch {
+                    // ignore
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>{copy.msSendToTimeline}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={openFolderPicker}
