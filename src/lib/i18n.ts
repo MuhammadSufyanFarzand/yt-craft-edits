@@ -15,6 +15,8 @@ export interface CopySet {
   navCalendarTool: string;
   navMapTool: string;
   navIconsTool: string;
+  navRaceStoryTool: string;
+  navKeyframeFxTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -68,6 +70,14 @@ export interface CopySet {
   card11Title: string;
   card11Desc: string;
   card11Meta: string;
+  // Tool Card 12: RaceStory Studio (32 Animated Stickman Data Video Templates)
+  card12Title: string;
+  card12Desc: string;
+  card12Meta: string;
+  // Tool Card 13: Keyframe Transitions & Video FX Studio (Linked with Master Studio)
+  card13Title: string;
+  card13Desc: string;
+  card13Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -744,6 +754,8 @@ export const COPY: Record<Lang, CopySet> = {
     navCalendarTool: '120+ Calendars',
     navMapTool: 'Map Network',
     navIconsTool: '1,670+ 3D Icons',
+    navRaceStoryTool: 'RaceStory Studio',
+    navKeyframeFxTool: 'Keyframe FX',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
@@ -798,6 +810,14 @@ export const COPY: Record<Lang, CopySet> = {
     card11Desc:
       'Animate 17 physical objects & 6 Newspaper editions—Laptop lid opening, Desktop PC boot, Hardcover Book, Smartphone, Classic Broadsheet, Breaking Tabloid, Vintage Gazette, Double-Page Spread, Financial Press, Modern Press, TV, Envelope, Billboard & Polaroid—with your Video or Image inside, drag anywhere, Auto-Fill Full Screen, and custom or transparent backgrounds.',
     card11Meta: '17 Objects · 6 Newspapers · Drag & Auto-Fill · Transparent BG',
+    card12Title: 'RaceStory Studio (32 Stickman Video Templates)',
+    card12Desc:
+      'Turn any year-by-year spreadsheet or Excel table into an animated explainer video with 32 modular templates—Mountain Climb, Ladder Climb, Race Track, City Skyline, Money Pile, Sports Scoreboard & more—custom stickman characters, event zoom pauses, Web Audio SFX, and 16:9 / 9:16 video export.',
+    card12Meta: '32 Templates · Excel Grid · Stickmen · Event Zoom · Video Export',
+    card13Title: 'Keyframe Transitions & Video FX Studio',
+    card13Desc:
+      'Build 5 VN-style keyframe video effects & transitions with live timeline diamonds: Smooth Zoom In/Out, Fade In/Out, Seamless Crossfade Transition, Soft-Feathered Linear Mask Wipe (with 1.5s overlay crop), and Ghost Flicker Transition—linked directly into Master Video Studio.',
+    card13Meta: 'Smooth Zoom · Fade · Seamless · Linear Mask · Ghost · Linked to Master',
     capEyebrow: 'Eleven Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
@@ -1467,6 +1487,8 @@ export const COPY: Record<Lang, CopySet> = {
     navCalendarTool: '120+ کیلنڈرز',
     navMapTool: 'میپ نیٹ ورک',
     navIconsTool: '1670+ 3D آئیکنز',
+    navRaceStoryTool: 'ریس اسٹوری اسٹوڈیو',
+    navKeyframeFxTool: 'کی فریم FX',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
@@ -1521,6 +1543,14 @@ export const COPY: Record<Lang, CopySet> = {
     card11Desc:
       '17 مختلف 3D آبجیکٹس اور 6 قسم کے اخبارات—لیپ ٹاپ، کمپیوٹر، کتاب، موبائل، کلاسک اخبار، بریکنگ ٹیبلائیڈ، 1920 ونٹیج اخبار، ڈبل صفحہ اخبار، فنانشل پریس، ماڈرن اخبار، ٹی وی، لفافہ، بل بورڈ اور پولارائیڈ—جنہیں پکڑ کر کہیں بھی رکھیں، چھوٹا بڑا یا فل اسکرین آٹو فل کریں اور کوئی بھی بیک گراؤنڈ رنگ یا ٹرانسپیرنٹ لگائیں۔',
     card11Meta: '17 آبجیکٹس · 6 اخبارات · ڈریگ و آٹو فل · ٹرانسپیرنٹ BG',
+    card12Title: 'ریس اسٹوری اسٹوڈیو (32 اسٹک مین ویڈیو ٹیمپلیٹس)',
+    card12Desc:
+      'سال بہ سال ڈیٹا شیٹ یا ایکسل ٹیبل کو 32 اینیمیٹڈ ویڈیو ٹیمپلیٹس—ماؤنٹین کلائمب، سیڑھی چڑھنا، ریس ٹریک، سٹی اسکائی لائن، پیسوں کا ڈھیر اور اسکور بورڈ—کسٹم اسٹک مین کریکٹرز، ایونٹ زوم کارڈز، ویب آڈیو میوزک اور 16:9 / 9:16 ویڈیو ایکسپورٹ میں بدلیں۔',
+    card12Meta: '32 ٹیمپلیٹس · ایکسل گرڈ · اسٹک مین · ایونٹ زوم · ویڈیو ایکسپورٹ',
+    card13Title: 'کی فریم ٹرانزیشنز اور ویڈیو FX اسٹوڈیو',
+    card13Desc:
+      '5 پروفیشنل کی فریم ایفیکٹس اور ٹرانزیشنز بنائیں: سمود زوم ان/آؤٹ، فیڈ ان/آؤٹ، سیم لیس کراس فیڈ، فیدر والا لینیئر ماسک ٹرانزیشن (1.5s اوورلے کراپ کے ساتھ) اور گھوسٹ فلکر ٹرانزیشن — براہِ راست ماسٹر ویڈیو اسٹوڈیو سے لنکڈ۔',
+    card13Meta: 'سمود زوم · فیڈ · سیم لیس · لینیئر ماسک · گھوسٹ · ماسٹر اسٹوڈیو لنک',
     capEyebrow: 'گیارہ خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',

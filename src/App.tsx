@@ -6,10 +6,12 @@ import { CalendarStudio } from './components/calendar/CalendarStudio';
 import { ChartsStudio } from './components/charts/ChartsStudio';
 import { FlowStudio } from './components/flow/FlowStudio';
 import { FramesStudio } from './components/frames/FramesStudio';
+import { KeyframeFxStudio } from './components/keyframefx/KeyframeFxStudio';
 import { MapNetworkStudio } from './components/mapnetwork/MapNetworkStudio';
 import { MasterVideoStudio } from './components/master/MasterVideoStudio';
 import { MotionIconsStudio } from './components/motionicons/MotionIconsStudio';
 import { ObjectRevealStudio } from './components/objectreveal/ObjectRevealStudio';
+import { RaceStoryStudio } from './components/racestory/RaceStoryStudio';
 import { SliceRiseStudio } from './components/slicerise/SliceRiseStudio';
 import { StudioWorkspace } from './components/StudioWorkspace';
 import { Text3DStudio } from './components/text3d/Text3DStudio';
@@ -20,10 +22,12 @@ import {
   ChartsCardPreview,
   FlowDiagramCardPreview,
   FramesCardPreview,
+  KeyframeFxCardPreview,
   MapNetworkCardPreview,
   MasterStudioCardPreview,
   MotionIconsCardPreview,
   ObjectRevealCardPreview,
+  RaceStoryCardPreview,
   SliceRiseCardPreview,
   Text3DCardPreview,
 } from './components/ToolCardPreviews';
@@ -44,11 +48,13 @@ type ActiveView =
   | 'animated-calendar'
   | 'map-network'
   | 'motion-icons'
-  | 'object-reveal';
+  | 'object-reveal'
+  | 'race-story'
+  | 'keyframe-fx';
 
 function AppShell() {
   const [lang, setLang] = useState<Lang>('en');
-  const [activeView, setActiveView] = useState<ActiveView>('hub');
+  const [activeView, setActiveView] = useState<ActiveView>('keyframe-fx');
   const { addOverlayDraft } = useMasterProject();
 
   const copy = COPY[lang];
@@ -111,14 +117,14 @@ function AppShell() {
             </button>
             <button
               type="button"
-              onClick={() => openView('animated-charts')}
+              onClick={() => openView('race-story')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'animated-charts'
+                activeView === 'race-story'
                   ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {copy.navChartsTool}
+              {copy.navRaceStoryTool}
             </button>
             <button
               type="button"
@@ -133,14 +139,14 @@ function AppShell() {
             </button>
             <button
               type="button"
-              onClick={() => openView('motion-icons')}
+              onClick={() => openView('keyframe-fx')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'motion-icons'
+                activeView === 'keyframe-fx'
                   ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {copy.navIconsTool}
+              {copy.navKeyframeFxTool}
             </button>
           </nav>
 
@@ -568,6 +574,70 @@ function AppShell() {
                       </div>
                     </div>
                   </button>
+
+                  {/* Card 12: RaceStory Studio (32 Stickman Animated Data Video Templates) */}
+                  <button
+                    type="button"
+                    onClick={() => openView('race-story')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <RaceStoryCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card12Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card12Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card12Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Card 13: Keyframe Transitions & Video FX Studio */}
+                  <button
+                    type="button"
+                    onClick={() => openView('keyframe-fx')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <KeyframeFxCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card13Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card13Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card13Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </section>
@@ -906,6 +976,53 @@ function AppShell() {
               </div>
 
               <ObjectRevealStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 12: RaceStory Studio (32 Animated Stickman Data Video Templates) */}
+        {activeView === 'race-story' && (
+          <section className="py-5 lg:py-6">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card12Title}</span>
+              </div>
+
+              <RaceStoryStudio />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 13: Keyframe Transitions & Video FX Studio (Linked with Master Studio) */}
+        {activeView === 'keyframe-fx' && (
+          <section className="py-5 lg:py-6">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card13Title}</span>
+              </div>
+
+              <KeyframeFxStudio
                 lang={lang}
                 onChangeLang={setLang}
                 copy={copy}

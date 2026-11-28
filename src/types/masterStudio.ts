@@ -6,17 +6,20 @@ import { FrameTextLayer, FramesProjectConfig, OverlayFrameItem } from './frames'
 import { MapNetworkConfig } from './mapnetwork';
 import { MotionIconConfig } from './motionicons';
 import { ObjectRevealConfig } from './objectReveal';
+import { KeyframeFxConfig } from './keyframeFx';
 import { SliceRiseConfig } from './slicerise';
 import { Text3DLayer } from './text3d';
 import type { FrameLoadedMedia } from '../lib/framesEngine';
 import type { IsolatedSceneLayers } from '../lib/sliceriseEngine';
 import type { ObjectRevealMediaElement } from '../lib/objectRevealEngine';
+import type { KeyframeMediaSource } from '../lib/keyframeFxEngine';
 
 export type MasterAspect = '16:9' | '9:16';
 
 export type MasterBgMode = 'dark' | 'light' | 'solid' | 'gradient' | 'transparent';
 
 export type LinkedToolId =
+  | 'keyframe-fx'
   | 'object-reveal'
   | 'motion-icons'
   | 'animated-calendar'
@@ -63,6 +66,12 @@ export interface MasterAudioClip {
 }
 
 export type MasterOverlayPayload =
+  | {
+      kind: 'keyframe-fx';
+      config: KeyframeFxConfig;
+      mainMedia?: KeyframeMediaSource;
+      overlayMedia?: KeyframeMediaSource;
+    }
   | {
       kind: 'object-reveal';
       config: ObjectRevealConfig;
@@ -204,6 +213,15 @@ export interface LinkedToolMeta {
 
 export const LINKED_TOOLS_META: LinkedToolMeta[] = [
   {
+    id: 'keyframe-fx',
+    nameEn: 'Keyframe Transitions & FX',
+    nameUr: 'کی فریم ٹرانزیشنز و FX',
+    shortEn: 'Keyframe FX',
+    shortUr: 'کی فریم FX',
+    badgeColor: '#F59E0B',
+    supportsTransparentBg: true,
+  },
+  {
     id: 'object-reveal',
     nameEn: 'Opening Objects',
     nameUr: 'اوپننگ آبجیکٹس',
@@ -314,6 +332,7 @@ export function getClipAccentColor(toolId: MasterClipToolId): string {
 
 export function clipSupportsTransparentToggle(payload: MasterOverlayPayload): boolean {
   return (
+    payload.kind === 'keyframe-fx' ||
     payload.kind === 'object-reveal' ||
     payload.kind === 'motion-icons' ||
     payload.kind === 'animated-calendar' ||

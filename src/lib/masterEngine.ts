@@ -13,6 +13,7 @@ import { renderFramesScene } from './framesEngine';
 import { renderMapNetworkFrame } from './mapNetworkEngine';
 import { renderMotionIconFrame } from './motionIconsEngine';
 import { renderObjectRevealFrame, syncObjectRevealVideo } from './objectRevealEngine';
+import { renderKeyframeFxFrame, syncKeyframeFxVideos } from './keyframeFxEngine';
 import { renderSliceRiseFrame } from './sliceriseEngine';
 import { renderText3DScene } from './text3dEngine';
 
@@ -119,6 +120,20 @@ function renderOverlayToOffscreen(
 ): { drawW: number; drawH: number } {
   offCtx.clearRect(0, 0, w, h);
   const p = clip.payload;
+
+  if (p.kind === 'keyframe-fx') {
+    const cfg = {
+      ...p.config,
+      aspect,
+      bgMode: clip.transparentBg ? ('transparent' as const) : p.config.bgMode,
+    };
+    renderKeyframeFxFrame(offCtx, w, h, cfg, localTime, {
+      isRecording: true,
+      mainMedia: p.mainMedia ?? null,
+      overlayMedia: p.overlayMedia ?? null,
+    });
+    return { drawW: w, drawH: h };
+  }
 
   if (p.kind === 'object-reveal') {
     const cfg = {
@@ -551,6 +566,17 @@ export function syncMediaElements(
       clip.visible && currentTime >= clip.startTime && currentTime < clip.startTime + clip.duration;
     const localTime = Math.max(0, currentTime - clip.startTime);
 
+    if (clip.payload.kind === 'keyframe-fx') {
+      syncKeyframeFxVideos(
+        clip.payload.mainMedia,
+        clip.payload.overlayMedia,
+        clip.payload.config,
+        localTime,
+        active && isPlaying
+      );
+      continue;
+    }
+
     if (clip.payload.kind === 'object-reveal') {
       if (clip.payload.primaryMedia instanceof HTMLVideoElement) {
         syncObjectRevealVideo(
@@ -613,6 +639,20 @@ export function pauseAllMasterMedia(project: MasterProjectState) {
   for (const clip of project.overlayClips) {
     if (clip.payload.kind === 'video' && !clip.payload.videoEl.paused) {
       clip.payload.videoEl.pause();
+    }
+    if (clip.payload.kind === 'keyframe-fx') {
+      if (
+        clip.payload.mainMedia instanceof HTMLVideoElement &&
+        !clip.payload.mainMedia.paused
+      ) {
+        clip.payload.mainMedia.pause();
+      }
+      if (
+        clip.payload.overlayMedia instanceof HTMLVideoElement &&
+        !clip.payload.overlayMedia.paused
+      ) {
+        clip.payload.overlayMedia.pause();
+      }
     }
     if (clip.payload.kind === 'object-reveal') {
       if (

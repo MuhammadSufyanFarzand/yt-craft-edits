@@ -53,6 +53,7 @@ import { CalendarStudio } from '../calendar/CalendarStudio';
 import { ChartsStudio } from '../charts/ChartsStudio';
 import { FlowStudio } from '../flow/FlowStudio';
 import { FramesStudio } from '../frames/FramesStudio';
+import { KeyframeFxStudio } from '../keyframefx/KeyframeFxStudio';
 import { MapNetworkStudio } from '../mapnetwork/MapNetworkStudio';
 import { MotionIconsStudio } from '../motionicons/MotionIconsStudio';
 import { ObjectRevealStudio } from '../objectreveal/ObjectRevealStudio';
@@ -1836,6 +1837,14 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
 
             {/* Host the Exact Full Linked Tool */}
             <div className="bg-transparent">
+              {linkedToolModal === 'keyframe-fx' && (
+                <KeyframeFxStudio
+                  lang={lang}
+                  onChangeLang={onChangeLang}
+                  copy={copy}
+                  onSendToMaster={handleReceiveFromModalTool}
+                />
+              )}
               {linkedToolModal === 'object-reveal' && (
                 <ObjectRevealStudio
                   lang={lang}

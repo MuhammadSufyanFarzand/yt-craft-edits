@@ -1005,8 +1005,119 @@ export function ObjectRevealCardPreview() {
   );
 }
 
+/** Card 12 Preview: RaceStory Studio — Stickman Mountain Climb & 32 Animated Data Video Templates */
+export function RaceStoryCardPreview() {
+  return (
+    <div
+      className="relative h-48 w-full bg-slate-950 border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      <svg viewBox="0 0 360 175" className="w-full h-full max-w-[340px]" aria-hidden="true">
+        <defs>
+          <linearGradient id="rsSky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#0B1528" />
+            <stop offset="100%" stopColor="#1E293B" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="175" rx="10" fill="url(#rsSky)" />
+        {/* Mountain Peak */}
+        <polygon points="180,26 62,154 180,154" fill="#334155" />
+        <polygon points="180,26 298,154 180,154" fill="#1E293B" />
+        <polygon points="180,26 146,64 166,58 180,68 196,57 214,64" fill="#F8FAFC" />
+        {/* Summit Flag */}
+        <line x1="180" y1="26" x2="180" y2="8" stroke="#E2E8F0" strokeWidth="2.5" />
+        <polygon points="181,9 204,14 181,20" fill="#F59E0B" />
+        {/* Climbing Stickman #1 Leader with Crown */}
+        <g transform="translate(178, 66)">
+          <polygon points="-7,-29 -5,-35 -2,-31 0,-37 2,-31 5,-35 7,-29" fill="#FACC15" />
+          <circle cx="0" cy="-21" r="6" fill="#FFFFFF" stroke="#F43F5E" strokeWidth="2.2" />
+          <line x1="0" y1="-15" x2="0" y2="-4" stroke="#F43F5E" strokeWidth="4.5" strokeLinecap="round" />
+          <line x1="0" y1="-12" x2="-9" y2="-22" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="0" y1="-12" x2="9" y2="-22" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="0" y1="-4" x2="-6" y2="7" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="0" y1="-4" x2="6" y2="7" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+        </g>
+        {/* Stickman #2 Climbing Left */}
+        <g transform="translate(132, 108)">
+          <circle cx="0" cy="-21" r="5.5" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="2" />
+          <line x1="0" y1="-15" x2="0" y2="-4" stroke="#3B82F6" strokeWidth="4" strokeLinecap="round" />
+          <line x1="0" y1="-12" x2="8" y2="-19" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+          <line x1="0" y1="-4" x2="-6" y2="6" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+          <line x1="0" y1="-4" x2="5" y2="6" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+        </g>
+        {/* Stickman #3 Climbing Right */}
+        <g transform="translate(226, 122)">
+          <circle cx="0" cy="-21" r="5.5" fill="#FFFFFF" stroke="#10B981" strokeWidth="2" />
+          <line x1="0" y1="-15" x2="0" y2="-4" stroke="#10B981" strokeWidth="4" strokeLinecap="round" />
+          <line x1="0" y1="-12" x2="-8" y2="-18" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+          <line x1="0" y1="-4" x2="-5" y2="6" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+          <line x1="0" y1="-4" x2="6" y2="6" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+        </g>
+        {/* Year HUD */}
+        <text x="342" y="34" textAnchor="end" fill="#FFFFFF" fontSize="22" fontWeight="800" fontFamily="monospace">
+          2020
+        </text>
+        <text x="18" y="28" fill="#94A3B8" fontSize="9.5" fontWeight="700" fontFamily="monospace">
+          32 TEMPLATES · STICKMEN
+        </text>
+        <text x="180" y="166" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontWeight="700" fontFamily="monospace">
+          MOUNTAIN · LADDER · TRACK · SKYLINE · SCOREBOARD
+        </text>
+      </svg>
+    </div>
+  );
+}
 
-
-
-
+/** Card 13 Preview: Keyframe Transitions & Video FX Studio (Zoom, Fade, Seamless, Linear Mask, Ghost) */
+export function KeyframeFxCardPreview() {
+  return (
+    <div
+      className="relative h-48 w-full bg-slate-950 border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      <svg viewBox="0 0 360 175" className="w-full h-full max-w-[340px]" aria-hidden="true">
+        <defs>
+          <linearGradient id="kfClipA" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#9D174D" />
+            <stop offset="100%" stopColor="#F59E0B" />
+          </linearGradient>
+          <linearGradient id="kfClipB" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#0F766E" />
+            <stop offset="100%" stopColor="#0284C7" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="175" rx="10" fill="#090D16" />
+        {/* Split Linear Mask Wipe Preview Frame */}
+        <g transform="translate(36, 14)">
+          <rect x="0" y="0" width="288" height="96" rx="8" fill="url(#kfClipA)" />
+          <polygon points="0,0 185,0 115,96 0,96" fill="url(#kfClipB)" />
+          <line x1="185" y1="0" x2="115" y2="96" stroke="#FACC15" strokeWidth="2.5" strokeDasharray="6 4" />
+          <circle cx="150" cy="48" r="5" fill="#FACC15" />
+          <text x="12" y="18" fill="#E2E8F0" fontSize="9" fontWeight="700" fontFamily="monospace">
+            OVERLAY B · MASK
+          </text>
+          <text x="276" y="86" textAnchor="end" fill="#FEF08A" fontSize="9" fontWeight="700" fontFamily="monospace">
+            MAIN CLIP A
+          </text>
+        </g>
+        {/* Mini Keyframe Diamond Timeline */}
+        <g transform="translate(36, 122)">
+          <rect x="0" y="0" width="288" height="14" rx="4" fill="#1E293B" />
+          <rect x="64" y="2" width="222" height="10" rx="3" fill="rgba(16,185,129,0.45)" />
+          {/* Keyframe Diamonds */}
+          {[28, 86, 144, 206, 260].map((kx) => (
+            <polygon
+              key={kx}
+              points={`${kx},1 ${kx + 6},7 ${kx},13 ${kx - 6},7`}
+              fill="#FACC15"
+            />
+          ))}
+          <text x="144" y="34" textAnchor="middle" fill="#CBD5E1" fontSize="9" fontWeight="700" fontFamily="monospace">
+            ZOOM · FADE · SEAMLESS · LINEAR MASK · GHOST
+          </text>
+        </g>
+      </svg>
+    </div>
+  );
+}
 
