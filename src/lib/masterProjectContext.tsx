@@ -11,6 +11,8 @@ import {
 import { loadImageElement } from './bgRemover';
 import { decodeAudioWaveform, loadAudioElement, loadVideoElement } from './masterEngine';
 
+export const MASTER_MAX_DURATION_SEC = 3600; // 1 hour max timeline duration
+
 function createUid(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
@@ -121,7 +123,7 @@ export function MasterProjectProvider({ children }: { children: React.ReactNode 
 
         return {
           ...prev,
-          duration: Math.min(300, neededDuration),
+          duration: Math.min(MASTER_MAX_DURATION_SEC, neededDuration),
           overlayClips: [...prev.overlayClips, createdClip],
         };
       });
@@ -165,7 +167,10 @@ export function MasterProjectProvider({ children }: { children: React.ReactNode 
       setSelectedClipId(copyClip.id);
       return {
         ...prev,
-        duration: Math.max(prev.duration, Math.ceil(copyClip.startTime + copyClip.duration)),
+        duration: Math.min(
+          MASTER_MAX_DURATION_SEC,
+          Math.max(prev.duration, Math.ceil(copyClip.startTime + copyClip.duration))
+        ),
         overlayClips: [...prev.overlayClips, copyClip],
       };
     });
@@ -210,7 +215,7 @@ export function MasterProjectProvider({ children }: { children: React.ReactNode 
       const newTotal = Math.max(prev.duration, Math.ceil(item.startTime + item.duration));
       return {
         ...prev,
-        duration: Math.min(300, newTotal),
+        duration: Math.min(MASTER_MAX_DURATION_SEC, newTotal),
         baseVideos: [...prev.baseVideos, item],
       };
     });
@@ -260,10 +265,13 @@ export function MasterProjectProvider({ children }: { children: React.ReactNode 
         loop: false,
         waveform,
       };
-      const newTotal = Math.max(prev.duration, Math.ceil(item.startTime + Math.min(item.duration, 120)));
+      const newTotal = Math.max(
+        prev.duration,
+        Math.ceil(item.startTime + Math.min(item.duration, MASTER_MAX_DURATION_SEC))
+      );
       return {
         ...prev,
-        duration: Math.min(300, newTotal),
+        duration: Math.min(MASTER_MAX_DURATION_SEC, newTotal),
         audioClips: [...prev.audioClips, item],
       };
     });
@@ -314,7 +322,7 @@ export function MasterProjectProvider({ children }: { children: React.ReactNode 
       addOverlayDraft({
         name: file.name.replace(/\.[^.]+$/, ''),
         toolId: 'media-video',
-        duration: Math.min(natDur, 15),
+        duration: Math.min(natDur, MASTER_MAX_DURATION_SEC),
         defaultTransparentBg: false,
         defaultScale: 0.5,
         payload: {

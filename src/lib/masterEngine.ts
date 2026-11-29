@@ -6,6 +6,7 @@ import {
   MasterProjectState,
 } from '../types/masterStudio';
 import { renderBRollFrame } from './brollEngine';
+import { renderBuildingStudioFrame } from './buildingStudioEngine';
 import { renderCalendarFrame } from './calendarEngine';
 import { renderChartFrame } from './chartsEngine';
 import { renderFlowFrame } from './flowEngine';
@@ -120,6 +121,20 @@ function renderOverlayToOffscreen(
 ): { drawW: number; drawH: number } {
   offCtx.clearRect(0, 0, w, h);
   const p = clip.payload;
+
+  if (p.kind === 'building-studio') {
+    const cfg = {
+      ...p.config,
+      aspect,
+      bgMode: clip.transparentBg ? ('transparent' as const) : p.config.bgMode,
+    };
+    renderBuildingStudioFrame(offCtx, w, h, cfg, localTime, {
+      isRecording: true,
+      logoImage: p.logoImage ?? null,
+      bgImage: clip.transparentBg ? null : p.bgImage ?? null,
+    });
+    return { drawW: w, drawH: h };
+  }
 
   if (p.kind === 'keyframe-fx') {
     const cfg = {

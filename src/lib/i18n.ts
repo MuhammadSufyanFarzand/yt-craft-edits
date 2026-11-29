@@ -17,6 +17,7 @@ export interface CopySet {
   navIconsTool: string;
   navRaceStoryTool: string;
   navKeyframeFxTool: string;
+  navBuildingStudioTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -78,6 +79,10 @@ export interface CopySet {
   card13Title: string;
   card13Desc: string;
   card13Meta: string;
+  // Tool Card 14: Editable Buildings Studio (Company HQs, Apartments, Houses)
+  card14Title: string;
+  card14Desc: string;
+  card14Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -756,6 +761,7 @@ export const COPY: Record<Lang, CopySet> = {
     navIconsTool: '1,670+ 3D Icons',
     navRaceStoryTool: 'RaceStory Studio',
     navKeyframeFxTool: 'Keyframe FX',
+    navBuildingStudioTool: 'Buildings Studio',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
@@ -818,7 +824,11 @@ export const COPY: Record<Lang, CopySet> = {
     card13Desc:
       'Build 5 VN-style keyframe video effects & transitions with live timeline diamonds: Smooth Zoom In/Out, Fade In/Out, Seamless Crossfade Transition, Soft-Feathered Linear Mask Wipe (with 1.5s overlay crop), and Ghost Flicker Transition—linked directly into Master Video Studio.',
     card13Meta: 'Smooth Zoom · Fade · Seamless · Linear Mask · Ghost · Linked to Master',
-    capEyebrow: 'Eleven Focused Production Tools',
+    card14Title: 'Editable Buildings Studio (HQ, Apartments & Houses)',
+    card14Desc:
+      'Pick from 12 complete editable buildings—Company HQs, Apartments, and Small Houses. Click any window to toggle lights ON/OFF, click the entrance door to open/close, edit the company name, mount an exterior logo, change or make the background transparent, and export as PNG image or animated timeline video.',
+    card14Meta: '12 Buildings · Click Lights & Door · Name & Logo · PNG & Timeline',
+    capEyebrow: 'Fourteen Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -1489,6 +1499,7 @@ export const COPY: Record<Lang, CopySet> = {
     navIconsTool: '1670+ 3D آئیکنز',
     navRaceStoryTool: 'ریس اسٹوری اسٹوڈیو',
     navKeyframeFxTool: 'کی فریم FX',
+    navBuildingStudioTool: 'بلڈنگز اسٹوڈیو',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
@@ -1551,7 +1562,11 @@ export const COPY: Record<Lang, CopySet> = {
     card13Desc:
       '5 پروفیشنل کی فریم ایفیکٹس اور ٹرانزیشنز بنائیں: سمود زوم ان/آؤٹ، فیڈ ان/آؤٹ، سیم لیس کراس فیڈ، فیدر والا لینیئر ماسک ٹرانزیشن (1.5s اوورلے کراپ کے ساتھ) اور گھوسٹ فلکر ٹرانزیشن — براہِ راست ماسٹر ویڈیو اسٹوڈیو سے لنکڈ۔',
     card13Meta: 'سمود زوم · فیڈ · سیم لیس · لینیئر ماسک · گھوسٹ · ماسٹر اسٹوڈیو لنک',
-    capEyebrow: 'گیارہ خاص ویڈیو اور گرافکس ٹولز',
+    card14Title: 'ایڈیٹیبل بلڈنگز اسٹوڈیو (کمپنی، اپارٹمنٹس و ہاؤسز)',
+    card14Desc:
+      '12 مکمل ایڈیٹیبل بلڈنگز—کمپنی ہیڈکوارٹرز، اپارٹمنٹس اور چھوٹے ہاؤسز۔ کسی بھی ونڈو پر کلک کر کے لائٹ آن/آف کریں، دروازہ کھولیں/بند کریں، کمپنی کا نام بدلیں، باہر لوگو لگائیں، بیک گراؤنڈ بدلیں یا ٹرانسپیرنٹ رکھیں اور PNG امیج یا اینیمیٹڈ ٹائم لائن ویڈیو ایکسپورٹ کریں۔',
+    card14Meta: '12 بلڈنگز · کلک لائٹس و دروازہ · نام و لوگو · PNG و ٹائم لائن',
+    capEyebrow: 'چودہ خاص ویڈیو اور گرافکس ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:

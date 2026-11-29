@@ -1121,3 +1121,100 @@ export function KeyframeFxCardPreview() {
   );
 }
 
+/** Card 14 Preview: Editable Buildings Studio (Company HQs, Apartments, Houses — Lights, Door, Name, Logo) */
+export function BuildingStudioCardPreview() {
+  return (
+    <div
+      className="relative h-48 w-full bg-slate-950 border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      <svg viewBox="0 0 360 175" className="w-full h-full max-w-[340px]" aria-hidden="true">
+        <defs>
+          <linearGradient id="bldNight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#020617" />
+            <stop offset="100%" stopColor="#1E293B" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="175" rx="10" fill="url(#bldNight)" />
+        {/* Moon & Stars */}
+        <circle cx="308" cy="30" r="10" fill="#FEF08A" opacity="0.9" />
+        <circle cx="48" cy="24" r="1.5" fill="#FFFFFF" opacity="0.7" />
+        <circle cx="84" cy="40" r="1.2" fill="#FFFFFF" opacity="0.5" />
+        <circle cx="268" cy="20" r="1.5" fill="#FFFFFF" opacity="0.7" />
+
+        {/* Ground Sidewalk */}
+        <rect x="0" y="148" width="360" height="27" fill="#0F172A" />
+        <rect x="0" y="148" width="360" height="4" fill="#334155" />
+
+        {/* Left Mini House */}
+        <g transform="translate(26, 90)">
+          <polygon points="-4,18 28,-2 60,18" fill="#7C2D12" />
+          <rect x="2" y="18" width="52" height="40" rx="2" fill="#FEF3C7" />
+          <rect x="9" y="25" width="12" height="12" rx="1.5" fill="#FDE047" />
+          <rect x="35" y="25" width="12" height="12" rx="1.5" fill="#0F172A" />
+          <rect x="22" y="40" width="12" height="18" fill="#78350F" />
+        </g>
+
+        {/* Center Hero Editable Company HQ Tower */}
+        <g transform="translate(114, 24)">
+          {/* Rooftop Company Sign */}
+          <rect x="20" y="0" width="92" height="18" rx="4" fill="#0F172A" stroke="#38BDF8" strokeWidth="1.8" />
+          <text x="66" y="12" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontWeight="800" fontFamily="sans-serif">
+            APEX TECH
+          </text>
+          {/* Building Body */}
+          <rect x="10" y="22" width="112" height="102" rx="3" fill="#1E3A5F" stroke="#38BDF8" strokeWidth="1.5" />
+          {/* Lit & Unlit Interactive Windows Grid */}
+          {[0, 1, 2, 3].map((r) =>
+            [0, 1, 2, 3].map((c) => {
+              const lit = (r + c) % 3 !== 0;
+              return (
+                <rect
+                  key={`${r}-${c}`}
+                  x={20 + c * 24}
+                  y={30 + r * 16}
+                  width="18"
+                  height="11"
+                  rx="1.5"
+                  fill={lit ? '#FDE047' : '#0F172A'}
+                  stroke="#38BDF8"
+                  strokeWidth="0.7"
+                />
+              );
+            })
+          )}
+          {/* Open Glowing Entrance Door */}
+          <rect x="48" y="96" width="36" height="28" fill="#FDE047" stroke="#38BDF8" strokeWidth="1.5" />
+          <rect x="48" y="96" width="7" height="28" fill="#1E40AF" opacity="0.85" />
+          <rect x="77" y="96" width="7" height="28" fill="#1E40AF" opacity="0.85" />
+          <polygon points="48,124 84,124 94,132 38,132" fill="#FDE047" opacity="0.28" />
+        </g>
+
+        {/* Right Mini Apartment Block */}
+        <g transform="translate(264, 58)">
+          <rect x="0" y="0" width="62" height="90" rx="2" fill="#9A3412" stroke="#E2E8F0" strokeWidth="1.2" />
+          {[0, 1, 2, 3].map((r) =>
+            [0, 1, 2].map((c) => (
+              <rect
+                key={`${r}-${c}`}
+                x={7 + c * 17}
+                y={8 + r * 16}
+                width="13"
+                height="10"
+                rx="1"
+                fill={(r * 3 + c) % 2 === 0 ? '#FDE047' : '#0F172A'}
+              />
+            ))
+          )}
+          <rect x="23" y="72" width="16" height="18" fill="#1E293B" />
+        </g>
+
+        <text x="180" y="166" textAnchor="middle" fill="#CBD5E1" fontSize="8.8" fontWeight="700" fontFamily="monospace">
+          12 BUILDINGS · CLICK LIGHTS &amp; DOOR · NAME + LOGO · PNG &amp; TIMELINE
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+

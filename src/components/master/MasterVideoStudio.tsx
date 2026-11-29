@@ -37,7 +37,7 @@ import {
   renderMasterFrame,
   syncMediaElements,
 } from '../../lib/masterEngine';
-import { useMasterProject } from '../../lib/masterProjectContext';
+import { MASTER_MAX_DURATION_SEC, useMasterProject } from '../../lib/masterProjectContext';
 import { downloadBlob } from '../../lib/zipBuilder';
 import { formatBytes } from '../../types/batch';
 import {
@@ -49,6 +49,7 @@ import {
   MasterClipDraft,
 } from '../../types/masterStudio';
 import { BRollStudio } from '../broll/BRollStudio';
+import { BuildingStudio } from '../building/BuildingStudio';
 import { CalendarStudio } from '../calendar/CalendarStudio';
 import { ChartsStudio } from '../charts/ChartsStudio';
 import { FlowStudio } from '../flow/FlowStudio';
@@ -75,6 +76,32 @@ function formatTimecode(sec: number): string {
   const rem = s - mins * 60;
   return `${String(mins).padStart(2, '0')}:${rem.toFixed(1).padStart(4, '0')}`;
 }
+
+function formatDurationLabel(sec: number): string {
+  const total = Math.max(0, Math.round(sec));
+  if (total < 60) return `${total}s`;
+  const mins = Math.floor(total / 60);
+  const rem = total % 60;
+  if (total >= 3600) return `1h 00m (60:00)`;
+  return `${mins}m ${String(rem).padStart(2, '0')}s`;
+}
+
+function formatRulerTick(sec: number, totalDuration: number): string {
+  if (totalDuration < 60) return `${sec.toFixed(0)}s`;
+  const rounded = Math.round(sec);
+  const mins = Math.floor(rounded / 60);
+  const rem = rounded % 60;
+  return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+const DURATION_PRESETS: Array<{ label: string; sec: number }> = [
+  { label: '15s', sec: 15 },
+  { label: '1m', sec: 60 },
+  { label: '5m', sec: 300 },
+  { label: '15m', sec: 900 },
+  { label: '30m', sec: 1800 },
+  { label: '1h', sec: 3600 },
+];
 
 export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudioProps) {
   const {
@@ -955,24 +982,96 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                     </div>
                   )}
 
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px]">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px]">
                       <span className="text-slate-600">{copy.msTotalDuration}</span>
                       <span className="font-mono tabular-nums font-semibold text-slate-900" dir="ltr">
-                        {project.duration}s
+                        {formatDurationLabel(project.duration)}
                       </span>
                     </div>
                     <input
                       type="range"
                       min={5}
-                      max={180}
+                      max={MASTER_MAX_DURATION_SEC}
                       step={1}
                       value={project.duration}
-                      onChange={(e) =>
-                        setProject((p) => ({ ...p, duration: Number(e.target.value) }))
-                      }
+                      onChange={(e) => {
+                        const nextDur = Math.max(
+                          5,
+                          Math.min(MASTER_MAX_DURATION_SEC, Number(e.target.value))
+                        );
+                        setProject((p) => ({ ...p, duration: nextDur }));
+                        setPlayheadTime((t) => Math.min(t, nextDur));
+                      }}
                       className="w-full accent-blue-600 cursor-pointer"
                     />
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md border border-slate-200 bg-slate-50 text-[11px]">
+                        <span className="text-slate-500 font-medium">Min</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={60}
+                          value={Math.floor(project.duration / 60)}
+                          onChange={(e) => {
+                            const mins = Math.max(0, Math.min(60, Math.floor(Number(e.target.value) || 0)));
+                            const remSecs = mins === 60 ? 0 : project.duration % 60;
+                            const nextDur = Math.max(
+                              5,
+                              Math.min(MASTER_MAX_DURATION_SEC, mins * 60 + remSecs)
+                            );
+                            setProject((p) => ({ ...p, duration: nextDur }));
+                            setPlayheadTime((t) => Math.min(t, nextDur));
+                          }}
+                          dir="ltr"
+                          className="w-12 text-right font-mono tabular-nums font-semibold text-slate-900 bg-transparent focus:outline-none"
+                        />
+                      </label>
+                      <label className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md border border-slate-200 bg-slate-50 text-[11px]">
+                        <span className="text-slate-500 font-medium">Sec</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={59}
+                          disabled={project.duration >= MASTER_MAX_DURATION_SEC}
+                          value={project.duration % 60}
+                          onChange={(e) => {
+                            const secs = Math.max(0, Math.min(59, Math.floor(Number(e.target.value) || 0)));
+                            const mins = Math.floor(project.duration / 60);
+                            const nextDur = Math.max(
+                              5,
+                              Math.min(MASTER_MAX_DURATION_SEC, mins * 60 + secs)
+                            );
+                            setProject((p) => ({ ...p, duration: nextDur }));
+                            setPlayheadTime((t) => Math.min(t, nextDur));
+                          }}
+                          dir="ltr"
+                          className="w-12 text-right font-mono tabular-nums font-semibold text-slate-900 bg-transparent focus:outline-none disabled:opacity-40"
+                        />
+                      </label>
+                    </div>
+                    <div className="grid grid-cols-6 gap-1">
+                      {DURATION_PRESETS.map((preset) => {
+                        const active = project.duration === preset.sec;
+                        return (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() => {
+                              setProject((p) => ({ ...p, duration: preset.sec }));
+                              setPlayheadTime((t) => Math.min(t, preset.sec));
+                            }}
+                            className={`py-1 rounded text-[10px] font-mono font-semibold border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-blue-600 text-white border-blue-600'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:text-blue-700'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </section>
@@ -1174,14 +1273,16 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                           <div className="flex justify-between text-[11px]">
                             <span className="text-slate-600">{copy.frLength}</span>
                             <span className="font-mono tabular-nums text-slate-900" dir="ltr">
-                              {selectedClip.duration.toFixed(1)}s
+                              {selectedClip.duration >= 60
+                                ? formatDurationLabel(selectedClip.duration)
+                                : `${selectedClip.duration.toFixed(1)}s`}
                             </span>
                           </div>
                           <input
                             type="range"
                             min={0.5}
-                            max={Math.min(60, project.duration)}
-                            step={0.1}
+                            max={project.duration}
+                            step={project.duration > 300 ? 1 : 0.1}
                             value={selectedClip.duration}
                             onChange={(e) =>
                               updateOverlayClip(selectedClip.id, {
@@ -1536,7 +1637,7 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                       <div className="w-px h-2 bg-slate-400" />
                       {i < 10 && (
                         <span className="text-[9px] font-mono tabular-nums text-slate-500 pl-1 pb-0.5">
-                          {sec.toFixed(0)}s
+                          {formatRulerTick(sec, project.duration)}
                         </span>
                       )}
                     </div>
@@ -1837,6 +1938,14 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
 
             {/* Host the Exact Full Linked Tool */}
             <div className="bg-transparent">
+              {linkedToolModal === 'building-studio' && (
+                <BuildingStudio
+                  lang={lang}
+                  onChangeLang={onChangeLang}
+                  copy={copy}
+                  onSendToMaster={handleReceiveFromModalTool}
+                />
+              )}
               {linkedToolModal === 'keyframe-fx' && (
                 <KeyframeFxStudio
                   lang={lang}

@@ -1,4 +1,5 @@
 import { BRollItem, BRollProjectConfig } from './broll';
+import { BuildingStudioConfig } from './buildingStudio';
 import { CalendarConfig } from './calendar';
 import { ChartConfig } from './charts';
 import { FlowArrowLink, FlowFrameNode, FlowProjectConfig, FlowTextLayer } from './flow';
@@ -19,6 +20,7 @@ export type MasterAspect = '16:9' | '9:16';
 export type MasterBgMode = 'dark' | 'light' | 'solid' | 'gradient' | 'transparent';
 
 export type LinkedToolId =
+  | 'building-studio'
   | 'keyframe-fx'
   | 'object-reveal'
   | 'motion-icons'
@@ -66,6 +68,12 @@ export interface MasterAudioClip {
 }
 
 export type MasterOverlayPayload =
+  | {
+      kind: 'building-studio';
+      config: BuildingStudioConfig;
+      logoImage?: HTMLImageElement | null;
+      bgImage?: HTMLImageElement | null;
+    }
   | {
       kind: 'keyframe-fx';
       config: KeyframeFxConfig;
@@ -213,6 +221,15 @@ export interface LinkedToolMeta {
 
 export const LINKED_TOOLS_META: LinkedToolMeta[] = [
   {
+    id: 'building-studio',
+    nameEn: 'Editable Buildings',
+    nameUr: 'ایڈیٹیبل بلڈنگز',
+    shortEn: 'Building',
+    shortUr: 'بلڈنگ',
+    badgeColor: '#F59E0B',
+    supportsTransparentBg: true,
+  },
+  {
     id: 'keyframe-fx',
     nameEn: 'Keyframe Transitions & FX',
     nameUr: 'کی فریم ٹرانزیشنز و FX',
@@ -332,6 +349,7 @@ export function getClipAccentColor(toolId: MasterClipToolId): string {
 
 export function clipSupportsTransparentToggle(payload: MasterOverlayPayload): boolean {
   return (
+    payload.kind === 'building-studio' ||
     payload.kind === 'keyframe-fx' ||
     payload.kind === 'object-reveal' ||
     payload.kind === 'motion-icons' ||
