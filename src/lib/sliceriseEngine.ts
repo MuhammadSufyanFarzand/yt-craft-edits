@@ -7,6 +7,7 @@ import {
   SliceEasing,
   SliceRiseConfig,
 } from '../types/slicerise';
+import { exportSmoothCanvasVideo } from './smoothVideoExporter';
 
 export const CUT_SAMPLES = 40;
 
@@ -1720,110 +1721,36 @@ export async function recordSliceRiseVideo(
   onProgress?: (pct: number, currentSec: number) => void,
   isolatedLayers?: IsolatedSceneLayers | null
 ): Promise<SliceVideoExportResult> {
-  if (typeof MediaRecorder === 'undefined') {
-    throw new Error('Video recording is not supported in this browser.');
-  }
-
   const { width, height } = getSliceCanvasSize(config.aspect);
   const needsAlpha = config.bgMode === 'transparent';
-  const { mimeType, ext } = pickRecorderMime(needsAlpha);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  canvas.style.position = 'fixed';
-  canvas.style.left = '-99999px';
-  canvas.style.top = '0';
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
-  canvas.style.pointerEvents = 'none';
-  document.body.appendChild(canvas);
-
-  const ctx = canvas.getContext('2d', { alpha: needsAlpha });
-  if (!ctx) {
-    document.body.removeChild(canvas);
-    throw new Error('Could not initialize video canvas');
-  }
-
-  const fps = 30;
   const durationSec = Math.max(1.5, config.duration);
+  const pieces =
+    config.cutMode === 'manual' ? config.manualCuts.length + 1 : config.sliceCount;
 
-  renderSliceRiseFrame(ctx, width, height, sourceImg, config, 0, {
-    isRecording: true,
-    bgImage,
-    isolatedLayers,
-  });
-
-  const stream = canvas.captureStream(fps);
-  const chunks: Blob[] = [];
-
-  let recorder: MediaRecorder;
-  try {
-    recorder = new MediaRecorder(stream, {
-      mimeType,
-      videoBitsPerSecond: 18_000_000,
-    });
-  } catch {
-    recorder = new MediaRecorder(stream, { videoBitsPerSecond: 14_000_000 });
-  }
-
-  recorder.ondataavailable = (ev) => {
-    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-  };
-
-  return new Promise<SliceVideoExportResult>((resolve, reject) => {
-    recorder.onerror = () => {
-      try {
-        document.body.removeChild(canvas);
-      } catch {
-        // ignore
-      }
-      reject(new Error('Video export failed'));
-    };
-
-    recorder.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop());
-      try {
-        document.body.removeChild(canvas);
-      } catch {
-        // ignore
-      }
-      const blob = new Blob(chunks, { type: mimeType });
-      const pieces =
-        config.cutMode === 'manual' ? config.manualCuts.length + 1 : config.sliceCount;
-      resolve({
-        blob,
-        filename: `slice-rise-${pieces}pcs-${Date.now().toString(36)}.${ext}`,
-        mimeType,
-      });
-    };
-
-    recorder.start(250);
-    const startMs = performance.now();
-
-    const step = () => {
-      const elapsedSec = (performance.now() - startMs) / 1000;
-      const clampedSec = Math.min(durationSec, elapsedSec);
-
-      renderSliceRiseFrame(ctx, width, height, sourceImg, config, clampedSec, {
+  const result = await exportSmoothCanvasVideo({
+    width,
+    height,
+    duration: durationSec,
+    fps: durationSec <= 25 ? 60 : 30,
+    transparent: needsAlpha,
+    filenameBase: `slice-rise-${pieces}pcs-${Date.now().toString(36)}`,
+    renderFrame: (ctx, tSec) => {
+      renderSliceRiseFrame(ctx, width, height, sourceImg, config, tSec, {
         isRecording: true,
         bgImage,
         isolatedLayers,
       });
-
-      const pct = Math.min(99, Math.round((clampedSec / durationSec) * 100));
-      onProgress?.(pct, Number(clampedSec.toFixed(2)));
-
-      if (elapsedSec < durationSec) {
-        requestAnimationFrame(step);
-      } else {
-        onProgress?.(100, durationSec);
-        setTimeout(() => {
-          if (recorder.state !== 'inactive') recorder.stop();
-        }, 120);
-      }
-    };
-
-    requestAnimationFrame(step);
+    },
+    onProgress: (pct) => {
+      onProgress?.(pct, Number(((pct / 100) * durationSec).toFixed(2)));
+    },
   });
+
+  onProgress?.(100, durationSec);
+
+  return {
+    blob: result.blob,
+    filename: result.filename,
+    mimeType: result.mimeType,
+  };
 }

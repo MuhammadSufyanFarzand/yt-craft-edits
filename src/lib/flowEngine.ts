@@ -8,6 +8,7 @@ import {
   FlowSelection,
   FlowTextLayer,
 } from '../types/flow';
+import { exportSmoothCanvasVideo } from './smoothVideoExporter';
 
 function easeOutCubic(t: number): number {
   const c = Math.max(0, Math.min(1, t));
@@ -812,7 +813,7 @@ function pickFlowVideoMime(needAlpha: boolean): { mimeType: string; ext: string 
   return { mimeType: '', ext: 'webm' };
 }
 
-export function recordFlowTimelineVideo(
+export async function recordFlowTimelineVideo(
   frames: FlowFrameNode[],
   arrows: FlowArrowLink[],
   texts: FlowTextLayer[],
@@ -820,110 +821,33 @@ export function recordFlowTimelineVideo(
   imageCache: Map<string, HTMLImageElement>,
   onProgress: (pct: number, currentSec: number) => void
 ): Promise<FlowRecordedVideo> {
-  return new Promise((resolve, reject) => {
-    const { width, height } = getFlowCanvasSize(config.aspect);
-    const recCanvas = document.createElement('canvas');
-    recCanvas.width = width;
-    recCanvas.height = height;
-    // Temporarily mount offscreen in DOM so browser GPU compositor captures crisp unthrottled 1080p frames
-    recCanvas.style.position = 'fixed';
-    recCanvas.style.left = '-99999px';
-    recCanvas.style.top = '0';
-    recCanvas.style.pointerEvents = 'none';
-    document.body.appendChild(recCanvas);
+  const { width, height } = getFlowCanvasSize(config.aspect);
+  const needAlpha = config.bg.mode === 'transparent';
+  const durationSec = Math.max(1, config.duration);
+  const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
 
-    const cleanupCanvas = () => {
-      if (recCanvas.parentNode) recCanvas.parentNode.removeChild(recCanvas);
-    };
-
-    const ctx = recCanvas.getContext('2d', { alpha: true });
-    if (!ctx) {
-      cleanupCanvas();
-      reject(new Error('Canvas context unavailable'));
-      return;
-    }
-
-    if (typeof recCanvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-      cleanupCanvas();
-      reject(new Error('Video recording is not supported in this browser.'));
-      return;
-    }
-
-    const needAlpha = config.bg.mode === 'transparent';
-    const { mimeType, ext } = pickFlowVideoMime(needAlpha);
-    const targetFps = config.fps || 30;
-    const stream = recCanvas.captureStream(targetFps);
-    const videoTrack = stream.getVideoTracks()[0] as MediaStreamTrack & {
-      requestFrame?: () => void;
-    };
-
-    let recorder: MediaRecorder;
-    try {
-      recorder = new MediaRecorder(stream, {
-        ...(mimeType ? { mimeType } : {}),
-        videoBitsPerSecond: 18_000_000,
+  const result = await exportSmoothCanvasVideo({
+    width,
+    height,
+    duration: durationSec,
+    fps: durationSec <= 25 ? Math.max(60, config.fps || 60) : Math.min(60, config.fps || 30),
+    transparent: needAlpha,
+    filenameBase: `diagram-broll-1080p-${stamp}`,
+    renderFrame: (ctx, tSec) => {
+      renderFlowFrame(ctx, width, height, frames, arrows, texts, config, tSec, imageCache, {
+        isRecording: true,
       });
-    } catch (err) {
-      stream.getTracks().forEach((t) => t.stop());
-      cleanupCanvas();
-      reject(err instanceof Error ? err : new Error('Failed to start recorder'));
-      return;
-    }
-
-    const chunks: BlobPart[] = [];
-    recorder.ondataavailable = (ev) => {
-      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-    };
-    recorder.onerror = () => {
-      stream.getTracks().forEach((t) => t.stop());
-      cleanupCanvas();
-      reject(new Error('Video recording failed'));
-    };
-    recorder.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop());
-      cleanupCanvas();
-      const finalType = mimeType || 'video/webm';
-      const blob = new Blob(chunks, { type: finalType });
-      const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
-      resolve({
-        blob,
-        filename: `diagram-broll-1080p-${stamp}.${ext}`,
-        mimeType: finalType,
-      });
-    };
-
-    // Draw clean Full-HD frame 0 before starting recorder
-    renderFlowFrame(ctx, width, height, frames, arrows, texts, config, 0, imageCache, {
-      isRecording: true,
-    });
-    videoTrack?.requestFrame?.();
-
-    recorder.start(250);
-    const durationMs = Math.max(1000, config.duration * 1000);
-
-    // Give encoder 90ms to lock a sharp Full-HD keyframe before advancing timeline
-    setTimeout(() => {
-      const startPerf = performance.now();
-
-      const step = (now: number) => {
-        const elapsedMs = now - startPerf;
-        const elapsedSec = Math.min(config.duration, elapsedMs / 1000);
-        renderFlowFrame(ctx, width, height, frames, arrows, texts, config, elapsedSec, imageCache, {
-          isRecording: true,
-        });
-        videoTrack?.requestFrame?.();
-        onProgress(Math.min(100, Math.round((elapsedMs / durationMs) * 100)), elapsedSec);
-
-        if (elapsedMs < durationMs) {
-          requestAnimationFrame(step);
-        } else {
-          setTimeout(() => {
-            if (recorder.state !== 'inactive') recorder.stop();
-          }, 160);
-        }
-      };
-
-      requestAnimationFrame(step);
-    }, 90);
+    },
+    onProgress: (pct) => {
+      onProgress(pct, Number(((pct / 100) * durationSec).toFixed(2)));
+    },
   });
+
+  onProgress(100, durationSec);
+
+  return {
+    blob: result.blob,
+    filename: result.filename,
+    mimeType: result.mimeType,
+  };
 }

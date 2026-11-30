@@ -6,6 +6,7 @@ import {
   ObjectRevealConfig,
   ObjectRevealEasing,
 } from '../types/objectReveal';
+import { exportSmoothCanvasVideo, seekVideoExact } from './smoothVideoExporter';
 
 export type ObjectRevealMediaElement = HTMLImageElement | HTMLVideoElement | null;
 
@@ -2940,86 +2941,53 @@ export function syncObjectRevealVideo(
   }
 }
 
-/** Records a crisp Full-HD WebM video of the opening object animation */
+/** Records a silky-smooth, zero-stutter Full-HD MP4/WebM video of the opening object animation */
 export async function recordObjectRevealVideo(
   config: ObjectRevealConfig,
   opts: ObjectRevealRenderOptions,
   onProgress?: (pct: number) => void
 ): Promise<ObjectRevealExportResult> {
   const { width, height } = getObjectRevealCanvasSize(config.aspect);
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Could not create 2D canvas context');
-
-  const stream = canvas.captureStream(30);
-  const candidates = [
-    'video/webm;codecs=vp9',
-    'video/webm;codecs=vp8',
-    'video/webm',
-  ];
-  const mimeType =
-    candidates.find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) ||
-    'video/webm';
-
-  const recorder = new MediaRecorder(stream, {
-    mimeType,
-    videoBitsPerSecond: 10_000_000,
-  });
-
-  const chunks: Blob[] = [];
-  recorder.ondataavailable = (ev) => {
-    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-  };
-
+  const isTransparent = config.bgMode === 'transparent';
   const primaryVid = opts.primaryMedia instanceof HTMLVideoElement ? opts.primaryMedia : null;
+  const duration = Math.max(1, config.duration);
+
   if (primaryVid) {
     primaryVid.muted = true;
-    try {
-      primaryVid.currentTime = config.videoTrimStart;
-    } catch {
-      // ignore
-    }
+    if (!primaryVid.paused) primaryVid.pause();
   }
 
-  return new Promise((resolve, reject) => {
-    recorder.onerror = () => reject(new Error('Recording failed'));
-    recorder.onstop = () => {
-      if (primaryVid && !primaryVid.paused) primaryVid.pause();
-      const blob = new Blob(chunks, { type: mimeType });
-      resolve({
-        blob,
-        filename: `object-reveal-${config.objectId}-${config.aspect.replace(':', 'x')}.webm`,
-        mimeType,
-        durationSec: config.duration,
-      });
+  try {
+    const result = await exportSmoothCanvasVideo({
+      width,
+      height,
+      duration,
+      fps: duration <= 25 ? 60 : 30,
+      transparent: isTransparent,
+      filenameBase: `object-reveal-${config.objectId}-${config.aspect.replace(':', 'x')}`,
+      renderFrame: async (ctx, tSec) => {
+        if (primaryVid) {
+          const nat = Math.max(0.2, primaryVid.duration || 10);
+          const playT = Math.max(0, tSec - config.startDelay) * config.videoSpeed;
+          const raw = config.videoTrimStart + playT;
+          const target = config.videoLoop ? raw % nat : clamp(raw, 0, Math.max(0.05, nat - 0.04));
+          await seekVideoExact(primaryVid, target);
+        }
+        renderObjectRevealFrame(ctx, width, height, config, tSec, {
+          ...opts,
+          isRecording: true,
+        });
+      },
+      onProgress,
+    });
+
+    return {
+      blob: result.blob,
+      filename: result.filename,
+      mimeType: result.mimeType,
+      durationSec: config.duration,
     };
-
-    recorder.start(100);
-    const totalMs = Math.max(1000, config.duration * 1000);
-    const startTs = performance.now();
-
-    const step = (now: number) => {
-      const elapsedMs = now - startTs;
-      const tSec = Math.min(config.duration, elapsedMs / 1000);
-      if (primaryVid) {
-        syncObjectRevealVideo(primaryVid, config, tSec, true);
-      }
-      renderObjectRevealFrame(ctx, width, height, config, tSec, {
-        ...opts,
-        isRecording: true,
-      });
-      onProgress?.(Math.min(99, Math.round((elapsedMs / totalMs) * 100)));
-
-      if (elapsedMs < totalMs) {
-        requestAnimationFrame(step);
-      } else {
-        onProgress?.(100);
-        setTimeout(() => recorder.stop(), 80);
-      }
-    };
-
-    requestAnimationFrame(step);
-  });
+  } finally {
+    if (primaryVid && !primaryVid.paused) primaryVid.pause();
+  }
 }

@@ -8,6 +8,7 @@ import {
   ChartKeyframe,
   ChartSeriesItem,
 } from '../types/charts';
+import { exportSmoothCanvasVideo } from './smoothVideoExporter';
 
 export function getChartCanvasSize(aspect: ChartAspect): { width: number; height: number } {
   if (aspect === '9:16') return { width: 1080, height: 1920 };
@@ -1838,100 +1839,30 @@ export async function recordChartVideo(
   opts: ChartRenderOptions = {},
   onProgress?: (pct: number, currentSec: number) => void
 ): Promise<ChartVideoExportResult> {
-  if (typeof MediaRecorder === 'undefined') {
-    throw new Error('Video recording is not supported in this browser.');
-  }
-
   const { width, height } = getChartCanvasSize(config.aspect);
   const needsAlpha = config.bgMode === 'transparent';
-  const { mimeType, ext } = pickRecorderMime(needsAlpha);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  canvas.style.position = 'fixed';
-  canvas.style.left = '-99999px';
-  canvas.style.top = '0';
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
-  canvas.style.pointerEvents = 'none';
-  document.body.appendChild(canvas);
-
-  const ctx = canvas.getContext('2d', { alpha: needsAlpha });
-  if (!ctx) {
-    document.body.removeChild(canvas);
-    throw new Error('Could not initialize video canvas');
-  }
-
-  const fps = 30;
   const durationSec = Math.max(1.5, config.duration);
 
-  renderChartFrame(ctx, width, height, config, 0, { ...opts, isRecording: true });
-
-  const stream = canvas.captureStream(fps);
-  const chunks: Blob[] = [];
-
-  let recorder: MediaRecorder;
-  try {
-    recorder = new MediaRecorder(stream, {
-      mimeType,
-      videoBitsPerSecond: 16_000_000,
-    });
-  } catch {
-    recorder = new MediaRecorder(stream, { videoBitsPerSecond: 12_000_000 });
-  }
-
-  recorder.ondataavailable = (ev) => {
-    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-  };
-
-  return new Promise<ChartVideoExportResult>((resolve, reject) => {
-    recorder.onerror = () => {
-      try {
-        document.body.removeChild(canvas);
-      } catch {
-        // ignore
-      }
-      reject(new Error('Video export failed'));
-    };
-
-    recorder.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop());
-      try {
-        document.body.removeChild(canvas);
-      } catch {
-        // ignore
-      }
-      const blob = new Blob(chunks, { type: mimeType });
-      resolve({
-        blob,
-        filename: `yt-chart-${config.chartType}-${config.aspect.replace(':', 'x')}-${Date.now().toString(36)}.${ext}`,
-        mimeType,
-      });
-    };
-
-    recorder.start(250);
-    const startMs = performance.now();
-
-    const step = () => {
-      const elapsedSec = (performance.now() - startMs) / 1000;
-      const clampedSec = Math.min(durationSec, elapsedSec);
-
-      renderChartFrame(ctx, width, height, config, clampedSec, { ...opts, isRecording: true });
-
-      const pct = Math.min(99, Math.round((clampedSec / durationSec) * 100));
-      onProgress?.(pct, Number(clampedSec.toFixed(2)));
-
-      if (elapsedSec < durationSec) {
-        requestAnimationFrame(step);
-      } else {
-        onProgress?.(100, durationSec);
-        setTimeout(() => {
-          if (recorder.state !== 'inactive') recorder.stop();
-        }, 120);
-      }
-    };
-
-    requestAnimationFrame(step);
+  const result = await exportSmoothCanvasVideo({
+    width,
+    height,
+    duration: durationSec,
+    fps: durationSec <= 25 ? 60 : 30,
+    transparent: needsAlpha,
+    filenameBase: `yt-chart-${config.chartType}-${config.aspect.replace(':', 'x')}-${Date.now().toString(36)}`,
+    renderFrame: (ctx, tSec) => {
+      renderChartFrame(ctx, width, height, config, tSec, { ...opts, isRecording: true });
+    },
+    onProgress: (pct) => {
+      onProgress?.(pct, Number(((pct / 100) * durationSec).toFixed(2)));
+    },
   });
+
+  onProgress?.(100, durationSec);
+
+  return {
+    blob: result.blob,
+    filename: result.filename,
+    mimeType: result.mimeType,
+  };
 }

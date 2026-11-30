@@ -18,6 +18,8 @@ export interface CopySet {
   navRaceStoryTool: string;
   navKeyframeFxTool: string;
   navBuildingStudioTool: string;
+  navTextMaskTool: string;
+  navAudioDuckingTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -83,6 +85,14 @@ export interface CopySet {
   card14Title: string;
   card14Desc: string;
   card14Meta: string;
+  // Tool Card 15: Text-Through Zoom Reveal Studio (Text In / Text Out)
+  card15Title: string;
+  card15Desc: string;
+  card15Meta: string;
+  // Tool Card 16: Auto Audio Ducking Studio
+  card16Title: string;
+  card16Desc: string;
+  card16Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -762,6 +772,8 @@ export const COPY: Record<Lang, CopySet> = {
     navRaceStoryTool: 'RaceStory Studio',
     navKeyframeFxTool: 'Keyframe FX',
     navBuildingStudioTool: 'Buildings Studio',
+    navTextMaskTool: 'Text Zoom',
+    navAudioDuckingTool: 'Audio Ducking',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
@@ -828,7 +840,15 @@ export const COPY: Record<Lang, CopySet> = {
     card14Desc:
       'Pick from 12 complete editable buildings—Company HQs, Apartments, and Small Houses. Click any window to toggle lights ON/OFF, click the entrance door to open/close, edit the company name, mount an exterior logo, change or make the background transparent, and export as PNG image or animated timeline video.',
     card14Meta: '12 Buildings · Click Lights & Door · Name & Logo · PNG & Timeline',
-    capEyebrow: 'Fourteen Focused Production Tools',
+    card15Title: 'Text-Through Zoom Reveal Studio (Text In / Out)',
+    card15Desc:
+      'Set any bold text (like 2023) and pick an image or video inside it. Smoothly zoom straight through the letters to reveal the full-screen image (Text Out), pull the full image back inside the text (Text In), or run a full round-trip—linked directly into Master Video Studio.',
+    card15Meta: 'Text Out · Text In · Round-Trip · Auto Letter Lock · Linked to Master',
+    card16Title: 'Auto Audio Ducking Studio (8 Templates)',
+    card16Desc:
+      'Upload your original voiceover and background music to automatically duck the music whenever you speak. Pick from 8 ducking style templates (YouTube Documentary, Podcast, Cinematic Swell, Shorts Punch, Radio DJ, Smart EQ Vocal Pocket, Gaming, Soft ASMR), preview live with waveform curves, and send both Voice and Ducked Music straight to Master Studio Audio.',
+    card16Meta: 'Auto Ducking · 8 Templates · Vocal Pocket EQ · WAV & Master Audio Link',
+    capEyebrow: 'Sixteen Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -1500,6 +1520,8 @@ export const COPY: Record<Lang, CopySet> = {
     navRaceStoryTool: 'ریس اسٹوری اسٹوڈیو',
     navKeyframeFxTool: 'کی فریم FX',
     navBuildingStudioTool: 'بلڈنگز اسٹوڈیو',
+    navTextMaskTool: 'ٹیکسٹ زوم',
+    navAudioDuckingTool: 'آڈیو ڈکنگ',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
@@ -1566,7 +1588,15 @@ export const COPY: Record<Lang, CopySet> = {
     card14Desc:
       '12 مکمل ایڈیٹیبل بلڈنگز—کمپنی ہیڈکوارٹرز، اپارٹمنٹس اور چھوٹے ہاؤسز۔ کسی بھی ونڈو پر کلک کر کے لائٹ آن/آف کریں، دروازہ کھولیں/بند کریں، کمپنی کا نام بدلیں، باہر لوگو لگائیں، بیک گراؤنڈ بدلیں یا ٹرانسپیرنٹ رکھیں اور PNG امیج یا اینیمیٹڈ ٹائم لائن ویڈیو ایکسپورٹ کریں۔',
     card14Meta: '12 بلڈنگز · کلک لائٹس و دروازہ · نام و لوگو · PNG و ٹائم لائن',
-    capEyebrow: 'چودہ خاص ویڈیو اور گرافکس ٹولز',
+    card15Title: 'ٹیکسٹ زوم ریویل اسٹوڈیو (Text In / Text Out)',
+    card15Desc:
+      'کوئی بھی ٹیکسٹ (جیسے 2023) اور امیج یا ویڈیو سیٹ کریں۔ چلاتے ہی ٹیکسٹ کے اندر سے زوم ہو کر پوری اسکرین پر امیج نکلے گی (Text Out) یا پوری امیج واپس ٹیکسٹ کے اندر جا کر ٹیکسٹ بن جائے گی (Text In) — براہِ راست ماسٹر اسٹوڈیو سے لنکڈ۔',
+    card15Meta: 'ٹیکسٹ آؤٹ · ٹیکسٹ ان · دونوں سمت · ٹرانسپیرنٹ · ماسٹر اسٹوڈیو لنک',
+    card16Title: 'آٹو آڈیو ڈکنگ اسٹوڈیو (8 اسٹائل ٹیمپلیٹس)',
+    card16Desc:
+      'اپنی اوریجنل آواز اور بیک گراؤنڈ میوزک اپ لوڈ کریں اور خودکار آڈیو ڈکنگ حاصل کریں۔ 8 پروفیشنل ڈکنگ ٹیمپلیٹس (یوٹیوب ڈاکیومنٹری، پوڈکاسٹ، سنیماٹک، شارٹس پنچ، ریڈیو ڈی جے، اسمارٹ EQ ووکل پاکٹ) میں سے چنیں اور آواز و ڈکڈ میوزک سیدھا ماسٹر ٹول کے آڈیو سیکشن میں بھیجیں۔',
+    card16Meta: 'آٹو ڈکنگ · 8 ٹیمپلیٹس · ووکل پاکٹ EQ · ماسٹر آڈیو سیکشن لنک',
+    capEyebrow: 'سولہ خاص ویڈیو اور آڈیو ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:

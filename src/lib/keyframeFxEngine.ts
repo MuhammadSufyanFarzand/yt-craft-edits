@@ -4,6 +4,7 @@ import {
   KeyframeFxConfig,
   KeyframePoint,
 } from '../types/keyframeFx';
+import { exportSmoothCanvasVideo, seekVideoExact } from './smoothVideoExporter';
 
 export type KeyframeMediaSource = HTMLVideoElement | HTMLImageElement | null;
 
@@ -538,7 +539,7 @@ export function syncKeyframeFxVideos(
   }
 }
 
-/** Records a clean 30fps Full-HD / Shorts WebM video of the configured Keyframe FX clip */
+/** Records a butter-smooth deterministic 60fps video of the configured Keyframe FX clip */
 export async function recordKeyframeFxVideo(
   config: KeyframeFxConfig,
   opts: {
@@ -548,65 +549,29 @@ export async function recordKeyframeFxVideo(
   }
 ): Promise<{ blob: Blob; filename: string }> {
   const { width, height } = getKeyframeFxCanvasSize(config.aspect);
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) throw new Error('Unable to initialize recording canvas.');
-
-  const mimes = [
-    'video/webm;codecs=vp9',
-    'video/webm;codecs=vp8',
-    'video/webm',
-  ];
-  const mimeType = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
-
-  const stream = canvas.captureStream(30);
-  const chunks: BlobPart[] = [];
-  const recorder = new MediaRecorder(stream, {
-    mimeType,
-    videoBitsPerSecond: 10_000_000,
-  });
-
-  recorder.ondataavailable = (ev) => {
-    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-  };
-
-  const done = new Promise<Blob>((resolve, reject) => {
-    recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
-    recorder.onerror = () => reject(new Error('Keyframe FX recording error.'));
-  });
-
-  recorder.start(200);
-  const startWall = performance.now();
   const totalSec = Math.max(1, config.duration);
+  const mainVid = opts.mainMedia instanceof HTMLVideoElement ? opts.mainMedia : null;
+  const ovVid = opts.overlayMedia instanceof HTMLVideoElement ? opts.overlayMedia : null;
 
-  await new Promise<void>((resolve) => {
-    const step = () => {
-      const elapsed = (performance.now() - startWall) / 1000;
-      const t = Math.min(totalSec, elapsed);
-      syncKeyframeFxVideos(opts.mainMedia, opts.overlayMedia, config, t, true);
+  const result = await exportSmoothCanvasVideo({
+    width,
+    height,
+    duration: totalSec,
+    fps: totalSec <= 20 ? 60 : 30,
+    transparent: config.bgMode === 'transparent',
+    filenameBase: `keyframe-${config.presetId}-${config.aspect === '9:16' ? 'shorts' : '1080p'}`,
+    renderFrame: async (ctx, t) => {
+      if (mainVid) await seekVideoExact(mainVid, t);
+      if (ovVid) await seekVideoExact(ovVid, Math.max(0, t - config.overlayStartTime));
       renderKeyframeFxFrame(ctx, width, height, config, t, {
         mainMedia: opts.mainMedia,
         overlayMedia: opts.overlayMedia,
         isRecording: true,
       });
-      opts.onProgress?.(Math.min(99, Math.round((t / totalSec) * 100)));
-      if (elapsed >= totalSec) {
-        resolve();
-        return;
-      }
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    },
+    onProgress: opts.onProgress,
   });
 
-  if (recorder.state !== 'inactive') recorder.stop();
   syncKeyframeFxVideos(opts.mainMedia, opts.overlayMedia, config, 0, false);
-  const blob = await done;
-  opts.onProgress?.(100);
-  return {
-    blob,
-    filename: `keyframe-${config.presetId}-${config.aspect === '9:16' ? 'shorts' : '1080p'}.webm`,
-  };
+  return { blob: result.blob, filename: result.filename };
 }

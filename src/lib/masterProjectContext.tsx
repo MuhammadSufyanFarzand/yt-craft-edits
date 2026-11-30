@@ -8,6 +8,7 @@ import {
   MasterOverlayClip,
   MasterProjectState,
 } from '../types/masterStudio';
+import { MasterAudioTransferTrack } from '../types/audioDucking';
 import { loadImageElement } from './bgRemover';
 import { decodeAudioWaveform, loadAudioElement, loadVideoElement } from './masterEngine';
 
@@ -38,6 +39,7 @@ interface MasterProjectContextValue {
   updateBaseVideo: (id: string, patch: Partial<MasterBaseVideo>) => void;
   removeBaseVideo: (id: string) => void;
   addAudioTrackFile: (file: File) => Promise<void>;
+  addAudioTransferTracks: (tracks: MasterAudioTransferTrack[]) => Promise<void>;
   updateAudioClip: (id: string, patch: Partial<MasterAudioClip>) => void;
   removeAudioClip: (id: string) => void;
   addDirectImageOverlayFile: (file: File) => Promise<void>;
@@ -277,6 +279,56 @@ export function MasterProjectProvider({ children }: { children: React.ReactNode 
     });
   }, []);
 
+  const addAudioTransferTracks = useCallback(
+    async (tracks: MasterAudioTransferTrack[]) => {
+      if (!tracks.length) return;
+      const startAt = Number(Math.max(0, playheadRef.current).toFixed(2));
+      const prepared: MasterAudioClip[] = [];
+
+      for (const tr of tracks) {
+        const url = URL.createObjectURL(tr.blob);
+        const audioEl = await loadAudioElement(url);
+        const natDur =
+          Number.isFinite(audioEl.duration) && audioEl.duration > 0.2
+            ? audioEl.duration
+            : Math.max(1, tr.durationSec);
+        prepared.push({
+          id: createUid('aud'),
+          name: tr.name,
+          url,
+          audioEl,
+          naturalDuration: natDur,
+          startTime: startAt,
+          duration: Number(Math.min(natDur, MASTER_MAX_DURATION_SEC).toFixed(2)),
+          trimStart: 0,
+          volume: tr.volume,
+          muted: false,
+          loop: false,
+          waveform: tr.waveform.length > 0 ? tr.waveform : new Array(64).fill(0.35),
+          role: tr.role,
+        });
+      }
+
+      setProject((prev) => {
+        const maxEnd = prepared.reduce((acc, a) => Math.max(acc, a.startTime + a.duration), 0);
+        const newTotal = Math.max(prev.duration, Math.ceil(maxEnd));
+        return {
+          ...prev,
+          duration: Math.min(MASTER_MAX_DURATION_SEC, newTotal),
+          audioClips: [...prev.audioClips, ...prepared],
+        };
+      });
+
+      setLinkedToolModal(null);
+      showBanner(
+        prepared.length > 1
+          ? `${prepared[0].name} + ${prepared[1].name}`
+          : prepared[0].name
+      );
+    },
+    [showBanner]
+  );
+
   const updateAudioClip = useCallback((id: string, patch: Partial<MasterAudioClip>) => {
     setProject((prev) => ({
       ...prev,
@@ -385,6 +437,7 @@ export function MasterProjectProvider({ children }: { children: React.ReactNode 
         updateBaseVideo,
         removeBaseVideo,
         addAudioTrackFile,
+        addAudioTransferTracks,
         updateAudioClip,
         removeAudioClip,
         addDirectImageOverlayFile,

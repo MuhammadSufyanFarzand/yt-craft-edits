@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
+  AudioLines,
   CheckCircle2,
   Copy,
   Download,
@@ -48,6 +49,8 @@ import {
   MasterBgMode,
   MasterClipDraft,
 } from '../../types/masterStudio';
+import { MasterAudioTransferTrack } from '../../types/audioDucking';
+import { AudioDuckingStudio } from '../audioducking/AudioDuckingStudio';
 import { BRollStudio } from '../broll/BRollStudio';
 import { BuildingStudio } from '../building/BuildingStudio';
 import { CalendarStudio } from '../calendar/CalendarStudio';
@@ -61,6 +64,7 @@ import { ObjectRevealStudio } from '../objectreveal/ObjectRevealStudio';
 import { SliceRiseStudio } from '../slicerise/SliceRiseStudio';
 import { StudioWorkspace } from '../StudioWorkspace';
 import { Text3DStudio } from '../text3d/Text3DStudio';
+import { TextMaskStudio } from '../textmask/TextMaskStudio';
 
 type LeftTab = 'tools' | 'media' | 'layer';
 
@@ -125,6 +129,7 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     updateBaseVideo,
     removeBaseVideo,
     addAudioTrackFile,
+    addAudioTransferTracks,
     updateAudioClip,
     removeAudioClip,
     addDirectImageOverlayFile,
@@ -132,7 +137,9 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     addQuickTextOverlay,
   } = useMasterProject();
 
-  const [leftTab, setLeftTab] = useState<LeftTab>('tools');
+  const [leftTab, setLeftTab] = useState<LeftTab>(() =>
+    project.audioClips.length > 0 && project.overlayClips.length === 0 ? 'media' : 'tools'
+  );
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [loop, setLoop] = useState<boolean>(true);
   const [isScrubbing, setIsScrubbing] = useState<boolean>(false);
@@ -448,6 +455,14 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
       setLeftTab('layer');
     },
     [addOverlayDraft]
+  );
+
+  const handleReceiveAudioFromModalTool = useCallback(
+    async (tracks: MasterAudioTransferTrack[]) => {
+      await addAudioTransferTracks(tracks);
+      setLeftTab('media');
+    },
+    [addAudioTransferTracks]
   );
 
   const handleExportMasterVideo = async () => {
@@ -850,14 +865,24 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                     <span className="text-xs font-semibold text-slate-900">
                       {copy.msMusicTracksLabel}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => audioInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100 cursor-pointer"
-                    >
-                      <Plus className="w-3 h-3" />
-                      <span>{copy.msImportMusic}</span>
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openLinkedToolModal('audio-ducking')}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 cursor-pointer"
+                      >
+                        <AudioLines className="w-3 h-3" />
+                        <span>{lang === 'ur' ? 'آٹو ڈکنگ' : 'Auto Duck'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => audioInputRef.current?.click()}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100 cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>{copy.msImportMusic}</span>
+                      </button>
+                    </div>
                   </div>
 
                   {project.audioClips.length === 0 ? (
@@ -1781,66 +1806,95 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                   )}
                 </div>
 
-                {/* Music & Voiceover Audio Track (A1) */}
-                <div className="relative h-11 flex items-center bg-emerald-50/30">
-                  <span className="absolute left-1.5 z-10 text-[9px] font-mono font-bold text-emerald-700 pointer-events-none">
-                    A1
-                  </span>
-                  {project.audioClips.length === 0 ? (
+                {/* Music & Voiceover Audio Tracks (A1, A2...) */}
+                {project.audioClips.length === 0 ? (
+                  <div className="relative h-11 flex items-center bg-emerald-50/30">
+                    <span className="absolute left-1.5 z-10 text-[9px] font-mono font-bold text-emerald-700 pointer-events-none">
+                      A1
+                    </span>
                     <button
                       type="button"
                       onClick={() => audioInputRef.current?.click()}
-                      className="w-full h-full flex items-center justify-center gap-1.5 text-[11px] font-medium text-emerald-700/80 hover:text-emerald-800 hover:bg-emerald-50 cursor-pointer"
+                      className="flex-1 h-full flex items-center justify-center gap-1.5 text-[11px] font-medium text-emerald-700/80 hover:text-emerald-800 hover:bg-emerald-50 cursor-pointer"
                     >
                       <Music className="w-3.5 h-3.5" />
                       <span>{copy.msAudioTrackEmpty}</span>
                     </button>
-                  ) : (
-                    project.audioClips.map((ac) => {
+                    <button
+                      type="button"
+                      onClick={() => openLinkedToolModal('audio-ducking')}
+                      className="h-full px-3 border-s border-emerald-200/70 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 cursor-pointer shrink-0"
+                    >
+                      <AudioLines className="w-3.5 h-3.5" />
+                      <span>{lang === 'ur' ? 'آٹو آڈیو ڈکنگ' : 'Auto Ducking'}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-emerald-100">
+                    {project.audioClips.map((ac, idx) => {
                       const leftPct = (ac.startTime / Math.max(0.1, project.duration)) * 100;
                       const widthPct = Math.max(
                         4,
                         (ac.duration / Math.max(0.1, project.duration)) * 100
                       );
+                      const isVoice = ac.role === 'voice';
+                      const laneBg = isVoice ? 'bg-blue-50/35' : 'bg-emerald-50/30';
+                      const labelColor = isVoice ? 'text-blue-700' : 'text-emerald-700';
+                      const clipBg = isVoice
+                        ? 'bg-blue-700'
+                        : ac.role === 'mixed'
+                        ? 'bg-teal-700'
+                        : 'bg-emerald-700';
+
                       return (
-                        <div
-                          key={ac.id}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            setLeftTab('media');
-                            timelineDragRef.current = {
-                              kind: 'audio-move',
-                              id: ac.id,
-                              startClientX: e.clientX,
-                              origStart: ac.startTime,
-                              origDur: ac.duration,
-                            };
-                          }}
-                          className="absolute top-1 bottom-1 rounded-md bg-emerald-700 text-white px-2 flex items-center justify-between gap-2 text-[10px] font-semibold cursor-grab active:cursor-grabbing overflow-hidden"
-                          style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                        >
-                          {/* Decoded Waveform Bars */}
-                          <div className="absolute inset-0 flex items-end gap-[2px] px-1 opacity-30 pointer-events-none">
-                            {ac.waveform.map((pk, idx) => (
-                              <div
-                                key={idx}
-                                className="flex-1 bg-white rounded-t-xs"
-                                style={{ height: `${Math.round(pk * 100)}%` }}
-                              />
-                            ))}
+                        <div key={ac.id} className={`relative h-11 flex items-center ${laneBg}`}>
+                          <span
+                            className={`absolute left-1.5 z-10 text-[9px] font-mono font-bold ${labelColor} pointer-events-none`}
+                          >
+                            A{idx + 1}
+                          </span>
+                          <div
+                            onMouseDown={(e) => {
+                              e.stopPropagation();
+                              setLeftTab('media');
+                              timelineDragRef.current = {
+                                kind: 'audio-move',
+                                id: ac.id,
+                                startClientX: e.clientX,
+                                origStart: ac.startTime,
+                                origDur: ac.duration,
+                              };
+                            }}
+                            className={`absolute top-1 bottom-1 rounded-md ${clipBg} text-white px-2 flex items-center justify-between gap-2 text-[10px] font-semibold cursor-grab active:cursor-grabbing overflow-hidden`}
+                            style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                          >
+                            {/* Decoded Waveform Bars */}
+                            <div className="absolute inset-0 flex items-end gap-[2px] px-1 opacity-30 pointer-events-none">
+                              {ac.waveform.map((pk, barIdx) => (
+                                <div
+                                  key={barIdx}
+                                  className="flex-1 bg-white rounded-t-xs"
+                                  style={{ height: `${Math.round(pk * 100)}%` }}
+                                />
+                              ))}
+                            </div>
+                            <span className="relative z-10 inline-flex items-center gap-1 truncate">
+                              {isVoice ? (
+                                <AudioLines className="w-3 h-3 text-blue-200 shrink-0" />
+                              ) : (
+                                <Music className="w-3 h-3 text-emerald-200 shrink-0" />
+                              )}
+                              <span className="truncate">{ac.name}</span>
+                            </span>
+                            <span className="relative z-10 font-mono text-[9px] text-white/85 shrink-0">
+                              {ac.muted ? 'MUTE' : `${Math.round(ac.volume * 100)}%`}
+                            </span>
                           </div>
-                          <span className="relative z-10 inline-flex items-center gap-1 truncate">
-                            <Music className="w-3 h-3 text-emerald-200 shrink-0" />
-                            <span className="truncate">{ac.name}</span>
-                          </span>
-                          <span className="relative z-10 font-mono text-[9px] text-emerald-100 shrink-0">
-                            {ac.muted ? 'MUTE' : `${Math.round(ac.volume * 100)}%`}
-                          </span>
                         </div>
                       );
-                    })
-                  )}
-                </div>
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1938,6 +1992,22 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
 
             {/* Host the Exact Full Linked Tool */}
             <div className="bg-transparent">
+              {linkedToolModal === 'audio-ducking' && (
+                <AudioDuckingStudio
+                  lang={lang}
+                  onChangeLang={onChangeLang}
+                  copy={copy}
+                  onSendAudioToMaster={handleReceiveAudioFromModalTool}
+                />
+              )}
+              {linkedToolModal === 'text-mask' && (
+                <TextMaskStudio
+                  lang={lang}
+                  onChangeLang={onChangeLang}
+                  copy={copy}
+                  onSendToMaster={handleReceiveFromModalTool}
+                />
+              )}
               {linkedToolModal === 'building-studio' && (
                 <BuildingStudio
                   lang={lang}

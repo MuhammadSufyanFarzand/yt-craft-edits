@@ -10,16 +10,20 @@ import { ObjectRevealConfig } from './objectReveal';
 import { KeyframeFxConfig } from './keyframeFx';
 import { SliceRiseConfig } from './slicerise';
 import { Text3DLayer } from './text3d';
+import { TextMaskConfig } from './textMask';
 import type { FrameLoadedMedia } from '../lib/framesEngine';
 import type { IsolatedSceneLayers } from '../lib/sliceriseEngine';
 import type { ObjectRevealMediaElement } from '../lib/objectRevealEngine';
 import type { KeyframeMediaSource } from '../lib/keyframeFxEngine';
+import type { TextMaskMediaSource } from '../lib/textMaskEngine';
 
 export type MasterAspect = '16:9' | '9:16';
 
 export type MasterBgMode = 'dark' | 'light' | 'solid' | 'gradient' | 'transparent';
 
 export type LinkedToolId =
+  | 'audio-ducking'
+  | 'text-mask'
   | 'building-studio'
   | 'keyframe-fx'
   | 'object-reveal'
@@ -65,9 +69,16 @@ export interface MasterAudioClip {
   muted: boolean;
   loop: boolean;
   waveform: number[];
+  /** Optional audio role tag for Audio Ducking imports (Original Voice vs Ducked Music vs Combined Mix) */
+  role?: 'voice' | 'music' | 'mixed';
 }
 
 export type MasterOverlayPayload =
+  | {
+      kind: 'text-mask';
+      config: TextMaskConfig;
+      media?: TextMaskMediaSource;
+    }
   | {
       kind: 'building-studio';
       config: BuildingStudioConfig;
@@ -221,6 +232,24 @@ export interface LinkedToolMeta {
 
 export const LINKED_TOOLS_META: LinkedToolMeta[] = [
   {
+    id: 'audio-ducking',
+    nameEn: 'Auto Audio Ducking',
+    nameUr: 'آٹو آڈیو ڈکنگ',
+    shortEn: 'Audio Duck',
+    shortUr: 'آڈیو ڈکنگ',
+    badgeColor: '#059669',
+    supportsTransparentBg: false,
+  },
+  {
+    id: 'text-mask',
+    nameEn: 'Text Zoom Reveal',
+    nameUr: 'ٹیکسٹ زوم ریویل',
+    shortEn: 'Text Zoom',
+    shortUr: 'ٹیکسٹ زوم',
+    badgeColor: '#3B82F6',
+    supportsTransparentBg: true,
+  },
+  {
     id: 'building-studio',
     nameEn: 'Editable Buildings',
     nameUr: 'ایڈیٹیبل بلڈنگز',
@@ -349,6 +378,7 @@ export function getClipAccentColor(toolId: MasterClipToolId): string {
 
 export function clipSupportsTransparentToggle(payload: MasterOverlayPayload): boolean {
   return (
+    payload.kind === 'text-mask' ||
     payload.kind === 'building-studio' ||
     payload.kind === 'keyframe-fx' ||
     payload.kind === 'object-reveal' ||

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
+import { AudioDuckingStudio } from './components/audioducking/AudioDuckingStudio';
 import { BRollStudio } from './components/broll/BRollStudio';
 import { BuildingStudio } from './components/building/BuildingStudio';
 import { CalendarStudio } from './components/calendar/CalendarStudio';
@@ -16,7 +17,9 @@ import { RaceStoryStudio } from './components/racestory/RaceStoryStudio';
 import { SliceRiseStudio } from './components/slicerise/SliceRiseStudio';
 import { StudioWorkspace } from './components/StudioWorkspace';
 import { Text3DStudio } from './components/text3d/Text3DStudio';
+import { TextMaskStudio } from './components/textmask/TextMaskStudio';
 import {
+  AudioDuckingCardPreview,
   BgRemoverCardPreview,
   BRollCardPreview,
   BuildingStudioCardPreview,
@@ -32,9 +35,11 @@ import {
   RaceStoryCardPreview,
   SliceRiseCardPreview,
   Text3DCardPreview,
+  TextMaskCardPreview,
 } from './components/ToolCardPreviews';
 import { COPY, Lang } from './lib/i18n';
 import { MasterProjectProvider, useMasterProject } from './lib/masterProjectContext';
+import { MasterAudioTransferTrack } from './types/audioDucking';
 import { MasterClipDraft } from './types/masterStudio';
 
 type ActiveView =
@@ -53,12 +58,14 @@ type ActiveView =
   | 'object-reveal'
   | 'race-story'
   | 'keyframe-fx'
-  | 'building-studio';
+  | 'building-studio'
+  | 'text-mask'
+  | 'audio-ducking';
 
 function AppShell() {
   const [lang, setLang] = useState<Lang>('en');
-  const [activeView, setActiveView] = useState<ActiveView>('building-studio');
-  const { addOverlayDraft } = useMasterProject();
+  const [activeView, setActiveView] = useState<ActiveView>('audio-ducking');
+  const { addOverlayDraft, addAudioTransferTracks } = useMasterProject();
 
   const copy = COPY[lang];
   const isRtl = lang === 'ur';
@@ -78,6 +85,12 @@ function AppShell() {
   /** Called when user clicks "Add to Master Timeline" inside any standalone tool */
   const handleSendToolToMaster = (draft: MasterClipDraft) => {
     addOverlayDraft(draft);
+    openView('master-studio');
+  };
+
+  /** Called when user imports Voice + Auto-Ducked Background Music into Master Studio's Audio Section */
+  const handleSendAudioToMaster = async (tracks: MasterAudioTransferTrack[]) => {
+    await addAudioTransferTracks(tracks);
     openView('master-studio');
   };
 
@@ -161,6 +174,28 @@ function AppShell() {
               }`}
             >
               {copy.navBuildingStudioTool}
+            </button>
+            <button
+              type="button"
+              onClick={() => openView('audio-ducking')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'audio-ducking'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navAudioDuckingTool}
+            </button>
+            <button
+              type="button"
+              onClick={() => openView('text-mask')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'text-mask'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navTextMaskTool}
             </button>
           </nav>
 
@@ -684,6 +719,70 @@ function AppShell() {
                       </div>
                     </div>
                   </button>
+
+                  {/* Card 15: Text-Through Zoom Reveal Studio (Text In / Text Out) */}
+                  <button
+                    type="button"
+                    onClick={() => openView('text-mask')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <TextMaskCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card15Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card15Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card15Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Card 16: Auto Audio Ducking Studio (8 Templates + Master Audio Link) */}
+                  <button
+                    type="button"
+                    onClick={() => openView('audio-ducking')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <AudioDuckingCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card16Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card16Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card16Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </section>
@@ -1099,6 +1198,58 @@ function AppShell() {
                 onChangeLang={setLang}
                 copy={copy}
                 onSendToMaster={handleSendToolToMaster}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 15: Text-Through Zoom Reveal Studio (Text In / Text Out) */}
+        {activeView === 'text-mask' && (
+          <section className="py-5 lg:py-6">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card15Title}</span>
+              </div>
+
+              <TextMaskStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 16: Auto Audio Ducking Studio (Linked with Master Studio Audio Section) */}
+        {activeView === 'audio-ducking' && (
+          <section className="py-5 lg:py-6">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card16Title}</span>
+              </div>
+
+              <AudioDuckingStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendAudioToMaster={handleSendAudioToMaster}
               />
             </div>
           </section>

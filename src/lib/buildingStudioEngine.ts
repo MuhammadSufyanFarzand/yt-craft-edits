@@ -5,6 +5,7 @@ import {
   BuildingStudioConfig,
   getBuildingModelMeta,
 } from '../types/buildingStudio';
+import { exportSmoothCanvasVideo } from './smoothVideoExporter';
 
 export interface BuildingHitRegion {
   kind: 'window' | 'door' | 'sign';
@@ -2663,7 +2664,7 @@ export function renderBuildingStudioFrame(
   ctx.restore();
 }
 
-/** Records a 30fps Full-HD / Shorts WebM video of the Building Studio Timeline */
+/** Records a butter-smooth deterministic 60fps Full-HD / Shorts video of the Building Studio Timeline */
 export async function recordBuildingStudioVideo(
   config: BuildingStudioConfig,
   opts: {
@@ -2673,56 +2674,25 @@ export async function recordBuildingStudioVideo(
   }
 ): Promise<{ blob: Blob; filename: string }> {
   const { width, height } = getBuildingCanvasSize(config.aspect);
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) throw new Error('Unable to initialize export canvas.');
-
-  const mimes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-  const mimeType = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
-
-  const stream = canvas.captureStream(30);
-  const chunks: BlobPart[] = [];
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 10_000_000 });
-  recorder.ondataavailable = (ev) => {
-    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-  };
-
-  const done = new Promise<Blob>((resolve, reject) => {
-    recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
-    recorder.onerror = () => reject(new Error('Building timeline recording error.'));
-  });
-
   const exportCfg: BuildingStudioConfig = { ...config, mode: 'timeline' };
   const totalSec = Math.max(1, exportCfg.duration);
-  recorder.start(200);
-  const startWall = performance.now();
 
-  await new Promise<void>((resolve) => {
-    const step = () => {
-      const elapsed = (performance.now() - startWall) / 1000;
-      const t = Math.min(totalSec, elapsed);
+  const result = await exportSmoothCanvasVideo({
+    width,
+    height,
+    duration: totalSec,
+    fps: totalSec <= 20 ? 60 : 30,
+    transparent: exportCfg.bgMode === 'transparent',
+    filenameBase: `building-${config.modelId}-${config.aspect === '9:16' ? 'shorts' : '1080p'}`,
+    renderFrame: (ctx, t) => {
       renderBuildingStudioFrame(ctx, width, height, exportCfg, t, {
         logoImage: opts.logoImage,
         bgImage: opts.bgImage,
         isRecording: true,
       });
-      opts.onProgress?.(Math.min(99, Math.round((t / totalSec) * 100)));
-      if (elapsed >= totalSec) {
-        resolve();
-        return;
-      }
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    },
+    onProgress: opts.onProgress,
   });
 
-  if (recorder.state !== 'inactive') recorder.stop();
-  const blob = await done;
-  opts.onProgress?.(100);
-  return {
-    blob,
-    filename: `building-${config.modelId}-${config.aspect === '9:16' ? 'shorts' : '1080p'}.webm`,
-  };
+  return { blob: result.blob, filename: result.filename };
 }

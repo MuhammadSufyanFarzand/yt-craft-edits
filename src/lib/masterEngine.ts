@@ -17,6 +17,8 @@ import { renderObjectRevealFrame, syncObjectRevealVideo } from './objectRevealEn
 import { renderKeyframeFxFrame, syncKeyframeFxVideos } from './keyframeFxEngine';
 import { renderSliceRiseFrame } from './sliceriseEngine';
 import { renderText3DScene } from './text3dEngine';
+import { renderTextMaskFrame, syncTextMaskVideo } from './textMaskEngine';
+import { exportSmoothCanvasVideo, seekVideoExact } from './smoothVideoExporter';
 
 export interface MasterCanvasHitBox {
   clipId: string;
@@ -121,6 +123,20 @@ function renderOverlayToOffscreen(
 ): { drawW: number; drawH: number } {
   offCtx.clearRect(0, 0, w, h);
   const p = clip.payload;
+
+  if (p.kind === 'text-mask') {
+    const cfg = {
+      ...p.config,
+      aspect,
+      bgMode: clip.transparentBg ? ('transparent' as const) : p.config.bgMode,
+    };
+    renderTextMaskFrame(offCtx, w, h, cfg, localTime, {
+      media: p.media ?? null,
+      isRecording: true,
+      showFocusCrosshair: false,
+    });
+    return { drawW: w, drawH: h };
+  }
 
   if (p.kind === 'building-studio') {
     const cfg = {
@@ -581,6 +597,11 @@ export function syncMediaElements(
       clip.visible && currentTime >= clip.startTime && currentTime < clip.startTime + clip.duration;
     const localTime = Math.max(0, currentTime - clip.startTime);
 
+    if (clip.payload.kind === 'text-mask') {
+      syncTextMaskVideo(clip.payload.media ?? null, localTime, active && isPlaying);
+      continue;
+    }
+
     if (clip.payload.kind === 'keyframe-fx') {
       syncKeyframeFxVideos(
         clip.payload.mainMedia,
@@ -793,28 +814,91 @@ export async function recordMasterVideo(
   project: MasterProjectState,
   onProgress?: (pct: number, sec: number) => void
 ): Promise<MasterVideoExportResult> {
+  const { width, height } = getMasterCanvasSize(project.aspect);
+  const totalDur = Math.max(1, project.duration);
+
+  const hasAudioToMix =
+    project.audioClips.some((a) => !a.muted && a.volume > 0) ||
+    project.baseVideos.some((v) => !v.muted && v.volume > 0);
+
+  // Fast Path: When no live audio tracks need real-time Web Audio mixing, use deterministic
+  // WebCodecs frame-by-frame encoding (exact timestamps, zero dropped frames, zero stutter!)
+  if (!hasAudioToMix && project.bgMode !== 'transparent') {
+    pauseAllMasterMedia(project);
+    const result = await exportSmoothCanvasVideo({
+      width,
+      height,
+      duration: totalDur,
+      fps: totalDur <= 25 ? 60 : 30,
+      transparent: false,
+      filenameBase: `master-video-${project.aspect === '9:16' ? 'shorts' : '1080p'}`,
+      renderFrame: async (frameCtx, t) => {
+        for (const bv of project.baseVideos) {
+          if (t >= bv.startTime && t < bv.startTime + bv.duration) {
+            const targetT = clamp(
+              bv.trimStart + (t - bv.startTime) * bv.playbackRate,
+              0,
+              Math.max(0.05, bv.naturalDuration - 0.04)
+            );
+            await seekVideoExact(bv.videoEl, targetT);
+          }
+        }
+        for (const clip of project.overlayClips) {
+          if (!clip.visible || t < clip.startTime || t >= clip.startTime + clip.duration) continue;
+          const localT = Math.max(0, t - clip.startTime);
+          if (clip.payload.kind === 'video') {
+            await seekVideoExact(clip.payload.videoEl, clip.payload.trimStart + localT);
+          } else if (clip.payload.kind === 'text-mask' && clip.payload.media instanceof HTMLVideoElement) {
+            await seekVideoExact(clip.payload.media, localT);
+          } else if (clip.payload.kind === 'object-reveal') {
+            if (clip.payload.primaryMedia instanceof HTMLVideoElement) {
+              await seekVideoExact(clip.payload.primaryMedia, clip.payload.config.videoTrimStart + localT);
+            }
+          } else if (clip.payload.kind === 'keyframe-fx') {
+            if (clip.payload.mainMedia instanceof HTMLVideoElement) {
+              await seekVideoExact(clip.payload.mainMedia, localT);
+            }
+            if (clip.payload.overlayMedia instanceof HTMLVideoElement) {
+              await seekVideoExact(
+                clip.payload.overlayMedia,
+                Math.max(0, localT - clip.payload.config.overlayStartTime)
+              );
+            }
+          }
+        }
+        renderMasterFrame(frameCtx, width, height, project, t, { isRecording: true });
+      },
+      onProgress: (pct) => onProgress?.(pct, (pct / 100) * totalDur),
+    });
+
+    return {
+      blob: result.blob,
+      filename: result.filename,
+      mimeType: result.mimeType,
+      durationSec: Number(totalDur.toFixed(1)),
+    };
+  }
+
   if (typeof MediaRecorder === 'undefined') {
     throw new Error('Video recording is not supported in this browser.');
   }
 
-  const { width, height } = getMasterCanvasSize(project.aspect);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) throw new Error('Could not initialize video export canvas.');
 
-  const totalDur = Math.max(1, project.duration);
-  const canvasStream = canvas.captureStream(30);
+  // Use manual frame-push captureStream(0) + requestFrame() for vsync-clean frames with zero mid-draw tearing
+  const canvasStream = canvas.captureStream(0);
+  const videoTrack = canvasStream.getVideoTracks()[0] as MediaStreamTrack & {
+    requestFrame?: () => void;
+  };
 
   // Set up real Web Audio mixer for unmuted music tracks + base videos
   let audioCtx: AudioContext | null = null;
   const scheduledSources: AudioBufferSourceNode[] = [];
   const tempMediaEls: HTMLVideoElement[] = [];
-
-  const hasAudioToMix =
-    project.audioClips.some((a) => !a.muted && a.volume > 0) ||
-    project.baseVideos.some((v) => !v.muted && v.volume > 0);
 
   let combinedStream: MediaStream = canvasStream;
 
@@ -915,7 +999,7 @@ export async function recordMasterVideo(
   const chunks: BlobPart[] = [];
   const recorder = new MediaRecorder(combinedStream, {
     mimeType,
-    videoBitsPerSecond: 10_000_000,
+    videoBitsPerSecond: 14_000_000,
     audioBitsPerSecond: 192_000,
   });
 
@@ -928,7 +1012,15 @@ export async function recordMasterVideo(
     recorder.onerror = () => reject(new Error('Master video recording failed.'));
   });
 
-  recorder.start(200);
+  // Paint frame 0 before starting so the first frame is crisp and instant
+  renderMasterFrame(ctx, width, height, project, 0, { isRecording: true });
+  // Avoid short 200ms timeslice stalls; use large 4s slices only for long >60s exports
+  if (totalDur > 60) {
+    recorder.start(4000);
+  } else {
+    recorder.start();
+  }
+  videoTrack?.requestFrame?.();
 
   // Real-time RAF render pass synchronized to wall clock so video + Web Audio stay frame-accurate!
   const startWall = performance.now();
@@ -938,7 +1030,7 @@ export async function recordMasterVideo(
       const elapsed = (performance.now() - startWall) / 1000;
       const t = Math.min(totalDur, elapsed);
 
-      // Sync visual video elements (muted)
+      // Sync visual video elements (muted) with wider drift tolerance so playback never micro-seeks
       for (const bv of project.baseVideos) {
         const active = t >= bv.startTime && t < bv.startTime + bv.duration;
         const targetT = clamp(
@@ -947,7 +1039,7 @@ export async function recordMasterVideo(
           Math.max(0.05, bv.naturalDuration - 0.04)
         );
         if (active) {
-          if (Math.abs(bv.videoEl.currentTime - targetT) > 0.25) {
+          if (Math.abs(bv.videoEl.currentTime - targetT) > 0.4) {
             try {
               bv.videoEl.currentTime = targetT;
             } catch {
@@ -961,6 +1053,11 @@ export async function recordMasterVideo(
       }
 
       for (const clip of project.overlayClips) {
+        if (clip.payload.kind === 'text-mask') {
+          const active = clip.visible && t >= clip.startTime && t < clip.startTime + clip.duration;
+          syncTextMaskVideo(clip.payload.media ?? null, Math.max(0, t - clip.startTime), active);
+          continue;
+        }
         if (clip.payload.kind !== 'video') continue;
         const vid = clip.payload.videoEl;
         vid.muted = true;
@@ -971,7 +1068,7 @@ export async function recordMasterVideo(
           Math.max(0.05, clip.payload.naturalDuration - 0.04)
         );
         if (active) {
-          if (Math.abs(vid.currentTime - targetT) > 0.25) {
+          if (Math.abs(vid.currentTime - targetT) > 0.4) {
             try {
               vid.currentTime = targetT;
             } catch {
@@ -985,6 +1082,7 @@ export async function recordMasterVideo(
       }
 
       renderMasterFrame(ctx, width, height, project, t, { isRecording: true });
+      videoTrack?.requestFrame?.();
 
       const pct = Math.min(99, Math.round((t / totalDur) * 100));
       onProgress?.(pct, t);
@@ -998,6 +1096,7 @@ export async function recordMasterVideo(
     requestAnimationFrame(step);
   });
 
+  await new Promise((r) => setTimeout(r, 80));
   if (recorder.state !== 'inactive') {
     recorder.stop();
   }

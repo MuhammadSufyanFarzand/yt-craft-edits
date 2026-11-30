@@ -2,6 +2,7 @@ import {
   TEXT3D_FONTS,
   Text3DLayer,
 } from '../types/text3d';
+import { exportSmoothCanvasVideo, seekVideoExact } from './smoothVideoExporter';
 
 function easeOutCubic(t: number): number {
   const c = Math.max(0, Math.min(1, t));
@@ -585,16 +586,75 @@ export interface Text3DVideoExportResult {
 
 /**
  * Records either a real uploaded Video with 3D perspective text burned in (preserving audio if present)
- * OR an animated Full-HD B-roll video from a still Image!
+ * OR a silky-smooth deterministic Full-HD B-roll video from a still Image!
  */
-export function recordText3DVideo(
+export async function recordText3DVideo(
   media: MediaSourceElement,
   layers: Text3DLayer[],
   duration: number,
   onProgress: (pct: number, sec: number) => void
 ): Promise<Text3DVideoExportResult> {
+  const { width, height } = getMediaDimensions(media);
+  const safeDuration = Math.max(1, duration);
+  const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
+
+  // Check whether an uploaded video actually carries an audio track we need to preserve
+  let audioTracks: MediaStreamTrack[] = [];
+  if (media instanceof HTMLVideoElement) {
+    const vidAny = media as HTMLVideoElement & {
+      captureStream?: () => MediaStream;
+      mozCaptureStream?: () => MediaStream;
+    };
+    try {
+      const vidStream = vidAny.captureStream?.() ?? vidAny.mozCaptureStream?.();
+      if (vidStream) {
+        audioTracks = vidStream.getAudioTracks();
+      }
+    } catch {
+      // Ignore cross-origin or browser-restricted audio capture
+    }
+  }
+
+  // Deterministic WebCodecs path for images and silent videos (zero dropped frames, butter smooth)
+  if (audioTracks.length === 0) {
+    const isVideo = media instanceof HTMLVideoElement;
+    if (isVideo) {
+      media.muted = true;
+      if (!media.paused) media.pause();
+    }
+    try {
+      const result = await exportSmoothCanvasVideo({
+        width,
+        height,
+        duration: safeDuration,
+        fps: safeDuration <= 25 ? 60 : 30,
+        transparent: false,
+        filenameBase: `text-3d-video-1080p-${stamp}`,
+        renderFrame: async (ctx, tSec) => {
+          if (isVideo) {
+            await seekVideoExact(media, tSec);
+          }
+          renderText3DScene(ctx, width, height, media, layers, tSec, safeDuration, {
+            isRecording: true,
+          });
+        },
+        onProgress: (pct) => {
+          onProgress(pct, Number(((pct / 100) * safeDuration).toFixed(2)));
+        },
+      });
+      onProgress(100, safeDuration);
+      return {
+        blob: result.blob,
+        filename: result.filename,
+        mimeType: result.mimeType,
+      };
+    } finally {
+      if (isVideo && !media.paused) media.pause();
+    }
+  }
+
+  // Audio-preserving video path: vsync-locked captureStream(0) + requestFrame() with no 250ms timeslice stutter
   return new Promise((resolve, reject) => {
-    const { width, height } = getMediaDimensions(media);
     const recCanvas = document.createElement('canvas');
     recCanvas.width = width;
     recCanvas.height = height;
@@ -608,34 +668,15 @@ export function recordText3DVideo(
       if (recCanvas.parentNode) recCanvas.parentNode.removeChild(recCanvas);
     };
 
-    const ctx = recCanvas.getContext('2d');
+    const ctx = recCanvas.getContext('2d', { alpha: false });
     if (!ctx || typeof recCanvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
       cleanup();
       reject(new Error('Video recording is not supported in this browser.'));
       return;
     }
 
-    const canvasStream = recCanvas.captureStream(30);
-    const tracks: MediaStreamTrack[] = [...canvasStream.getVideoTracks()];
-
-    // Preserve original video audio track if user uploaded a video with sound
-    if (media instanceof HTMLVideoElement) {
-      const vidAny = media as HTMLVideoElement & {
-        captureStream?: () => MediaStream;
-        mozCaptureStream?: () => MediaStream;
-      };
-      try {
-        const vidStream = vidAny.captureStream?.() ?? vidAny.mozCaptureStream?.();
-        if (vidStream) {
-          for (const audioTrack of vidStream.getAudioTracks()) {
-            tracks.push(audioTrack);
-          }
-        }
-      } catch {
-        // Ignore cross-origin or browser-restricted audio capture
-      }
-    }
-
+    const canvasStream = recCanvas.captureStream(0);
+    const tracks: MediaStreamTrack[] = [...canvasStream.getVideoTracks(), ...audioTracks];
     const combinedStream = new MediaStream(tracks);
     const videoTrack = canvasStream.getVideoTracks()[0] as MediaStreamTrack & {
       requestFrame?: () => void;
@@ -670,7 +711,6 @@ export function recordText3DVideo(
       cleanup();
       const finalType = mimeType || 'video/webm';
       const blob = new Blob(chunks, { type: finalType });
-      const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
       resolve({
         blob,
         filename: `text-3d-video-1080p-${stamp}.${ext}`,
@@ -679,51 +719,53 @@ export function recordText3DVideo(
     };
 
     const startRecordingLoop = () => {
-      renderText3DScene(ctx, width, height, media, layers, 0, duration, { isRecording: true });
+      renderText3DScene(ctx, width, height, media, layers, 0, safeDuration, { isRecording: true });
+
+      if (safeDuration > 60) {
+        recorder.start(4000);
+      } else {
+        recorder.start();
+      }
       videoTrack?.requestFrame?.();
 
-      recorder.start(250);
-      const durationMs = Math.max(1000, duration * 1000);
+      if (media instanceof HTMLVideoElement) {
+        media.play().catch(() => {
+          // fallback muted autoplay
+        });
+      }
+      const startPerf = performance.now();
+      const durationMs = safeDuration * 1000;
 
-      setTimeout(() => {
-        if (media instanceof HTMLVideoElement) {
-          media.play().catch(() => {
-            // fallback muted autoplay
-          });
+      const step = (now: number) => {
+        const elapsedSec =
+          media instanceof HTMLVideoElement
+            ? Math.min(safeDuration, media.currentTime)
+            : Math.min(safeDuration, (now - startPerf) / 1000);
+
+        renderText3DScene(ctx, width, height, media, layers, elapsedSec, safeDuration, {
+          isRecording: true,
+        });
+        videoTrack?.requestFrame?.();
+
+        const pct = Math.min(100, Math.round((elapsedSec / safeDuration) * 100));
+        onProgress(pct, elapsedSec);
+
+        const finished =
+          media instanceof HTMLVideoElement
+            ? media.ended || media.currentTime >= safeDuration - 0.04
+            : now - startPerf >= durationMs;
+
+        if (!finished) {
+          requestAnimationFrame(step);
+        } else {
+          if (media instanceof HTMLVideoElement) media.pause();
+          setTimeout(() => {
+            if (recorder.state !== 'inactive') recorder.stop();
+          }, 80);
         }
-        const startPerf = performance.now();
+      };
 
-        const step = (now: number) => {
-          const elapsedSec =
-            media instanceof HTMLVideoElement
-              ? Math.min(duration, media.currentTime)
-              : Math.min(duration, (now - startPerf) / 1000);
-
-          renderText3DScene(ctx, width, height, media, layers, elapsedSec, duration, {
-            isRecording: true,
-          });
-          videoTrack?.requestFrame?.();
-
-          const pct = Math.min(100, Math.round((elapsedSec / Math.max(0.1, duration)) * 100));
-          onProgress(pct, elapsedSec);
-
-          const finished =
-            media instanceof HTMLVideoElement
-              ? media.ended || media.currentTime >= duration - 0.04
-              : now - startPerf >= durationMs;
-
-          if (!finished) {
-            requestAnimationFrame(step);
-          } else {
-            if (media instanceof HTMLVideoElement) media.pause();
-            setTimeout(() => {
-              if (recorder.state !== 'inactive') recorder.stop();
-            }, 160);
-          }
-        };
-
-        requestAnimationFrame(step);
-      }, 90);
+      requestAnimationFrame(step);
     };
 
     if (media instanceof HTMLVideoElement) {

@@ -6,6 +6,7 @@ import {
   MapPresetStyle,
   MapSignIcon,
 } from '../types/mapnetwork';
+import { exportSmoothCanvasVideo } from './smoothVideoExporter';
 
 export interface MapHitTarget {
   type: 'marker' | 'connection' | 'headline' | 'date';
@@ -1731,77 +1732,33 @@ export async function recordMapNetworkVideo(
   options: { customMapImage?: HTMLImageElement | null; markerImages?: Map<string, HTMLImageElement> } = {},
   onProgress?: (pct: number, currentSec: number) => void
 ): Promise<MapExportVideoResult> {
-  if (typeof MediaRecorder === 'undefined') {
-    throw new Error('Video recording is not supported in this browser.');
-  }
-
   const { width, height } = getMapCanvasSize(config.aspect);
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas 2D context unavailable');
+  const durationSec = Math.max(1, config.duration);
 
-  const mimeCandidates = [
-    'video/webm;codecs=vp9',
-    'video/webm;codecs=vp8',
-    'video/webm',
-  ];
-  const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
-
-  const stream = canvas.captureStream(30);
-  const recorder = new MediaRecorder(stream, {
-    mimeType,
-    videoBitsPerSecond: 7_500_000,
-  });
-
-  const chunks: BlobPart[] = [];
-  recorder.ondataavailable = (ev) => {
-    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-  };
-
-  const stopped = new Promise<Blob>((resolve, reject) => {
-    recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
-    recorder.onerror = () => reject(new Error('Video recording failed.'));
-  });
-
-  recorder.start(200);
-
-  const totalMs = Math.max(1000, config.duration * 1000);
-  const startWall = performance.now();
-
-  await new Promise<void>((resolve) => {
-    const step = (now: number) => {
-      const elapsedMs = now - startWall;
-      const sec = Math.min(config.duration, elapsedMs / 1000);
-
-      renderMapNetworkFrame(ctx, width, height, config, sec, {
+  const result = await exportSmoothCanvasVideo({
+    width,
+    height,
+    duration: durationSec,
+    fps: durationSec <= 25 ? 60 : 30,
+    transparent: false,
+    filenameBase: `yt-craft-map-network-${config.aspect.replace(':', 'x')}-${config.duration}s`,
+    renderFrame: (ctx, tSec) => {
+      renderMapNetworkFrame(ctx, width, height, config, tSec, {
         isRecording: true,
         customMapImage: options.customMapImage,
         markerImages: options.markerImages,
       });
-
-      const pct = Math.min(99, Math.round((elapsedMs / totalMs) * 100));
-      onProgress?.(pct, sec);
-
-      if (elapsedMs < totalMs) {
-        requestAnimationFrame(step);
-      } else {
-        resolve();
-      }
-    };
-    requestAnimationFrame(step);
+    },
+    onProgress: (pct) => {
+      onProgress?.(pct, Number(((pct / 100) * durationSec).toFixed(2)));
+    },
   });
 
-  recorder.stop();
-  stream.getTracks().forEach((t) => t.stop());
-
-  const blob = await stopped;
   onProgress?.(100, config.duration);
 
   return {
-    blob,
-    filename: `yt-craft-map-network-${config.aspect.replace(':', 'x')}-${config.duration}s.webm`,
-    mimeType,
+    blob: result.blob,
+    filename: result.filename,
+    mimeType: result.mimeType,
   };
 }

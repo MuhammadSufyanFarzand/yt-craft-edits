@@ -1217,4 +1217,187 @@ export function BuildingStudioCardPreview() {
   );
 }
 
+/** Card 15 Preview: Text-Through Zoom Reveal Studio (2023 -> Image & Image -> 2023) */
+export function TextMaskCardPreview() {
+  return (
+    <div
+      className="relative h-48 w-full bg-slate-950 border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      <svg viewBox="0 0 360 175" className="w-full h-full max-w-[340px]" aria-hidden="true">
+        <defs>
+          <linearGradient id="tmSunset" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#1E1B4B" />
+            <stop offset="45%" stopColor="#EA580C" />
+            <stop offset="85%" stopColor="#FACC15" />
+            <stop offset="100%" stopColor="#FEF08A" />
+          </linearGradient>
+          <clipPath id="tmTextClip">
+            <text
+              x="180"
+              y="108"
+              textAnchor="middle"
+              fontSize="84"
+              fontWeight="900"
+              fontFamily="Impact, Arial Black, sans-serif"
+              letterSpacing="4"
+            >
+              2023
+            </text>
+          </clipPath>
+        </defs>
+        <rect x="0" y="0" width="360" height="175" rx="10" fill="#05070E" />
+        {/* Radiating zoom speed lines from behind 2023 */}
+        <g stroke="#38BDF8" strokeOpacity="0.24" strokeWidth="1.2">
+          <line x1="180" y1="84" x2="18" y2="16" />
+          <line x1="180" y1="84" x2="342" y2="16" />
+          <line x1="180" y1="84" x2="18" y2="154" />
+          <line x1="180" y1="84" x2="342" y2="154" />
+          <line x1="180" y1="84" x2="180" y2="8" />
+        </g>
+        {/* Image Scene Clipped Directly Inside 2023 Text */}
+        <g clipPath="url(#tmTextClip)">
+          <rect x="0" y="0" width="360" height="175" fill="url(#tmSunset)" />
+          <circle cx="192" cy="70" r="26" fill="#FEF9C3" opacity="0.95" />
+          <polygon points="35,126 112,68 182,126" fill="#3B1D5A" />
+          <polygon points="120,126 218,56 320,126" fill="#1E1B4B" />
+          <polygon points="210,126 286,74 352,126" fill="#0F172A" />
+        </g>
+        {/* Crisp White Outline on 2023 */}
+        <text
+          x="180"
+          y="108"
+          textAnchor="middle"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="2.2"
+          fontSize="84"
+          fontWeight="900"
+          fontFamily="Impact, Arial Black, sans-serif"
+          letterSpacing="4"
+        >
+          2023
+        </text>
+        {/* Crosshair Zoom Focus on '0' */}
+        <circle cx="152" cy="78" r="7" fill="none" stroke="#38BDF8" strokeWidth="1.5" />
+        <line x1="141" y1="78" x2="163" y2="78" stroke="#38BDF8" strokeWidth="1.3" />
+        <line x1="152" y1="67" x2="152" y2="89" stroke="#38BDF8" strokeWidth="1.3" />
+        {/* Subtitle */}
+        <text x="180" y="136" textAnchor="middle" fill="#E2E8F0" fontSize="8.5" fontWeight="700" letterSpacing="2.6" fontFamily="sans-serif">
+          TEXT OUT · TEXT IN · ROUND-TRIP
+        </text>
+        <text x="180" y="164" textAnchor="middle" fill="#94A3B8" fontSize="8.5" fontWeight="700" fontFamily="monospace">
+          TEXT → FULL IMAGE · IMAGE → TEXT · MASTER LINKED
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+/** Card 16 Preview: Auto Audio Ducking Studio (Voice + Background Music + Smooth Duck Curve) */
+export function AudioDuckingCardPreview() {
+  const voiceBars = [
+    4, 5, 16, 26, 22, 30, 20, 28, 24, 15, 5, 4, 4, 5, 18, 28, 32, 24, 29, 19, 14, 5, 4, 5, 22, 30,
+    26, 18, 12, 5, 4, 4,
+  ];
+  const musicDuck = [
+    1, 1, 0.35, 0.25, 0.25, 0.25, 0.25, 0.25, 0.28, 0.35, 0.72, 0.95, 1, 0.9, 0.35, 0.24, 0.24,
+    0.24, 0.24, 0.28, 0.36, 0.78, 0.98, 0.85, 0.32, 0.25, 0.25, 0.28, 0.42, 0.82, 1, 1,
+  ];
+
+  const curvePts = musicDuck
+    .map((g, i) => {
+      const x = 22 + (i / (musicDuck.length - 1)) * 316;
+      const y = 96 + (1 - g) * 42;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+
+  return (
+    <div
+      className="relative h-48 w-full bg-[#0B1120] border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      <svg viewBox="0 0 360 175" className="w-full h-full max-w-[340px]" aria-hidden="true">
+        <rect x="0" y="0" width="360" height="175" rx="10" fill="#0B1120" />
+        {/* Top Lane: Original Voice */}
+        <rect x="14" y="14" width="332" height="62" rx="8" fill="#111A2E" stroke="#1E293B" />
+        <text x="22" y="27" fill="#60A5FA" fontSize="8" fontWeight="700" fontFamily="sans-serif">
+          ORIGINAL VOICE
+        </text>
+        {voiceBars.map((h, i) => {
+          const x = 22 + i * 10;
+          const active = h > 10;
+          return (
+            <rect
+              key={`v-${i}`}
+              x={x}
+              y={50 - h * 0.58}
+              width="6"
+              height={h * 1.16}
+              rx="2"
+              fill={active ? '#60A5FA' : '#334155'}
+            />
+          );
+        })}
+
+        {/* Bottom Lane: Background Music + Ducking Automation Curve */}
+        <rect x="14" y="84" width="332" height="68" rx="8" fill="#111A2E" stroke="#1E293B" />
+        <text x="22" y="96" fill="#34D399" fontSize="8" fontWeight="700" fontFamily="sans-serif">
+          AUTO-DUCKED MUSIC
+        </text>
+        <text x="338" y="96" textAnchor="end" fill="#FBBF24" fontSize="8" fontWeight="700" fontFamily="monospace">
+          -14 dB
+        </text>
+        {musicDuck.map((g, i) => {
+          const x = 22 + i * 10;
+          const rawH = 22 + ((i * 7) % 11);
+          const duckH = rawH * g;
+          return (
+            <g key={`m-${i}`}>
+              <rect
+                x={x}
+                y={124 - rawH * 0.65}
+                width="6"
+                height={rawH * 1.3}
+                rx="2"
+                fill="#10B981"
+                opacity="0.16"
+              />
+              <rect
+                x={x}
+                y={124 - duckH * 0.65}
+                width="6"
+                height={duckH * 1.3}
+                rx="2"
+                fill="#10B981"
+              />
+            </g>
+          );
+        })}
+
+        {/* Smooth Amber Ducking Gain Curve */}
+        <polyline
+          points={curvePts}
+          fill="none"
+          stroke="#F59E0B"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {/* Playhead */}
+        <line x1="168" y1="12" x2="168" y2="154" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.85" />
+        <polygon points="163,12 173,12 168,18" fill="#3B82F6" />
+
+        <text x="180" y="167" textAnchor="middle" fill="#94A3B8" fontSize="8" fontWeight="700" fontFamily="monospace">
+          8 DUCKING TEMPLATES · VOICE + MUSIC · MASTER AUDIO
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+
+
 

@@ -9,6 +9,7 @@ import {
 } from '../types/frames';
 import { TEXT3D_FONTS } from '../types/text3d';
 import { getFrameSampleImage } from './framesSamples';
+import { exportSmoothCanvasVideo, seekVideoExact } from './smoothVideoExporter';
 
 export type FrameLoadedMedia = HTMLImageElement | HTMLVideoElement;
 
@@ -702,112 +703,61 @@ export async function recordFramesVideo(
   onProgress?: (pct: number, currentSec: number) => void,
   texts: FrameTextLayer[] = []
 ): Promise<FramesVideoExportResult> {
-  if (typeof MediaRecorder === 'undefined') {
-    throw new Error('Video recording is not supported in this browser.');
-  }
-
   const { width, height } = getFramesCanvasSize(config.aspect);
   const needsAlpha = config.bgMode === 'transparent';
-  const { mimeType, ext } = pickRecorderMime(needsAlpha);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  canvas.style.position = 'fixed';
-  canvas.style.left = '-99999px';
-  canvas.style.top = '0';
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
-  canvas.style.pointerEvents = 'none';
-  document.body.appendChild(canvas);
-
-  const ctx = canvas.getContext('2d', { alpha: needsAlpha });
-  if (!ctx) {
-    document.body.removeChild(canvas);
-    throw new Error('Could not initialize export canvas');
-  }
-
-  const fps = config.fps || 30;
   const durationSec = Math.max(1, config.duration);
 
-  // Prepare any video layers at t=0
-  syncFrameVideosToTime(frames, mediaMap, 0, false);
-
-  renderFramesScene(ctx, width, height, frames, config, 0, mediaMap, {
-    isRecording: true,
-    texts,
-  });
-
-  const stream = canvas.captureStream(fps);
-  const chunks: Blob[] = [];
-
-  let recorder: MediaRecorder;
-  try {
-    recorder = new MediaRecorder(stream, {
-      mimeType,
-      videoBitsPerSecond: 18_000_000,
-    });
-  } catch {
-    recorder = new MediaRecorder(stream, { videoBitsPerSecond: 14_000_000 });
+  // Pause any video layers before deterministic frame-by-frame seeking
+  for (const fr of frames) {
+    if (fr.mediaType !== 'video') continue;
+    const el = mediaMap.get(fr.id);
+    if (el instanceof HTMLVideoElement) {
+      el.muted = true;
+      if (!el.paused) el.pause();
+    }
   }
 
-  recorder.ondataavailable = (ev) => {
-    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-  };
+  try {
+    const result = await exportSmoothCanvasVideo({
+      width,
+      height,
+      duration: durationSec,
+      fps: durationSec <= 25 ? Math.max(60, config.fps || 60) : Math.min(60, config.fps || 30),
+      transparent: needsAlpha,
+      filenameBase: `screen-frames-${needsAlpha ? 'transparent-' : ''}${Date.now().toString(36)}`,
+      renderFrame: async (ctx, tSec) => {
+        for (const fr of frames) {
+          if (fr.mediaType !== 'video') continue;
+          const el = mediaMap.get(fr.id);
+          if (!(el instanceof HTMLVideoElement)) continue;
+          const active = fr.visible && tSec >= fr.startTime && tSec <= fr.endTime;
+          if (!active) continue;
+          const speed = Math.max(0.25, Math.min(4, fr.videoSpeed || 1));
+          const dur = el.duration && isFinite(el.duration) && el.duration > 0 ? el.duration : 10;
+          const rawTarget = Math.max(0, (tSec - fr.startTime) * speed + (fr.videoOffset || 0));
+          const targetTime = fr.videoLoop ? rawTarget % dur : Math.min(dur - 0.04, rawTarget);
+          await seekVideoExact(el, targetTime);
+        }
 
-  return new Promise<FramesVideoExportResult>((resolve, reject) => {
-    recorder.onerror = () => {
-      try {
-        document.body.removeChild(canvas);
-      } catch {
-        // ignore
-      }
-      reject(new Error('MediaRecorder failed during frame export.'));
+        renderFramesScene(ctx, width, height, frames, config, tSec, mediaMap, {
+          isRecording: true,
+          texts,
+        });
+      },
+      onProgress: (pct) => {
+        onProgress?.(pct, Number(((pct / 100) * durationSec).toFixed(2)));
+      },
+    });
+
+    onProgress?.(100, durationSec);
+
+    return {
+      blob: result.blob,
+      filename: result.filename,
+      mimeType: result.mimeType,
+      hasAlpha: needsAlpha,
     };
-
-    recorder.onstop = () => {
-      syncFrameVideosToTime(frames, mediaMap, 0, false);
-      stream.getTracks().forEach((t) => t.stop());
-      try {
-        document.body.removeChild(canvas);
-      } catch {
-        // ignore
-      }
-      const blob = new Blob(chunks, { type: mimeType });
-      resolve({
-        blob,
-        filename: `screen-frames-${needsAlpha ? 'transparent-' : ''}${Date.now().toString(36)}.${ext}`,
-        mimeType,
-        hasAlpha: needsAlpha,
-      });
-    };
-
-    recorder.start(250);
-    const startMs = performance.now();
-
-    const step = () => {
-      const elapsedSec = (performance.now() - startMs) / 1000;
-      const clampedSec = Math.min(durationSec, elapsedSec);
-
-      syncFrameVideosToTime(frames, mediaMap, clampedSec, true);
-      renderFramesScene(ctx, width, height, frames, config, clampedSec, mediaMap, {
-        isRecording: true,
-        texts,
-      });
-
-      const pct = Math.min(99, Math.round((clampedSec / durationSec) * 100));
-      onProgress?.(pct, Number(clampedSec.toFixed(2)));
-
-      if (elapsedSec < durationSec) {
-        requestAnimationFrame(step);
-      } else {
-        onProgress?.(100, durationSec);
-        setTimeout(() => {
-          if (recorder.state !== 'inactive') recorder.stop();
-        }, 120);
-      }
-    };
-
-    requestAnimationFrame(step);
-  });
+  } finally {
+    syncFrameVideosToTime(frames, mediaMap, 0, false);
+  }
 }
