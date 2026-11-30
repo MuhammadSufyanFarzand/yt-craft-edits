@@ -28,10 +28,18 @@ export interface AudioDuckingConfig {
   lookaheadMs: number;
   /** Dynamic midrange EQ carve (around 1.3 kHz) during speech (-12 to 0 dB) */
   vocalPocketDb: number;
-  /** Original voice track gain in dB (-12 to +12) */
+  /** Original voice track gain in dB (-24 to +18) */
   voiceGainDb: number;
-  /** Background music base level before ducking in dB (-24 to +6) */
+  /** Main voiceover Low / Bass EQ shelf in dB (-12 to +12) */
+  voiceLowDb: number;
+  /** Main voiceover High / Treble EQ shelf in dB (-12 to +12) */
+  voiceHighDb: number;
+  /** Background music base level before ducking in dB (-30 to +12) */
   musicBaseDb: number;
+  /** Background music Low / Bass EQ shelf in dB (-12 to +12) */
+  musicLowDb: number;
+  /** Background music High / Treble EQ shelf in dB (-12 to +12) */
+  musicHighDb: number;
   /** Delay before voice starts so intro music can swell (0 to 8 s) */
   voiceOffsetSec: number;
   /** Start offset inside background music file (seconds) */
@@ -316,7 +324,11 @@ export function createDefaultAudioDuckingConfig(
     lookaheadMs: 45,
     vocalPocketDb: -3.5,
     voiceGainDb: 1.5,
+    voiceLowDb: 0,
+    voiceHighDb: 0,
     musicBaseDb: -5,
+    musicLowDb: 0,
+    musicHighDb: 0,
     voiceOffsetSec: 1.2,
     musicOffsetSec: 0,
     outroTailSec: 2.5,

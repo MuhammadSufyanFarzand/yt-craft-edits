@@ -51,6 +51,9 @@ import {
 } from '../../types/masterStudio';
 import { MasterAudioTransferTrack } from '../../types/audioDucking';
 import { AudioDuckingStudio } from '../audioducking/AudioDuckingStudio';
+import { ReviewCommentsStudio } from '../reviewcomments/ReviewCommentsStudio';
+import { DocHighlightStudio } from '../dochighlight/DocHighlightStudio';
+import { BwConverterStudio } from '../bwconverter/BwConverterStudio';
 import { BRollStudio } from '../broll/BRollStudio';
 import { BuildingStudio } from '../building/BuildingStudio';
 import { CalendarStudio } from '../calendar/CalendarStudio';
@@ -1992,6 +1995,30 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
 
             {/* Host the Exact Full Linked Tool */}
             <div className="bg-transparent">
+              {linkedToolModal === 'bw-converter' && (
+                <BwConverterStudio
+                  lang={lang}
+                  onChangeLang={onChangeLang}
+                  copy={copy}
+                  onSendToMaster={handleReceiveFromModalTool}
+                />
+              )}
+              {linkedToolModal === 'doc-highlight' && (
+                <DocHighlightStudio
+                  lang={lang}
+                  onChangeLang={onChangeLang}
+                  copy={copy}
+                  onSendToMaster={handleReceiveFromModalTool}
+                />
+              )}
+              {linkedToolModal === 'review-comments' && (
+                <ReviewCommentsStudio
+                  lang={lang}
+                  onChangeLang={onChangeLang}
+                  copy={copy}
+                  onSendToMaster={handleReceiveFromModalTool}
+                />
+              )}
               {linkedToolModal === 'audio-ducking' && (
                 <AudioDuckingStudio
                   lang={lang}

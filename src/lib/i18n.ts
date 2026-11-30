@@ -20,6 +20,9 @@ export interface CopySet {
   navBuildingStudioTool: string;
   navTextMaskTool: string;
   navAudioDuckingTool: string;
+  navReviewCommentsTool: string;
+  navDocHighlightTool: string;
+  navBwConverterTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -93,6 +96,18 @@ export interface CopySet {
   card16Title: string;
   card16Desc: string;
   card16Meta: string;
+  // Tool Card 17: Review Comments Motion Studio
+  card17Title: string;
+  card17Desc: string;
+  card17Meta: string;
+  // Tool Card 18: Newspaper & Image Sequential Highlight Zoom Studio
+  card18Title: string;
+  card18Desc: string;
+  card18Meta: string;
+  // Tool Card 19: Black, White & Gray Video & Image Converter
+  card19Title: string;
+  card19Desc: string;
+  card19Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -774,6 +789,9 @@ export const COPY: Record<Lang, CopySet> = {
     navBuildingStudioTool: 'Buildings Studio',
     navTextMaskTool: 'Text Zoom',
     navAudioDuckingTool: 'Audio Ducking',
+    navReviewCommentsTool: 'Review Comments',
+    navDocHighlightTool: 'Highlight Zoom',
+    navBwConverterTool: 'B&W Converter',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
@@ -848,7 +866,19 @@ export const COPY: Record<Lang, CopySet> = {
     card16Desc:
       'Upload your original voiceover and background music to automatically duck the music whenever you speak. Pick from 8 ducking style templates (YouTube Documentary, Podcast, Cinematic Swell, Shorts Punch, Radio DJ, Smart EQ Vocal Pocket, Gaming, Soft ASMR), preview live with waveform curves, and send both Voice and Ducked Music straight to Master Studio Audio.',
     card16Meta: 'Auto Ducking · 8 Templates · Vocal Pocket EQ · WAV & Master Audio Link',
-    capEyebrow: 'Sixteen Focused Production Tools',
+    card17Title: 'Review Comments Motion Studio (12 Templates)',
+    card17Desc:
+      'Upload any video to automatically blur the background while step-by-step review comments glide across the screen—or flood and cover the entire screen rapidly. Every commenter gets a unique blurred DP and blurred name by default, with 100% editable review text, 12 motion templates, and smooth 60fps export.',
+    card17Meta: 'Blurred Video BG · Step-by-Step & Full Screen Flood · Blurred DP & Name · 12 Templates',
+    card18Title: 'Newspaper & Image Highlight Zoom Studio',
+    card18Desc:
+      'Upload any newspaper clipping, article, or image and highlight or underline key lines in different colors. Camera smoothly zooms from your first highlight directly to your next in exact sequence (e.g., Line 1 smoothly gliding straight to Line 10).',
+    card18Meta: 'Multi-Color Highlights · Underline & Box · Sequence #1→#10 Smooth Zoom · 60fps Video',
+    card19Title: 'Black, White & Gray Video & Image Converter',
+    card19Desc:
+      'Convert any video or image into crisp black, white, and gray format. Switch between smooth grayscale, 3-tone Black/Gray/White, Cinema Noir, Silver Film, and Red Filter looks with live split comparison, audio preservation, and full-res export.',
+    card19Meta: 'Video & Image · Black, White & Gray · 3-Tone & Grayscale · Keep Audio',
+    capEyebrow: 'Nineteen Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -1522,6 +1552,9 @@ export const COPY: Record<Lang, CopySet> = {
     navBuildingStudioTool: 'بلڈنگز اسٹوڈیو',
     navTextMaskTool: 'ٹیکسٹ زوم',
     navAudioDuckingTool: 'آڈیو ڈکنگ',
+    navReviewCommentsTool: 'ریویو کمنٹس',
+    navDocHighlightTool: 'ہائی لائٹ زوم',
+    navBwConverterTool: 'بلیک اینڈ وائٹ',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
@@ -1596,7 +1629,19 @@ export const COPY: Record<Lang, CopySet> = {
     card16Desc:
       'اپنی اوریجنل آواز اور بیک گراؤنڈ میوزک اپ لوڈ کریں اور خودکار آڈیو ڈکنگ حاصل کریں۔ 8 پروفیشنل ڈکنگ ٹیمپلیٹس (یوٹیوب ڈاکیومنٹری، پوڈکاسٹ، سنیماٹک، شارٹس پنچ، ریڈیو ڈی جے، اسمارٹ EQ ووکل پاکٹ) میں سے چنیں اور آواز و ڈکڈ میوزک سیدھا ماسٹر ٹول کے آڈیو سیکشن میں بھیجیں۔',
     card16Meta: 'آٹو ڈکنگ · 8 ٹیمپلیٹس · ووکل پاکٹ EQ · ماسٹر آڈیو سیکشن لنک',
-    capEyebrow: 'سولہ خاص ویڈیو اور آڈیو ٹولز',
+    card17Title: 'ریویو کمنٹس موشن اسٹوڈیو (12 ٹیمپلیٹس)',
+    card17Desc:
+      'کوئی بھی ویڈیو لگائیں، اس کا بیک گراؤنڈ خودکار بلر ہو جائے گا اور آگے سٹیپ بائ سٹیپ یا تیزی سے پوری اسکرین بھرنے والے ریویو کمنٹس چلیں گے۔ ہر کمنٹ کا نام اور ڈی پی بائی ڈیفالٹ مختلف اور بلر رہیں گے جبکہ باقی پورا کمنٹ ایڈیٹیبل ہوگا۔',
+    card17Meta: 'بلر ویڈیو BG · سٹیپ بائ سٹیپ و فل اسکرین فلڈ · بلر نام و ڈی پی · 12 ٹیمپلیٹس',
+    card18Title: 'نیوز پیپر اور امیج ہائی لائٹ زوم اسٹوڈیو',
+    card18Desc:
+      'کوئی بھی اخبار، آرٹیکل یا تصویر اپ لوڈ کریں اور الگ الگ رنگوں میں اہم لائنوں یا پوائنٹس کو ہائی لائٹ یا انڈر لائن کریں۔ چلاتے ہی کیمرہ اسی ترتیب سے پہلی لائن پر زوم کرے گا اور پھر سمود زوم کرتے ہوئے دسویں لائن تک جائے گا۔',
+    card18Meta: 'ملٹی کلر ہائی لائٹس · انڈر لائن و باکس · سیکوینس سمود زوم · 60fps ویڈیو',
+    card19Title: 'بلیک، وائٹ اور گرے ویڈیو و امیج کنورٹر',
+    card19Desc:
+      'کوئی بھی ویڈیو یا تصویر اپ لوڈ کریں اور اسے بلیک، وائٹ اور گرے فارمیٹ میں تبدیل کریں۔ سمود گرے اسکیل، 3-ٹون بلیک/گرے/وائٹ، سنیما نوئر اور فلم پری سیٹس، لائیو موازنہ سلائیڈر اور آڈیو کے ساتھ فوری ایکسپورٹ۔',
+    card19Meta: 'ویڈیو اور امیج · بلیک، وائٹ اور گرے · 8 اسٹائلز · اوریجنل آڈیو محفوظ',
+    capEyebrow: 'انیس خاص ویڈیو اور آڈیو ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:

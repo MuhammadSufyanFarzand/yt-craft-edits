@@ -278,7 +278,8 @@ export function analyzeAndComputeDucking(
       const vLocal = t - config.voiceOffsetSec;
       const { peak, rms } = sampleBufferWindow(voiceBuffer, vLocal, stepSec, false);
       voicePeaks[i] = clamp(peak * voiceGainLin, 0, 1);
-      voiceRmsDb[i] = rms > 1e-5 ? linearToDb(rms * voiceGainLin) : MIN_DB;
+      // Detect speech from raw voice RMS so raising/lowering voice output gain never shifts ducking trigger points
+      voiceRmsDb[i] = rms > 1e-5 ? linearToDb(rms) : MIN_DB;
     } else {
       voicePeaks[i] = 0;
       voiceRmsDb[i] = MIN_DB;
@@ -432,6 +433,12 @@ function wireAudioGraph(
   }
 ): {
   sources: AudioBufferSourceNode[];
+  voiceGainNode: GainNode | null;
+  voiceLowEq: BiquadFilterNode | null;
+  voiceHighEq: BiquadFilterNode | null;
+  musicBaseGainNode: GainNode | null;
+  musicLowEq: BiquadFilterNode | null;
+  musicHighEq: BiquadFilterNode | null;
   musicDuckGain: GainNode | null;
   musicPocketEq: BiquadFilterNode | null;
 } {
@@ -460,6 +467,10 @@ function wireAudioGraph(
     !soloVoice;
 
   // --- VOICE CHAIN ---
+  let voiceGainNode: GainNode | null = null;
+  let voiceLowEq: BiquadFilterNode | null = null;
+  let voiceHighEq: BiquadFilterNode | null = null;
+
   if (includeVoice && voiceBuffer) {
     const voiceStartGlobal = config.voiceOffsetSec;
     const voiceEndGlobal = config.voiceOffsetSec + voiceBuffer.duration;
@@ -467,8 +478,24 @@ function wireAudioGraph(
       const src = ctx.createBufferSource();
       src.buffer = voiceBuffer;
 
-      const voiceGain = ctx.createGain();
-      voiceGain.gain.setValueAtTime(dbToLinear(config.voiceGainDb), now);
+      voiceLowEq = ctx.createBiquadFilter();
+      voiceLowEq.type = 'lowshelf';
+      voiceLowEq.frequency.setValueAtTime(180, now);
+      voiceLowEq.gain.setValueAtTime(config.voiceLowDb, now);
+
+      voiceHighEq = ctx.createBiquadFilter();
+      voiceHighEq.type = 'highshelf';
+      voiceHighEq.frequency.setValueAtTime(5200, now);
+      voiceHighEq.gain.setValueAtTime(config.voiceHighDb, now);
+
+      voiceGainNode = ctx.createGain();
+      voiceGainNode.gain.setValueAtTime(
+        config.voiceGainDb <= -24 ? 0 : dbToLinear(config.voiceGainDb),
+        now
+      );
+
+      src.connect(voiceLowEq);
+      voiceLowEq.connect(voiceHighEq);
 
       if (config.voiceClarityBoost) {
         const hp = ctx.createBiquadFilter();
@@ -489,15 +516,15 @@ function wireAudioGraph(
         voiceComp.attack.setValueAtTime(0.008, now);
         voiceComp.release.setValueAtTime(0.14, now);
 
-        src.connect(hp);
+        voiceHighEq.connect(hp);
         hp.connect(presence);
         presence.connect(voiceComp);
-        voiceComp.connect(voiceGain);
+        voiceComp.connect(voiceGainNode);
       } else {
-        src.connect(voiceGain);
+        voiceHighEq.connect(voiceGainNode);
       }
 
-      voiceGain.connect(limiter);
+      voiceGainNode.connect(limiter);
 
       const when = now + Math.max(0, voiceStartGlobal - startOffsetSec);
       const offset = Math.max(0, startOffsetSec - voiceStartGlobal);
@@ -508,6 +535,9 @@ function wireAudioGraph(
   }
 
   // --- BACKGROUND MUSIC CHAIN ---
+  let musicBaseGainNode: GainNode | null = null;
+  let musicLowEq: BiquadFilterNode | null = null;
+  let musicHighEq: BiquadFilterNode | null = null;
   let musicDuckGain: GainNode | null = null;
   let musicPocketEq: BiquadFilterNode | null = null;
 
@@ -520,8 +550,21 @@ function wireAudioGraph(
       src.loopEnd = musicBuffer.duration;
     }
 
-    const baseGain = ctx.createGain();
-    baseGain.gain.setValueAtTime(dbToLinear(config.musicBaseDb), now);
+    musicLowEq = ctx.createBiquadFilter();
+    musicLowEq.type = 'lowshelf';
+    musicLowEq.frequency.setValueAtTime(160, now);
+    musicLowEq.gain.setValueAtTime(config.musicLowDb, now);
+
+    musicHighEq = ctx.createBiquadFilter();
+    musicHighEq.type = 'highshelf';
+    musicHighEq.frequency.setValueAtTime(5500, now);
+    musicHighEq.gain.setValueAtTime(config.musicHighDb, now);
+
+    musicBaseGainNode = ctx.createGain();
+    musicBaseGainNode.gain.setValueAtTime(
+      config.musicBaseDb <= -30 ? 0 : dbToLinear(config.musicBaseDb),
+      now
+    );
 
     musicPocketEq = ctx.createBiquadFilter();
     musicPocketEq.type = 'peaking';
@@ -563,8 +606,10 @@ function wireAudioGraph(
     musicDuckGain.gain.setValueCurveAtTime(gainCurve, now, remaining);
     musicPocketEq.gain.setValueCurveAtTime(eqCurve, now, remaining);
 
-    src.connect(baseGain);
-    baseGain.connect(musicPocketEq);
+    src.connect(musicLowEq);
+    musicLowEq.connect(musicHighEq);
+    musicHighEq.connect(musicBaseGainNode);
+    musicBaseGainNode.connect(musicPocketEq);
     musicPocketEq.connect(musicDuckGain);
     musicDuckGain.connect(limiter);
 
@@ -580,15 +625,31 @@ function wireAudioGraph(
     }
   }
 
-  return { sources, musicDuckGain, musicPocketEq };
+  return {
+    sources,
+    voiceGainNode,
+    voiceLowEq,
+    voiceHighEq,
+    musicBaseGainNode,
+    musicLowEq,
+    musicHighEq,
+    musicDuckGain,
+    musicPocketEq,
+  };
 }
 
 /**
- * Live Web Audio Playback controller with instant seek, bypass compare, and solo controls.
+ * Live Web Audio Playback controller with instant seek, bypass compare, solo, and zero-stutter live Volume/High/Low EQ controls.
  */
 export class DuckingLivePlayer {
   private ctx: AudioContext | null = null;
   private sources: AudioBufferSourceNode[] = [];
+  private voiceGainNode: GainNode | null = null;
+  private voiceLowEq: BiquadFilterNode | null = null;
+  private voiceHighEq: BiquadFilterNode | null = null;
+  private musicBaseGainNode: GainNode | null = null;
+  private musicLowEq: BiquadFilterNode | null = null;
+  private musicHighEq: BiquadFilterNode | null = null;
   private startedAtCtx = 0;
   private startOffset = 0;
   private playing = false;
@@ -608,14 +669,53 @@ export class DuckingLivePlayer {
     this.startedAtCtx = ctx.currentTime;
     this.playing = true;
 
-    const { sources } = wireAudioGraph(ctx, voiceBuffer, musicBuffer, config, analysis, {
+    const wired = wireAudioGraph(ctx, voiceBuffer, musicBuffer, config, analysis, {
       startOffsetSec: this.startOffset,
       bypassDucking: opts.bypassDucking,
       soloVoice: opts.soloVoice,
       soloMusic: opts.soloMusic,
       renderMode: 'mixed',
     });
-    this.sources = sources;
+    this.sources = wired.sources;
+    this.voiceGainNode = wired.voiceGainNode;
+    this.voiceLowEq = wired.voiceLowEq;
+    this.voiceHighEq = wired.voiceHighEq;
+    this.musicBaseGainNode = wired.musicBaseGainNode;
+    this.musicLowEq = wired.musicLowEq;
+    this.musicHighEq = wired.musicHighEq;
+  }
+
+  /** Smoothly adjusts Voice & Background Music Volume, Low (Bass), and High (Treble) live without restarting playback */
+  public updateLiveMix(config: AudioDuckingConfig) {
+    if (!this.ctx || !this.playing) return;
+    const now = this.ctx.currentTime;
+    const tc = 0.025;
+    if (this.voiceGainNode) {
+      this.voiceGainNode.gain.setTargetAtTime(
+        config.voiceGainDb <= -24 ? 0 : dbToLinear(config.voiceGainDb),
+        now,
+        tc
+      );
+    }
+    if (this.voiceLowEq) {
+      this.voiceLowEq.gain.setTargetAtTime(config.voiceLowDb, now, tc);
+    }
+    if (this.voiceHighEq) {
+      this.voiceHighEq.gain.setTargetAtTime(config.voiceHighDb, now, tc);
+    }
+    if (this.musicBaseGainNode) {
+      this.musicBaseGainNode.gain.setTargetAtTime(
+        config.musicBaseDb <= -30 ? 0 : dbToLinear(config.musicBaseDb),
+        now,
+        tc
+      );
+    }
+    if (this.musicLowEq) {
+      this.musicLowEq.gain.setTargetAtTime(config.musicLowDb, now, tc);
+    }
+    if (this.musicHighEq) {
+      this.musicHighEq.gain.setTargetAtTime(config.musicHighDb, now, tc);
+    }
   }
 
   public getCurrentTime(): number {
@@ -625,6 +725,12 @@ export class DuckingLivePlayer {
 
   public stop() {
     this.playing = false;
+    this.voiceGainNode = null;
+    this.voiceLowEq = null;
+    this.voiceHighEq = null;
+    this.musicBaseGainNode = null;
+    this.musicLowEq = null;
+    this.musicHighEq = null;
     for (const s of this.sources) {
       try {
         s.stop();

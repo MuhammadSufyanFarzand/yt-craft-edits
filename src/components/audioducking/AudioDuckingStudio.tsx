@@ -184,6 +184,22 @@ export function AudioDuckingStudio({
     [voiceBuffer, musicBuffer, config, analysis, bypassDucking, soloVoice, soloMusic]
   );
 
+  // Live Volume / Low / High EQ changes update smoothly in real time with ZERO playback restart
+  useEffect(() => {
+    if (isPlaying) {
+      playerRef.current.updateLiveMix(config);
+    }
+  }, [
+    isPlaying,
+    config.voiceGainDb,
+    config.voiceLowDb,
+    config.voiceHighDb,
+    config.musicBaseDb,
+    config.musicLowDb,
+    config.musicHighDb,
+  ]);
+
+  // If user edits ducking curve / timing / bypass / solo while playing, re-sync scheduled curve cleanly
   useEffect(() => {
     if (isPlaying) {
       const pos = playerRef.current.getCurrentTime();
@@ -194,7 +210,26 @@ export function AudioDuckingStudio({
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config, analysis, bypassDucking, soloVoice, soloMusic]);
+  }, [
+    config.templateId,
+    config.thresholdDb,
+    config.duckAmountDb,
+    config.attackMs,
+    config.holdMs,
+    config.releaseMs,
+    config.lookaheadMs,
+    config.vocalPocketDb,
+    config.voiceOffsetSec,
+    config.musicOffsetSec,
+    config.outroTailSec,
+    config.fadeInSec,
+    config.fadeOutSec,
+    config.loopMusic,
+    config.voiceClarityBoost,
+    bypassDucking,
+    soloVoice,
+    soloMusic,
+  ]);
 
   // Paint Canvas 2D waveform & ducking automation curve
   useEffect(() => {
@@ -748,15 +783,17 @@ export function AudioDuckingStudio({
 
                   <div className="space-y-1">
                     <div className="flex justify-between text-[11px] text-slate-600">
-                      <span>{isUr ? 'آواز کا والیوم' : 'Voice Gain'}</span>
+                      <span>{isUr ? 'آواز کا والیوم (کم / زیادہ)' : 'Voice Volume (Low ↔ High)'}</span>
                       <span className="font-mono tabular-nums font-semibold text-slate-800" dir="ltr">
-                        {config.voiceGainDb > 0 ? `+${config.voiceGainDb}` : config.voiceGainDb} dB
+                        {config.voiceGainDb <= -24
+                          ? 'MUTE'
+                          : `${config.voiceGainDb > 0 ? `+${config.voiceGainDb}` : config.voiceGainDb} dB`}
                       </span>
                     </div>
                     <input
                       type="range"
-                      min={-12}
-                      max={12}
+                      min={-24}
+                      max={18}
                       step={0.5}
                       value={config.voiceGainDb}
                       onChange={(e) => updateConfig({ voiceGainDb: Number(e.target.value) })}
@@ -854,15 +891,19 @@ export function AudioDuckingStudio({
 
                   <div className="space-y-1">
                     <div className="flex justify-between text-[11px] text-slate-600">
-                      <span>{isUr ? 'میوزک بیس لیول (ڈکنگ سے پہلے)' : 'Music Base Level'}</span>
+                      <span>
+                        {isUr ? 'بیک گراؤنڈ میوزک والیوم (کم / زیادہ)' : 'Music Volume (Low ↔ High)'}
+                      </span>
                       <span className="font-mono tabular-nums font-semibold text-slate-800" dir="ltr">
-                        {config.musicBaseDb > 0 ? `+${config.musicBaseDb}` : config.musicBaseDb} dB
+                        {config.musicBaseDb <= -30
+                          ? 'MUTE'
+                          : `${config.musicBaseDb > 0 ? `+${config.musicBaseDb}` : config.musicBaseDb} dB`}
                       </span>
                     </div>
                     <input
                       type="range"
-                      min={-24}
-                      max={6}
+                      min={-30}
+                      max={12}
                       step={0.5}
                       value={config.musicBaseDb}
                       onChange={(e) => updateConfig({ musicBaseDb: Number(e.target.value) })}
@@ -1423,6 +1464,175 @@ export function AudioDuckingStudio({
                   <div
                     className="h-full bg-amber-500 transition-all duration-75"
                     style={{ width: `${Math.round(liveDuckRatio * 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Live Dual-Channel Mixer: Main Voiceover & Background Music Volume + High / Low EQ */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+            {/* Channel 1: Main Voiceover Volume & Low / High Tone */}
+            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                  <Mic className="w-3.5 h-3.5 text-blue-600" />
+                  <span>{isUr ? 'مین وائس اوور (Volume · Low · High)' : 'Main Voiceover Mixer'}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => updateConfig({ voiceGainDb: 0, voiceLowDb: 0, voiceHighDb: 0 })}
+                  className="text-[11px] font-medium text-slate-500 hover:text-blue-600 cursor-pointer"
+                >
+                  {isUr ? 'ری سیٹ' : 'Reset'}
+                </button>
+              </div>
+
+              {/* Main Voice Volume Low <-> High */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-medium text-slate-700">
+                    {isUr ? 'آواز لیول (کم / زیادہ)' : 'Voice Volume (Low ↔ High)'}
+                  </span>
+                  <span className="font-mono tabular-nums font-semibold text-blue-700" dir="ltr">
+                    {config.voiceGainDb <= -24
+                      ? 'MUTE'
+                      : `${config.voiceGainDb > 0 ? `+${config.voiceGainDb}` : config.voiceGainDb} dB`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={-24}
+                  max={18}
+                  step={0.5}
+                  value={config.voiceGainDb}
+                  onChange={(e) => updateConfig({ voiceGainDb: Number(e.target.value) })}
+                  className="w-full accent-blue-600 cursor-pointer"
+                />
+              </div>
+
+              {/* Voice Low (Bass) & High (Treble) */}
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-600 font-medium">
+                      {isUr ? 'لو (Bass)' : 'Low (Bass)'}
+                    </span>
+                    <span className="font-mono tabular-nums font-semibold text-slate-800" dir="ltr">
+                      {config.voiceLowDb > 0 ? `+${config.voiceLowDb}` : config.voiceLowDb} dB
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={-12}
+                    max={12}
+                    step={0.5}
+                    value={config.voiceLowDb}
+                    onChange={(e) => updateConfig({ voiceLowDb: Number(e.target.value) })}
+                    className="w-full accent-blue-600 cursor-pointer"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-600 font-medium">
+                      {isUr ? 'ہائی (Treble)' : 'High (Treble)'}
+                    </span>
+                    <span className="font-mono tabular-nums font-semibold text-slate-800" dir="ltr">
+                      {config.voiceHighDb > 0 ? `+${config.voiceHighDb}` : config.voiceHighDb} dB
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={-12}
+                    max={12}
+                    step={0.5}
+                    value={config.voiceHighDb}
+                    onChange={(e) => updateConfig({ voiceHighDb: Number(e.target.value) })}
+                    className="w-full accent-blue-600 cursor-pointer"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Channel 2: Background Music Volume, Duck Level & Low / High Tone */}
+            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                  <Music className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>{isUr ? 'بیک گراؤنڈ میوزک (Volume · Low · High)' : 'Background Music Mixer'}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => updateConfig({ musicBaseDb: -5, musicLowDb: 0, musicHighDb: 0 })}
+                  className="text-[11px] font-medium text-slate-500 hover:text-emerald-600 cursor-pointer"
+                >
+                  {isUr ? 'ری سیٹ' : 'Reset'}
+                </button>
+              </div>
+
+              {/* Background Music Volume Low <-> High */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-medium text-slate-700">
+                    {isUr ? 'میوزک لیول (کم / زیادہ)' : 'Music Volume (Low ↔ High)'}
+                  </span>
+                  <span className="font-mono tabular-nums font-semibold text-emerald-700" dir="ltr">
+                    {config.musicBaseDb <= -30
+                      ? 'MUTE'
+                      : `${config.musicBaseDb > 0 ? `+${config.musicBaseDb}` : config.musicBaseDb} dB`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={-30}
+                  max={12}
+                  step={0.5}
+                  value={config.musicBaseDb}
+                  onChange={(e) => updateConfig({ musicBaseDb: Number(e.target.value) })}
+                  className="w-full accent-emerald-600 cursor-pointer"
+                />
+              </div>
+
+              {/* Music Low (Bass) & High (Treble) */}
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-600 font-medium">
+                      {isUr ? 'لو (Bass)' : 'Low (Bass)'}
+                    </span>
+                    <span className="font-mono tabular-nums font-semibold text-slate-800" dir="ltr">
+                      {config.musicLowDb > 0 ? `+${config.musicLowDb}` : config.musicLowDb} dB
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={-12}
+                    max={12}
+                    step={0.5}
+                    value={config.musicLowDb}
+                    onChange={(e) => updateConfig({ musicLowDb: Number(e.target.value) })}
+                    className="w-full accent-emerald-600 cursor-pointer"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-600 font-medium">
+                      {isUr ? 'ہائی (Treble)' : 'High (Treble)'}
+                    </span>
+                    <span className="font-mono tabular-nums font-semibold text-slate-800" dir="ltr">
+                      {config.musicHighDb > 0 ? `+${config.musicHighDb}` : config.musicHighDb} dB
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={-12}
+                    max={12}
+                    step={0.5}
+                    value={config.musicHighDb}
+                    onChange={(e) => updateConfig({ musicHighDb: Number(e.target.value) })}
+                    className="w-full accent-emerald-600 cursor-pointer"
                   />
                 </div>
               </div>

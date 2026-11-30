@@ -18,6 +18,9 @@ import { renderKeyframeFxFrame, syncKeyframeFxVideos } from './keyframeFxEngine'
 import { renderSliceRiseFrame } from './sliceriseEngine';
 import { renderText3DScene } from './text3dEngine';
 import { renderTextMaskFrame, syncTextMaskVideo } from './textMaskEngine';
+import { renderReviewCommentsFrame, syncReviewCommentsVideo } from './reviewCommentsEngine';
+import { renderDocHighlightFrame } from './docHighlightEngine';
+import { renderBwConverterFrame, syncBwVideoElement } from './bwConverterEngine';
 import { exportSmoothCanvasVideo, seekVideoExact } from './smoothVideoExporter';
 
 export interface MasterCanvasHitBox {
@@ -123,6 +126,42 @@ function renderOverlayToOffscreen(
 ): { drawW: number; drawH: number } {
   offCtx.clearRect(0, 0, w, h);
   const p = clip.payload;
+
+  if (p.kind === 'bw-converter') {
+    renderBwConverterFrame(offCtx, w, h, p.config, localTime, {
+      media: p.media ?? null,
+      compareSplit: false,
+      isRecording: true,
+    });
+    return { drawW: w, drawH: h };
+  }
+
+  if (p.kind === 'doc-highlight') {
+    const cfg = {
+      ...p.config,
+      aspect,
+      backdrop: clip.transparentBg ? ('transparent' as const) : p.config.backdrop,
+    };
+    renderDocHighlightFrame(offCtx, w, h, cfg, localTime, {
+      image: p.image ?? null,
+      editMode: false,
+      isRecording: true,
+    });
+    return { drawW: w, drawH: h };
+  }
+
+  if (p.kind === 'review-comments') {
+    const cfg = {
+      ...p.config,
+      aspect,
+      transparentBg: clip.transparentBg ? true : p.config.transparentBg,
+    };
+    renderReviewCommentsFrame(offCtx, w, h, cfg, localTime, {
+      media: p.media ?? null,
+      isRecording: true,
+    });
+    return { drawW: w, drawH: h };
+  }
 
   if (p.kind === 'text-mask') {
     const cfg = {
@@ -288,6 +327,7 @@ function renderOverlayToOffscreen(
   if (p.kind === 'broll-animator') {
     renderBRollFrame(offCtx, w, h, p.img, p.items, p.config, localTime, {
       isRecording: true,
+      regionImages: p.regionImages,
     });
     return { drawW: w, drawH: h };
   }
@@ -597,6 +637,16 @@ export function syncMediaElements(
       clip.visible && currentTime >= clip.startTime && currentTime < clip.startTime + clip.duration;
     const localTime = Math.max(0, currentTime - clip.startTime);
 
+    if (clip.payload.kind === 'bw-converter') {
+      syncBwVideoElement(clip.payload.media ?? null, localTime, active && isPlaying);
+      continue;
+    }
+
+    if (clip.payload.kind === 'review-comments') {
+      syncReviewCommentsVideo(clip.payload.media ?? null, localTime, active && isPlaying);
+      continue;
+    }
+
     if (clip.payload.kind === 'text-mask') {
       syncTextMaskVideo(clip.payload.media ?? null, localTime, active && isPlaying);
       continue;
@@ -703,6 +753,20 @@ export function pauseAllMasterMedia(project: MasterProjectState) {
       ) {
         clip.payload.secondaryMedia.pause();
       }
+    }
+    if (
+      clip.payload.kind === 'bw-converter' &&
+      clip.payload.media instanceof HTMLVideoElement &&
+      !clip.payload.media.paused
+    ) {
+      clip.payload.media.pause();
+    }
+    if (
+      clip.payload.kind === 'review-comments' &&
+      clip.payload.media instanceof HTMLVideoElement &&
+      !clip.payload.media.paused
+    ) {
+      clip.payload.media.pause();
     }
   }
 }
@@ -848,6 +912,10 @@ export async function recordMasterVideo(
           const localT = Math.max(0, t - clip.startTime);
           if (clip.payload.kind === 'video') {
             await seekVideoExact(clip.payload.videoEl, clip.payload.trimStart + localT);
+          } else if (clip.payload.kind === 'bw-converter' && clip.payload.media instanceof HTMLVideoElement) {
+            await seekVideoExact(clip.payload.media, localT);
+          } else if (clip.payload.kind === 'review-comments' && clip.payload.media instanceof HTMLVideoElement) {
+            await seekVideoExact(clip.payload.media, localT);
           } else if (clip.payload.kind === 'text-mask' && clip.payload.media instanceof HTMLVideoElement) {
             await seekVideoExact(clip.payload.media, localT);
           } else if (clip.payload.kind === 'object-reveal') {
@@ -1053,6 +1121,16 @@ export async function recordMasterVideo(
       }
 
       for (const clip of project.overlayClips) {
+        if (clip.payload.kind === 'bw-converter') {
+          const active = clip.visible && t >= clip.startTime && t < clip.startTime + clip.duration;
+          syncBwVideoElement(clip.payload.media ?? null, Math.max(0, t - clip.startTime), active);
+          continue;
+        }
+        if (clip.payload.kind === 'review-comments') {
+          const active = clip.visible && t >= clip.startTime && t < clip.startTime + clip.duration;
+          syncReviewCommentsVideo(clip.payload.media ?? null, Math.max(0, t - clip.startTime), active);
+          continue;
+        }
         if (clip.payload.kind === 'text-mask') {
           const active = clip.visible && t >= clip.startTime && t < clip.startTime + clip.duration;
           syncTextMaskVideo(clip.payload.media ?? null, Math.max(0, t - clip.startTime), active);

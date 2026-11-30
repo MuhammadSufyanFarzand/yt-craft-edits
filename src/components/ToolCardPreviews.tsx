@@ -1398,6 +1398,267 @@ export function AudioDuckingCardPreview() {
   );
 }
 
+/** Card 17 Preview: Blurred Video Background + Stepped Review Comments with Blurred DPs & Blurred Names */
+export function ReviewCommentsCardPreview() {
+  return (
+    <div
+      className="relative h-48 w-full bg-[#0B1120] border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      <svg viewBox="0 0 360 175" className="w-full h-full max-w-[340px]" aria-hidden="true">
+        <defs>
+          <linearGradient id="rcBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#1E3A8A" />
+            <stop offset="50%" stopColor="#0F172A" />
+            <stop offset="100%" stopColor="#7C2D12" />
+          </linearGradient>
+          <filter id="rcPrivacyBlur" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.6" />
+          </filter>
+          <filter id="rcSoftOrb" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="12" />
+          </filter>
+        </defs>
+
+        {/* Blurred Video Backdrop */}
+        <rect x="0" y="0" width="360" height="175" rx="10" fill="url(#rcBgGrad)" />
+        <circle cx="85" cy="52" r="46" fill="#38BDF8" opacity="0.28" filter="url(#rcSoftOrb)" />
+        <circle cx="280" cy="118" r="52" fill="#F59E0B" opacity="0.24" filter="url(#rcSoftOrb)" />
+        <rect x="0" y="0" width="360" height="175" rx="10" fill="rgba(4,8,18,0.42)" />
+
+        {/* Stepped Card 1 (Older, stepped upward) */}
+        <g transform="translate(52, 16)" opacity="0.62">
+          <rect x="0" y="0" width="256" height="40" rx="8" fill="#181B24" stroke="rgba(255,255,255,0.16)" />
+          <circle cx="20" cy="20" r="10" fill="#EC4899" filter="url(#rcPrivacyBlur)" />
+          <rect x="38" y="9" width="58" height="7" rx="3" fill="#CBD5E1" filter="url(#rcPrivacyBlur)" />
+          <text x="104" y="15" fill="#94A3B8" fontSize="7" fontFamily="sans-serif">
+            · 1 day ago
+          </text>
+          <text x="38" y="29" fill="#E2E8F0" fontSize="8.5" fontFamily="sans-serif">
+            Super skeptical at first, now completely blown away!
+          </text>
+        </g>
+
+        {/* Stepped Card 2 (Middle step) */}
+        <g transform="translate(46, 60)" opacity="0.84">
+          <rect x="0" y="0" width="268" height="42" rx="8" fill="#181C26" stroke="rgba(255,255,255,0.22)" />
+          <circle cx="21" cy="21" r="10.5" fill="#10B981" filter="url(#rcPrivacyBlur)" />
+          <rect x="40" y="10" width="64" height="7" rx="3" fill="#CBD5E1" filter="url(#rcPrivacyBlur)" />
+          <text x="112" y="16" fill="#94A3B8" fontSize="7" fontFamily="sans-serif">
+            · 6 hours ago
+          </text>
+          <text x="40" y="30" fill="#F8FAFC" fontSize="8.5" fontFamily="sans-serif">
+            Best honest breakdown I have watched all year.
+          </text>
+        </g>
+
+        {/* Stepped Card 3 (Active Spotlight Bottom Card stepping UP) */}
+        <g transform="translate(36, 106)">
+          <rect x="0" y="0" width="288" height="48" rx="9" fill="#1E2433" stroke="#60A5FA" strokeWidth="1.5" />
+          <circle cx="23" cy="23" r="11.5" fill="#3B82F6" filter="url(#rcPrivacyBlur)" />
+          <rect x="44" y="10" width="68" height="7.5" rx="3" fill="#E2E8F0" filter="url(#rcPrivacyBlur)" />
+          <text x="120" y="16" fill="#94A3B8" fontSize="7" fontFamily="sans-serif">
+            · 1 hour ago
+          </text>
+          <text x="276" y="16" textAnchor="end" fill="#FBBF24" fontSize="8.5" fontFamily="sans-serif">
+            ★★★★★
+          </text>
+          <text x="44" y="31" fill="#FFFFFF" fontSize="9" fontWeight="600" fontFamily="sans-serif">
+            Everyone in the comments is saying the exact same thing!
+          </text>
+          <text x="44" y="42" fill="#94A3B8" fontSize="7" fontFamily="monospace">
+            👍 2.4K   💬 38 replies
+          </text>
+        </g>
+
+        {/* Upward step indicator arrow on right margin */}
+        <path d="M338 134 L338 42 M333 48 L338 40 L343 48" stroke="#60A5FA" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+        <text x="180" y="168" textAnchor="middle" fill="#94A3B8" fontSize="7.8" fontWeight="700" fontFamily="monospace">
+          BLURRED VIDEO · STEP-BY-STEP REVIEWS · BLURRED DP & NAME
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+/** Card 18 Preview: Newspaper Sequential Multi-Color Highlights & Smooth Camera Zoom Path (#1 -> #2 -> #3) */
+export function DocHighlightCardPreview() {
+  return (
+    <div
+      className="relative h-48 w-full bg-[#13110E] border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      <svg viewBox="0 0 360 175" className="w-full h-full max-w-[340px]" aria-hidden="true">
+        <defs>
+          <radialGradient id="dhDesk" cx="50%" cy="45%" r="70%">
+            <stop offset="0%" stopColor="#26211B" />
+            <stop offset="100%" stopColor="#0C0A09" />
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="175" rx="10" fill="url(#dhDesk)" />
+
+        {/* Tilted Editorial Newspaper Sheet */}
+        <g transform="translate(36, 12)">
+          <rect x="3" y="4" width="288" height="138" rx="4" fill="rgba(0,0,0,0.45)" />
+          <rect x="0" y="0" width="288" height="138" rx="4" fill="#F5EFE2" stroke="#D6CCB8" strokeWidth="1" />
+
+          {/* Newspaper Masthead */}
+          <text x="144" y="18" textAnchor="middle" fill="#1C1917" fontSize="11" fontWeight="900" fontFamily="Georgia, serif">
+            THE GLOBAL CHRONICLE
+          </text>
+          <line x1="16" y1="23" x2="272" y2="23" stroke="#29231D" strokeWidth="1.2" />
+          <line x1="16" y1="26" x2="272" y2="26" stroke="#29231D" strokeWidth="0.6" />
+
+          {/* Left Column Lines */}
+          {/* Line 1 Highlighted Yellow (#1) */}
+          <rect x="18" y="34" width="118" height="11" rx="2" fill="#FACC15" opacity="0.72" />
+          <rect x="20" y="37" width="110" height="3.5" rx="1" fill="#1C1917" />
+          <rect x="20" y="51" width="106" height="3" rx="1" fill="#78716C" />
+          <rect x="20" y="60" width="114" height="3" rx="1" fill="#78716C" />
+          <rect x="20" y="69" width="98" height="3" rx="1" fill="#78716C" />
+          {/* Line 7 Underlined Crimson Red (#2) */}
+          <rect x="20" y="80" width="112" height="3.5" rx="1" fill="#1C1917" />
+          <path d="M19 87 Q76 89 133 86.5" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <rect x="20" y="96" width="104" height="3" rx="1" fill="#78716C" />
+          <rect x="20" y="106" width="110" height="3" rx="1" fill="#78716C" />
+          <rect x="20" y="116" width="94" height="3" rx="1" fill="#78716C" />
+
+          {/* Column Divider */}
+          <line x1="146" y1="33" x2="146" y2="128" stroke="#A8A29E" strokeWidth="0.8" />
+
+          {/* Right Column Lines */}
+          <rect x="156" y="37" width="110" height="3" rx="1" fill="#78716C" />
+          <rect x="156" y="47" width="102" height="3" rx="1" fill="#78716C" />
+          <rect x="156" y="57" width="112" height="3" rx="1" fill="#78716C" />
+          <rect x="156" y="67" width="96" height="3" rx="1" fill="#78716C" />
+          <rect x="156" y="77" width="108" height="3" rx="1" fill="#78716C" />
+          <rect x="156" y="87" width="100" height="3" rx="1" fill="#78716C" />
+          {/* Line 10 Highlighted Sky Cyan (#3) with Active Zoom Corner Frame */}
+          <rect x="154" y="99" width="116" height="12" rx="2" fill="#38BDF8" opacity="0.65" />
+          <rect x="156" y="103" width="110" height="3.5" rx="1" fill="#0F172A" />
+          <rect x="156" y="118" width="98" height="3" rx="1" fill="#78716C" />
+
+          {/* Dotted Smooth Camera Glide Path #1 -> #2 -> #3 */}
+          <path
+            d="M76 40 C66 60, 68 72, 76 82 C112 84, 152 98, 212 105"
+            fill="none"
+            stroke="#2563EB"
+            strokeWidth="2"
+            strokeDasharray="5 4"
+          />
+
+          {/* Sequence Number Badges */}
+          <g transform="translate(18, 34)">
+            <circle cx="0" cy="0" r="8" fill="#0F172A" stroke="#FACC15" strokeWidth="2" />
+            <text x="0" y="3" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="800" fontFamily="sans-serif">1</text>
+          </g>
+          <g transform="translate(18, 82)">
+            <circle cx="0" cy="0" r="8" fill="#0F172A" stroke="#EF4444" strokeWidth="2" />
+            <text x="0" y="3" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="800" fontFamily="sans-serif">2</text>
+          </g>
+          <g transform="translate(154, 104)">
+            <circle cx="0" cy="0" r="8" fill="#2563EB" stroke="#38BDF8" strokeWidth="2" />
+            <text x="0" y="3" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="800" fontFamily="sans-serif">3</text>
+          </g>
+
+          {/* Zoom Camera Reticle Corners around #3 */}
+          <path
+            d="M148 93 L156 93 M148 93 L148 100 M276 93 L268 93 M276 93 L276 100 M148 117 L156 117 M148 117 L148 110 M276 117 L268 117 M276 117 L276 110"
+            stroke="#2563EB"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </g>
+
+        <text x="180" y="166" textAnchor="middle" fill="#D6D3D1" fontSize="7.8" fontWeight="700" fontFamily="monospace">
+          MULTI-COLOR HIGHLIGHTS · SEQUENCE #1 → #10 · SMOOTH ZOOM
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+/** Card 19 Preview: Split Color -> Black, White & Gray Video & Image Converter */
+export function BwConverterCardPreview() {
+  return (
+    <div
+      className="relative h-48 w-full bg-[#09090B] border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      <svg viewBox="0 0 360 175" className="w-full h-full max-w-[340px]" aria-hidden="true">
+        <defs>
+          <linearGradient id="bwOrigSky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#1D4ED8" />
+            <stop offset="55%" stopColor="#7C3AED" />
+            <stop offset="100%" stopColor="#F97316" />
+          </linearGradient>
+          <linearGradient id="bwMonoSky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#262626" />
+            <stop offset="55%" stopColor="#737373" />
+            <stop offset="100%" stopColor="#E5E5E5" />
+          </linearGradient>
+          <clipPath id="bwLeftClip">
+            <rect x="16" y="14" width="164" height="134" rx="8" />
+          </clipPath>
+          <clipPath id="bwRightClip">
+            <rect x="180" y="14" width="164" height="134" rx="8" />
+          </clipPath>
+        </defs>
+
+        {/* Left Half: Original Color Scene */}
+        <g clipPath="url(#bwLeftClip)">
+          <rect x="16" y="14" width="328" height="134" fill="url(#bwOrigSky)" />
+          <circle cx="152" cy="64" r="24" fill="#FEF08A" />
+          <polygon points="16,120 82,58 148,120" fill="#4338CA" />
+          <polygon points="96,120 164,68 232,120" fill="#0F766E" />
+          <rect x="16" y="114" width="328" height="34" fill="#0369A1" />
+          <rect x="122" y="124" width="52" height="4" rx="2" fill="#FDE047" />
+        </g>
+
+        {/* Right Half: Black, White & Gray Converted Scene */}
+        <g clipPath="url(#bwRightClip)">
+          <rect x="16" y="14" width="328" height="134" fill="url(#bwMonoSky)" />
+          <circle cx="152" cy="64" r="24" fill="#FFFFFF" />
+          <polygon points="96,120 164,68 232,120" fill="#525252" />
+          <polygon points="196,120 272,54 344,120" fill="#171717" />
+          <rect x="16" y="114" width="328" height="34" fill="#3F3F46" />
+          <rect x="210" y="124" width="76" height="4" rx="2" fill="#E4E4E7" />
+          {/* 3-Tone Swatch Strip: Black / Gray / White */}
+          <rect x="278" y="24" width="16" height="12" rx="2" fill="#000000" stroke="#71717A" strokeWidth="0.7" />
+          <rect x="298" y="24" width="16" height="12" rx="2" fill="#808080" stroke="#71717A" strokeWidth="0.7" />
+          <rect x="318" y="24" width="16" height="12" rx="2" fill="#FFFFFF" stroke="#71717A" strokeWidth="0.7" />
+        </g>
+
+        {/* Frame border */}
+        <rect x="16" y="14" width="328" height="134" rx="8" fill="none" stroke="#3F3F46" strokeWidth="1.2" />
+
+        {/* Center Interactive Split Line + Handle */}
+        <line x1="180" y1="14" x2="180" y2="148" stroke="#FFFFFF" strokeWidth="2.2" />
+        <circle cx="180" cy="81" r="11" fill="#FFFFFF" stroke="#18181B" strokeWidth="1.5" />
+        <path d="M175 81 L178 78 M175 81 L178 84 M185 81 L182 78 M185 81 L182 84" stroke="#18181B" strokeWidth="1.6" strokeLinecap="round" />
+
+        {/* Labels */}
+        <rect x="24" y="22" width="52" height="15" rx="3" fill="rgba(0,0,0,0.68)" />
+        <text x="50" y="32" textAnchor="middle" fill="#FFFFFF" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">
+          COLOR
+        </text>
+        <rect x="188" y="22" width="72" height="15" rx="3" fill="rgba(0,0,0,0.72)" />
+        <text x="224" y="32" textAnchor="middle" fill="#FFFFFF" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">
+          B · W · GRAY
+        </text>
+
+        <text x="180" y="166" textAnchor="middle" fill="#D4D4D8" fontSize="7.8" fontWeight="700" fontFamily="monospace">
+          VIDEO & IMAGE · BLACK, WHITE & GRAY · 8 MONOCHROME STYLES
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+
+
+
 
 
 

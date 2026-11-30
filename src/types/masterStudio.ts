@@ -11,17 +11,25 @@ import { KeyframeFxConfig } from './keyframeFx';
 import { SliceRiseConfig } from './slicerise';
 import { Text3DLayer } from './text3d';
 import { TextMaskConfig } from './textMask';
+import { ReviewCommentsConfig } from './reviewComments';
+import { DocHighlightConfig } from './docHighlight';
+import { BwConverterConfig } from './bwConverter';
 import type { FrameLoadedMedia } from '../lib/framesEngine';
 import type { IsolatedSceneLayers } from '../lib/sliceriseEngine';
 import type { ObjectRevealMediaElement } from '../lib/objectRevealEngine';
 import type { KeyframeMediaSource } from '../lib/keyframeFxEngine';
 import type { TextMaskMediaSource } from '../lib/textMaskEngine';
+import type { ReviewBgMediaSource } from '../lib/reviewCommentsEngine';
+import type { BwMediaSource } from '../lib/bwConverterEngine';
 
 export type MasterAspect = '16:9' | '9:16';
 
 export type MasterBgMode = 'dark' | 'light' | 'solid' | 'gradient' | 'transparent';
 
 export type LinkedToolId =
+  | 'bw-converter'
+  | 'doc-highlight'
+  | 'review-comments'
   | 'audio-ducking'
   | 'text-mask'
   | 'building-studio'
@@ -74,6 +82,21 @@ export interface MasterAudioClip {
 }
 
 export type MasterOverlayPayload =
+  | {
+      kind: 'bw-converter';
+      config: BwConverterConfig;
+      media?: BwMediaSource;
+    }
+  | {
+      kind: 'doc-highlight';
+      config: DocHighlightConfig;
+      image?: HTMLImageElement | null;
+    }
+  | {
+      kind: 'review-comments';
+      config: ReviewCommentsConfig;
+      media?: ReviewBgMediaSource;
+    }
   | {
       kind: 'text-mask';
       config: TextMaskConfig;
@@ -153,6 +176,7 @@ export type MasterOverlayPayload =
       img: HTMLImageElement;
       items: BRollItem[];
       config: BRollProjectConfig;
+      regionImages?: Map<string, HTMLImageElement>;
     }
   | {
       kind: 'image';
@@ -231,6 +255,33 @@ export interface LinkedToolMeta {
 }
 
 export const LINKED_TOOLS_META: LinkedToolMeta[] = [
+  {
+    id: 'bw-converter',
+    nameEn: 'Black, White & Gray',
+    nameUr: 'بلیک، وائٹ اور گرے',
+    shortEn: 'B&W Convert',
+    shortUr: 'بلیک اینڈ وائٹ',
+    badgeColor: '#52525B',
+    supportsTransparentBg: false,
+  },
+  {
+    id: 'doc-highlight',
+    nameEn: 'Highlight & Zoom Sequence',
+    nameUr: 'ہائی لائٹ و زوم سیکوینس',
+    shortEn: 'Highlight Zoom',
+    shortUr: 'ہائی لائٹ زوم',
+    badgeColor: '#EAB308',
+    supportsTransparentBg: true,
+  },
+  {
+    id: 'review-comments',
+    nameEn: 'Review Comments Feed',
+    nameUr: 'ریویو کمنٹس موشن',
+    shortEn: 'Reviews Feed',
+    shortUr: 'ریویو کمنٹس',
+    badgeColor: '#2563EB',
+    supportsTransparentBg: true,
+  },
   {
     id: 'audio-ducking',
     nameEn: 'Auto Audio Ducking',
@@ -378,6 +429,8 @@ export function getClipAccentColor(toolId: MasterClipToolId): string {
 
 export function clipSupportsTransparentToggle(payload: MasterOverlayPayload): boolean {
   return (
+    payload.kind === 'doc-highlight' ||
+    payload.kind === 'review-comments' ||
     payload.kind === 'text-mask' ||
     payload.kind === 'building-studio' ||
     payload.kind === 'keyframe-fx' ||

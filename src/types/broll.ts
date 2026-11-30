@@ -6,6 +6,8 @@ export type BRollBlendMode = 'multiply' | 'source-over';
 
 export type BRollAspect = 'image' | '16:9' | '9:16' | '1:1';
 
+export type BRollFillImageFit = 'cover' | 'contain' | 'stretch';
+
 export interface NormPoint {
   /** Normalized 0..1 relative to image dimensions */
   x: number;
@@ -30,8 +32,25 @@ export interface BRollItem {
   /** Normalized points: polygon vertices for region, polyline for brush, single anchor point for blotch/text */
   points: NormPoint[];
   color: string;
-  /** 0.12 .. 0.95 translucent overlay opacity */
+  /** 0 .. 0.95 translucent overlay opacity (0 = transparent / no color tint) */
   opacity: number;
+  /** When true, skips color tint fill so only clipped image / outline renders */
+  noColorFill?: boolean;
+  /** Optional custom image clipped strictly inside this region or blotch */
+  fillImageUrl?: string;
+  fillImageName?: string;
+  /** 0.1 .. 1.0 clipped image opacity */
+  fillImageOpacity?: number;
+  /** How the clipped image fits the region bounding box */
+  fillImageFit?: BRollFillImageFit;
+  /** 0.5 .. 3.0 zoom inside the clipped region */
+  fillImageScale?: number;
+  /** -0.5 .. 0.5 horizontal pan inside the clipped region */
+  fillImageOffsetX?: number;
+  /** -0.5 .. 0.5 vertical pan inside the clipped region */
+  fillImageOffsetY?: number;
+  /** Blend mode for the clipped image ('source-over' for crisp flags, 'multiply' to reveal map texture) */
+  fillImageBlend?: BRollBlendMode;
   /** Stroke thickness (px on a 1000px reference canvas) */
   strokeWidth: number;
   /** Show crisp animated outline around region fill */

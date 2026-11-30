@@ -4,8 +4,10 @@ import { BrandLogo } from './components/BrandLogo';
 import { AudioDuckingStudio } from './components/audioducking/AudioDuckingStudio';
 import { BRollStudio } from './components/broll/BRollStudio';
 import { BuildingStudio } from './components/building/BuildingStudio';
+import { BwConverterStudio } from './components/bwconverter/BwConverterStudio';
 import { CalendarStudio } from './components/calendar/CalendarStudio';
 import { ChartsStudio } from './components/charts/ChartsStudio';
+import { DocHighlightStudio } from './components/dochighlight/DocHighlightStudio';
 import { FlowStudio } from './components/flow/FlowStudio';
 import { FramesStudio } from './components/frames/FramesStudio';
 import { KeyframeFxStudio } from './components/keyframefx/KeyframeFxStudio';
@@ -14,6 +16,7 @@ import { MasterVideoStudio } from './components/master/MasterVideoStudio';
 import { MotionIconsStudio } from './components/motionicons/MotionIconsStudio';
 import { ObjectRevealStudio } from './components/objectreveal/ObjectRevealStudio';
 import { RaceStoryStudio } from './components/racestory/RaceStoryStudio';
+import { ReviewCommentsStudio } from './components/reviewcomments/ReviewCommentsStudio';
 import { SliceRiseStudio } from './components/slicerise/SliceRiseStudio';
 import { StudioWorkspace } from './components/StudioWorkspace';
 import { Text3DStudio } from './components/text3d/Text3DStudio';
@@ -23,8 +26,10 @@ import {
   BgRemoverCardPreview,
   BRollCardPreview,
   BuildingStudioCardPreview,
+  BwConverterCardPreview,
   CalendarCardPreview,
   ChartsCardPreview,
+  DocHighlightCardPreview,
   FlowDiagramCardPreview,
   FramesCardPreview,
   KeyframeFxCardPreview,
@@ -33,6 +38,7 @@ import {
   MotionIconsCardPreview,
   ObjectRevealCardPreview,
   RaceStoryCardPreview,
+  ReviewCommentsCardPreview,
   SliceRiseCardPreview,
   Text3DCardPreview,
   TextMaskCardPreview,
@@ -60,11 +66,14 @@ type ActiveView =
   | 'keyframe-fx'
   | 'building-studio'
   | 'text-mask'
-  | 'audio-ducking';
+  | 'audio-ducking'
+  | 'review-comments'
+  | 'doc-highlight'
+  | 'bw-converter';
 
 function AppShell() {
   const [lang, setLang] = useState<Lang>('en');
-  const [activeView, setActiveView] = useState<ActiveView>('audio-ducking');
+  const [activeView, setActiveView] = useState<ActiveView>('broll-animator');
   const { addOverlayDraft, addAudioTransferTracks } = useMasterProject();
 
   const copy = COPY[lang];
@@ -133,39 +142,6 @@ function AppShell() {
             </button>
             <button
               type="button"
-              onClick={() => openView('race-story')}
-              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'race-story'
-                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {copy.navRaceStoryTool}
-            </button>
-            <button
-              type="button"
-              onClick={() => openView('animated-calendar')}
-              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'animated-calendar'
-                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {copy.navCalendarTool}
-            </button>
-            <button
-              type="button"
-              onClick={() => openView('keyframe-fx')}
-              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'keyframe-fx'
-                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {copy.navKeyframeFxTool}
-            </button>
-            <button
-              type="button"
               onClick={() => openView('building-studio')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === 'building-studio'
@@ -188,14 +164,36 @@ function AppShell() {
             </button>
             <button
               type="button"
-              onClick={() => openView('text-mask')}
+              onClick={() => openView('review-comments')}
               className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'text-mask'
+                activeView === 'review-comments'
                   ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {copy.navTextMaskTool}
+              {copy.navReviewCommentsTool}
+            </button>
+            <button
+              type="button"
+              onClick={() => openView('doc-highlight')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'doc-highlight'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navDocHighlightTool}
+            </button>
+            <button
+              type="button"
+              onClick={() => openView('bw-converter')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'bw-converter'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navBwConverterTool}
             </button>
           </nav>
 
@@ -783,6 +781,102 @@ function AppShell() {
                       </div>
                     </div>
                   </button>
+
+                  {/* Card 17: Review Comments Motion Studio (Blurred Video BG + Step-by-Step Comments) */}
+                  <button
+                    type="button"
+                    onClick={() => openView('review-comments')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <ReviewCommentsCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card17Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card17Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card17Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Card 18: Newspaper & Image Sequential Highlight Zoom Studio */}
+                  <button
+                    type="button"
+                    onClick={() => openView('doc-highlight')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <DocHighlightCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card18Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card18Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card18Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Card 19: Black, White & Gray Video & Image Converter */}
+                  <button
+                    type="button"
+                    onClick={() => openView('bw-converter')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <BwConverterCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card19Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card19Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card19Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </section>
@@ -1250,6 +1344,84 @@ function AppShell() {
                 onChangeLang={setLang}
                 copy={copy}
                 onSendAudioToMaster={handleSendAudioToMaster}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 17: Review Comments Motion Studio (Blurred Video BG + Step-by-Step Reviews) */}
+        {activeView === 'review-comments' && (
+          <section className="py-5 lg:py-6">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card17Title}</span>
+              </div>
+
+              <ReviewCommentsStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 18: Newspaper & Image Sequential Highlight Zoom Studio */}
+        {activeView === 'doc-highlight' && (
+          <section className="py-5 lg:py-6">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card18Title}</span>
+              </div>
+
+              <DocHighlightStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 19: Black, White & Gray Video & Image Converter Studio */}
+        {activeView === 'bw-converter' && (
+          <section className="py-5 lg:py-6">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card19Title}</span>
+              </div>
+
+              <BwConverterStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
               />
             </div>
           </section>

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   Eye,
   EyeOff,
+  Image as ImageIcon,
   Pause,
   Play,
   Repeat,
@@ -285,10 +286,20 @@ export function BRollTimeline({
                       className="w-[172px] shrink-0 px-2.5 border-r border-slate-200 flex items-center justify-between gap-1.5 cursor-pointer"
                     >
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/15"
-                          style={{ backgroundColor: item.color }}
-                        />
+                        {item.fillImageUrl ? (
+                          <img
+                            src={item.fillImageUrl}
+                            alt=""
+                            className="w-3.5 h-3.5 rounded-xs object-cover shrink-0 border border-slate-300"
+                          />
+                        ) : item.noColorFill || item.opacity <= 0.005 ? (
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0 border border-slate-400 bg-[repeating-conic-gradient(#cbd5e1_0%_25%,#ffffff_0%_50%)] bg-[length:6px_6px]" />
+                        ) : (
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/15"
+                            style={{ backgroundColor: item.color }}
+                          />
+                        )}
                         <span
                           className={`text-xs truncate ${
                             isSelected ? 'font-semibold text-slate-900' : 'text-slate-700'
@@ -296,6 +307,9 @@ export function BRollTimeline({
                         >
                           {item.label}
                         </span>
+                        {item.fillImageUrl && (
+                          <ImageIcon className="w-3 h-3 text-blue-600 shrink-0" />
+                        )}
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">

@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Ban,
   CheckCircle2,
   Download,
   Droplets,
   Film,
   Highlighter,
+  Image as ImageIcon,
   ImagePlus,
   Layers,
   Loader2,
   MousePointer2,
   PenTool,
+  RotateCcw,
   Trash2,
   Type,
   Upload,
@@ -34,6 +37,7 @@ import {
   BlotchVariant,
   BRollAspect,
   BRollBlendMode,
+  BRollFillImageFit,
   BRollItem,
   BRollProjectConfig,
   BRollTextAnim,
@@ -46,6 +50,20 @@ import { BRollTimeline } from './BRollTimeline';
 
 function uid(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function pointInPolygon(pt: NormPoint, poly: NormPoint[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i].x;
+    const yi = poly[i].y;
+    const xj = poly[j].x;
+    const yj = poly[j].y;
+    const intersect =
+      yi > pt.y !== yj > pt.y && pt.x < ((xj - xi) * (pt.y - yi)) / (yj - yi + 1e-9) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
 }
 
 /** Hit-test normalized point against existing blotches / regions for Select tool */
@@ -62,6 +80,8 @@ function hitTestItem(pt: NormPoint, items: BRollItem[], currentTime: number): st
       if (Math.abs(pt.x - it.points[0].x) <= 0.14 && Math.abs(pt.y - it.points[0].y) <= 0.055) {
         return it.id;
       }
+    } else if (it.type === 'region' && it.points.length >= 3) {
+      if (pointInPolygon(pt, it.points)) return it.id;
     } else if (it.points.length >= 2) {
       let minX = 1;
       let maxX = 0;
@@ -95,8 +115,9 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
   const [loadedImg, setLoadedImg] = useState<HTMLImageElement | null>(null);
 
   const [tool, setTool] = useState<BRollToolType>('region');
-  const [color, setColor] = useState<string>('#EF4444');
+  const [color, setColor] = useState<string>('#16A34A');
   const [opacity, setOpacity] = useState<number>(0.44);
+  const [noColorFill, setNoColorFill] = useState<boolean>(false);
   const [blotchRadius, setBlotchRadius] = useState<number>(0.068);
   const [blotchStyleMode, setBlotchStyleMode] = useState<BlotchStyleMode>('random');
   const [strokeWidth, setStrokeWidth] = useState<number>(4);
@@ -111,6 +132,10 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [loop, setLoop] = useState<boolean>(true);
 
+  /** Loaded HTMLImageElement map for custom images clipped inside specific regions/blotches */
+  const [regionImages, setRegionImages] = useState<Map<string, HTMLImageElement>>(() => new Map());
+  const regionImgUrlsRef = useRef<Map<string, string>>(new Map());
+
   const [draft, setDraft] = useState<DraftOverlay | null>(null);
   const isDrawingRef = useRef(false);
   const draftPtsRef = useRef<NormPoint[]>([]);
@@ -122,18 +147,32 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
   const [recordError, setRecordError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const regionImgInputRef = useRef<HTMLInputElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const countersRef = useRef({ region: 0, blotch: 0, brush: 0, text: 0 });
 
   const selectedItem = items.find((it) => it.id === selectedId) ?? null;
 
-  // Cleanup object URL if uploaded
+  // Cleanup object URLs if uploaded
   const prevObjectUrlRef = useRef<string | null>(null);
   useEffect(() => {
+    const urlsMap = regionImgUrlsRef.current;
     return () => {
       if (prevObjectUrlRef.current) URL.revokeObjectURL(prevObjectUrlRef.current);
+      urlsMap.forEach((url) => URL.revokeObjectURL(url));
+      urlsMap.clear();
     };
   }, []);
+
+  // Sync sidebar swatches/controls when user selects an existing layer
+  useEffect(() => {
+    if (!selectedItem) return;
+    setColor(selectedItem.color);
+    setOpacity(selectedItem.opacity);
+    setNoColorFill(Boolean(selectedItem.noColorFill || selectedItem.opacity <= 0.005));
+    setShowOutline(selectedItem.showOutline);
+    setBlendMode(selectedItem.blendMode);
+  }, [selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load image element whenever imageUrl changes
   useEffect(() => {
@@ -203,14 +242,22 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
       draft,
       selectedId,
       isRecording: false,
+      regionImages,
     });
-  }, [loadedImg, items, config, currentTime, draft, selectedId]);
+  }, [loadedImg, items, config, currentTime, draft, selectedId, regionImages]);
+
+  const clearAllRegionImages = () => {
+    regionImgUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    regionImgUrlsRef.current.clear();
+    setRegionImages(new Map());
+  };
 
   const handleUploadFile = (file: File | undefined) => {
     if (!file) return;
     if (prevObjectUrlRef.current) URL.revokeObjectURL(prevObjectUrlRef.current);
     const url = URL.createObjectURL(file);
     prevObjectUrlRef.current = url;
+    clearAllRegionImages();
     setImageUrl(url);
     setItems([]);
     setSelectedId(null);
@@ -222,12 +269,68 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
   const handleLoadSample = (sampleId: string) => {
     const dataUrl = renderBRollSampleDataUrl(sampleId);
     if (!dataUrl) return;
+    clearAllRegionImages();
     setImageUrl(dataUrl);
     setItems([]);
     setSelectedId(null);
     setCurrentTime(0);
     setIsPlaying(false);
     countersRef.current = { region: 0, blotch: 0, brush: 0, text: 0 };
+  };
+
+  const handleUploadRegionImage = async (itemId: string, file: File | undefined) => {
+    if (!file) return;
+    const prevUrl = regionImgUrlsRef.current.get(itemId);
+    if (prevUrl) URL.revokeObjectURL(prevUrl);
+    const url = URL.createObjectURL(file);
+    regionImgUrlsRef.current.set(itemId, url);
+
+    try {
+      const img = await loadImageElement(url);
+      setRegionImages((prev) => {
+        const next = new Map(prev);
+        next.set(itemId, img);
+        return next;
+      });
+      setItems((prev) =>
+        prev.map((it) =>
+          it.id === itemId
+            ? {
+                ...it,
+                fillImageUrl: url,
+                fillImageName: file.name,
+                fillImageOpacity: it.fillImageOpacity ?? 1,
+                fillImageFit: it.fillImageFit ?? 'cover',
+                fillImageScale: it.fillImageScale ?? 1,
+                fillImageOffsetX: it.fillImageOffsetX ?? 0,
+                fillImageOffsetY: it.fillImageOffsetY ?? 0,
+                fillImageBlend: it.fillImageBlend ?? 'source-over',
+              }
+            : it
+        )
+      );
+    } catch {
+      URL.revokeObjectURL(url);
+      regionImgUrlsRef.current.delete(itemId);
+    }
+  };
+
+  const handleRemoveRegionImage = (itemId: string) => {
+    const prevUrl = regionImgUrlsRef.current.get(itemId);
+    if (prevUrl) {
+      URL.revokeObjectURL(prevUrl);
+      regionImgUrlsRef.current.delete(itemId);
+    }
+    setRegionImages((prev) => {
+      if (!prev.has(itemId)) return prev;
+      const next = new Map(prev);
+      next.delete(itemId);
+      return next;
+    });
+    handleUpdateItem(itemId, {
+      fillImageUrl: undefined,
+      fillImageName: undefined,
+    });
   };
 
   // Compute where the next newly drawn region/blotch should appear on the timeline
@@ -344,7 +447,8 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
         label: `${variantTag} ${countersRef.current.blotch}`,
         points: [pt],
         color,
-        opacity,
+        opacity: noColorFill ? 0 : opacity,
+        noColorFill,
         strokeWidth,
         showOutline: false,
         radius: blotchRadius,
@@ -371,6 +475,7 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
       points: [pt],
       color,
       opacity,
+      noColorFill,
       strokeWidth,
     });
   };
@@ -428,7 +533,8 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
         : `Marker ${countersRef.current.brush}`,
       points: pts,
       color,
-      opacity,
+      opacity: isRegion && noColorFill ? 0 : opacity,
+      noColorFill: isRegion ? noColorFill : false,
       strokeWidth,
       showOutline,
       radius: blotchRadius,
@@ -450,21 +556,46 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
   };
 
   const handleDeleteItem = (id: string) => {
+    const prevUrl = regionImgUrlsRef.current.get(id);
+    if (prevUrl) {
+      URL.revokeObjectURL(prevUrl);
+      regionImgUrlsRef.current.delete(id);
+    }
+    setRegionImages((prev) => {
+      if (!prev.has(id)) return prev;
+      const next = new Map(prev);
+      next.delete(id);
+      return next;
+    });
     setItems((prev) => prev.filter((it) => it.id !== id));
     if (selectedId === id) setSelectedId(null);
   };
 
   const handleColorPick = (nextHex: string) => {
     setColor(nextHex);
+    setNoColorFill(false);
+    const nextOp = opacity <= 0.01 ? 0.44 : opacity;
+    if (opacity <= 0.01) setOpacity(nextOp);
     if (selectedId) {
-      handleUpdateItem(selectedId, { color: nextHex });
+      handleUpdateItem(selectedId, { color: nextHex, noColorFill: false, opacity: nextOp });
+    }
+  };
+
+  const handleToggleTransparentFill = (nextNoColor: boolean) => {
+    setNoColorFill(nextNoColor);
+    const nextOp = nextNoColor ? 0 : opacity <= 0.01 ? 0.44 : opacity;
+    setOpacity(nextOp);
+    if (selectedId) {
+      handleUpdateItem(selectedId, { noColorFill: nextNoColor, opacity: nextOp });
     }
   };
 
   const handleOpacityChange = (nextOp: number) => {
     setOpacity(nextOp);
+    const isZero = nextOp <= 0.005;
+    setNoColorFill(isZero);
     if (selectedId) {
-      handleUpdateItem(selectedId, { opacity: nextOp });
+      handleUpdateItem(selectedId, { opacity: nextOp, noColorFill: isZero });
     }
   };
 
@@ -489,10 +620,16 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
     setRecordingPct(0);
 
     try {
-      const result = await recordTimelineVideo(loadedImg, items, config, (pct, sec) => {
-        setRecordingPct(pct);
-        setCurrentTime(sec);
-      });
+      const result = await recordTimelineVideo(
+        loadedImg,
+        items,
+        config,
+        (pct, sec) => {
+          setRecordingPct(pct);
+          setCurrentTime(sec);
+        },
+        regionImages
+      );
       setRecordingPct(null);
       setRecordedVideo(result);
       downloadBlob(result.blob, result.filename);
@@ -521,6 +658,18 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
         accept="image/*"
         onChange={(e) => {
           handleUploadFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+        className="hidden"
+      />
+      <input
+        ref={regionImgInputRef}
+        type="file"
+        accept="image/*"
+        onChange={(e) => {
+          if (selectedId) {
+            void handleUploadRegionImage(selectedId, e.target.files?.[0]);
+          }
           e.target.value = '';
         }}
         className="hidden"
@@ -558,6 +707,7 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
                     img: loadedImg,
                     items: items.map((it) => ({ ...it })),
                     config: { ...config },
+                    regionImages: new Map(regionImages),
                   },
                 })
               }
@@ -565,6 +715,25 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
             >
               <Layers className="w-3.5 h-3.5" />
               <span>{copy.msSendToTimeline}</span>
+            </button>
+          )}
+
+          {selectedItem && (selectedItem.type === 'region' || selectedItem.type === 'blotch') && (
+            <button
+              type="button"
+              onClick={() => regionImgInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              <span>
+                {selectedItem.fillImageUrl
+                  ? lang === 'ur'
+                    ? 'ایریا امیج تبدیل کریں'
+                    : 'Change Area Image'
+                  : lang === 'ur'
+                    ? 'سلیکٹڈ ایریے میں امیج لگائیں'
+                    : 'Image Inside Area'}
+              </span>
             </button>
           )}
 
@@ -643,13 +812,27 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-900">{copy.brollColorLabel}</span>
                   <span className="font-mono text-slate-500 uppercase" dir="ltr">
-                    {color}
+                    {noColorFill ? (lang === 'ur' ? 'کوئی رنگ نہیں' : 'TRANSPARENT') : color}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {/* One-click Transparent / No Color Fill swatch */}
+                  <button
+                    type="button"
+                    onClick={() => handleToggleTransparentFill(!noColorFill)}
+                    title={lang === 'ur' ? 'ٹرانسپیرنٹ (کوئی رنگ نہیں)' : 'Transparent (No Color Fill)'}
+                    className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition-transform cursor-pointer bg-[repeating-conic-gradient(#e2e8f0_0%_25%,#ffffff_0%_50%)] bg-[length:8px_8px] ${
+                      noColorFill
+                        ? 'border-slate-900 scale-110 ring-1 ring-blue-500'
+                        : 'border-white ring-1 ring-slate-300 hover:scale-105'
+                    }`}
+                  >
+                    <Ban className="w-3.5 h-3.5 text-slate-600" />
+                  </button>
+
                   {HIGHLIGHT_SWATCHES.map((sw) => {
-                    const isPicked = color.toUpperCase() === sw.hex.toUpperCase();
+                    const isPicked = !noColorFill && color.toUpperCase() === sw.hex.toUpperCase();
                     return (
                       <button
                         key={sw.hex}
@@ -680,23 +863,23 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
                 </div>
               </div>
 
-              {/* Opacity */}
+              {/* Opacity (0% = Transparent, up to 95%) */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <label htmlFor="broll-opacity" className="font-medium text-slate-700">
                     {copy.brollOpacity}
                   </label>
                   <span className="font-mono tabular-nums text-slate-900 font-medium">
-                    {Math.round(opacity * 100)}%
+                    {noColorFill ? '0%' : `${Math.round(opacity * 100)}%`}
                   </span>
                 </div>
                 <input
                   id="broll-opacity"
                   type="range"
-                  min={15}
-                  max={90}
+                  min={0}
+                  max={95}
                   step={1}
-                  value={Math.round(opacity * 100)}
+                  value={noColorFill ? 0 : Math.round(opacity * 100)}
                   onChange={(e) => handleOpacityChange(Number(e.target.value) / 100)}
                   className="studio-slider"
                 />
@@ -880,6 +1063,265 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
                       <span>{copy.brollDeleteLayer}</span>
                     </button>
                   </div>
+
+                  {/* Clipped Image Fill inside Selected Area (e.g., Flag inside Map Region) */}
+                  {(selectedItem.type === 'region' || selectedItem.type === 'blotch') && (
+                    <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                          <ImageIcon className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          <span>
+                            {lang === 'ur' ? 'سلیکٹڈ ایریے میں امیج' : 'Area Image Fill'}
+                          </span>
+                        </span>
+                        {selectedItem.fillImageUrl && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveRegionImage(selectedItem.id)}
+                            className="text-[11px] font-medium text-red-600 hover:text-red-700 cursor-pointer whitespace-nowrap"
+                          >
+                            {lang === 'ur' ? 'ہٹائیں' : 'Remove'}
+                          </button>
+                        )}
+                      </div>
+
+                      {selectedItem.fillImageUrl ? (
+                        <div className="flex items-center gap-2.5 p-2 rounded-lg bg-white border border-slate-200">
+                          <img
+                            src={selectedItem.fillImageUrl}
+                            alt={selectedItem.fillImageName ?? 'Area fill'}
+                            className="w-10 h-10 rounded object-cover border border-slate-200 shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-medium text-slate-800 truncate">
+                              {selectedItem.fillImageName ?? 'Image'}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => regionImgInputRef.current?.click()}
+                              className="text-[11px] font-medium text-blue-600 hover:text-blue-700 cursor-pointer"
+                            >
+                              {lang === 'ur' ? 'امیج تبدیل کریں' : 'Replace image'}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => regionImgInputRef.current?.click()}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-blue-700 bg-white border border-blue-200 rounded-lg hover:bg-blue-50 hover:border-blue-400 transition-colors cursor-pointer"
+                        >
+                          <ImagePlus className="w-3.5 h-3.5 shrink-0" />
+                          <span>
+                            {lang === 'ur'
+                              ? 'اس ایریے میں امیج / پرچم لگائیں'
+                              : 'Apply Image / Flag Inside Area'}
+                          </span>
+                        </button>
+                      )}
+
+                      {/* Transparent Color Fill Toggle (Pure Image vs Tinted Overlay) */}
+                      <label className="flex items-center justify-between gap-2 cursor-pointer">
+                        <span className="text-[11px] font-medium text-slate-700">
+                          {lang === 'ur'
+                            ? 'ٹرانسپیرنٹ رنگ (صرف امیج دکھائیں)'
+                            : 'Transparent Color (No Tint)'}
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(selectedItem.noColorFill || selectedItem.opacity <= 0.005)}
+                          onChange={(e) => handleToggleTransparentFill(e.target.checked)}
+                          className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600 cursor-pointer"
+                        />
+                      </label>
+
+                      {selectedItem.fillImageUrl && (
+                        <div className="space-y-2.5 pt-1 border-t border-slate-200/80">
+                          {/* Fit Mode */}
+                          <div className="space-y-1">
+                            <span className="block text-[11px] font-medium text-slate-600">
+                              {lang === 'ur' ? 'امیج فٹ' : 'Image Fit'}
+                            </span>
+                            <div className="grid grid-cols-3 gap-1 p-0.5 bg-slate-200/70 rounded-md">
+                              {(
+                                [
+                                  ['cover', lang === 'ur' ? 'فل کور' : 'Cover'],
+                                  ['contain', lang === 'ur' ? 'مکمل فٹ' : 'Contain'],
+                                  ['stretch', lang === 'ur' ? 'اسٹریچ' : 'Stretch'],
+                                ] as [BRollFillImageFit, string][]
+                              ).map(([fitMode, label]) => (
+                                <button
+                                  key={fitMode}
+                                  type="button"
+                                  onClick={() =>
+                                    handleUpdateItem(selectedItem.id, { fillImageFit: fitMode })
+                                  }
+                                  className={`px-1.5 py-1 text-[11px] font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                                    (selectedItem.fillImageFit ?? 'cover') === fitMode
+                                      ? 'bg-white text-slate-900 shadow-2xs'
+                                      : 'text-slate-600 hover:text-slate-900'
+                                  }`}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Image Opacity */}
+                          <div className="space-y-1">
+                            <div className="flex justify-between text-[11px]">
+                              <span className="text-slate-600">
+                                {lang === 'ur' ? 'امیج کی شفافیت' : 'Image Opacity'}
+                              </span>
+                              <span className="font-mono tabular-nums text-slate-900" dir="ltr">
+                                {Math.round((selectedItem.fillImageOpacity ?? 1) * 100)}%
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              min={10}
+                              max={100}
+                              step={1}
+                              value={Math.round((selectedItem.fillImageOpacity ?? 1) * 100)}
+                              onChange={(e) =>
+                                handleUpdateItem(selectedItem.id, {
+                                  fillImageOpacity: Number(e.target.value) / 100,
+                                })
+                              }
+                              className="studio-slider"
+                            />
+                          </div>
+
+                          {/* Image Blend */}
+                          <div className="space-y-1">
+                            <span className="block text-[11px] font-medium text-slate-600">
+                              {lang === 'ur' ? 'امیج بلینڈ' : 'Image Blend'}
+                            </span>
+                            <div className="grid grid-cols-2 gap-1 p-0.5 bg-slate-200/70 rounded-md">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateItem(selectedItem.id, {
+                                    fillImageBlend: 'source-over',
+                                  })
+                                }
+                                className={`px-2 py-1 text-[11px] font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                                  (selectedItem.fillImageBlend ?? 'source-over') === 'source-over'
+                                    ? 'bg-white text-slate-900 shadow-2xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                {lang === 'ur' ? 'اصل رنگ' : 'Normal'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateItem(selectedItem.id, { fillImageBlend: 'multiply' })
+                                }
+                                className={`px-2 py-1 text-[11px] font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                                  selectedItem.fillImageBlend === 'multiply'
+                                    ? 'bg-white text-slate-900 shadow-2xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                {lang === 'ur' ? 'میپ کے ساتھ مکس' : 'Multiply'}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Zoom & Position inside Area */}
+                          <div className="space-y-1">
+                            <div className="flex justify-between text-[11px]">
+                              <span className="text-slate-600">
+                                {lang === 'ur' ? 'امیج زوم' : 'Image Zoom'}
+                              </span>
+                              <span className="font-mono tabular-nums text-slate-900" dir="ltr">
+                                {Math.round((selectedItem.fillImageScale ?? 1) * 100)}%
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              min={50}
+                              max={250}
+                              step={5}
+                              value={Math.round((selectedItem.fillImageScale ?? 1) * 100)}
+                              onChange={(e) =>
+                                handleUpdateItem(selectedItem.id, {
+                                  fillImageScale: Number(e.target.value) / 100,
+                                })
+                              }
+                              className="studio-slider"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-1">
+                              <div className="flex justify-between text-[11px]">
+                                <span className="text-slate-600">X</span>
+                                <span className="font-mono tabular-nums text-slate-900" dir="ltr">
+                                  {Math.round((selectedItem.fillImageOffsetX ?? 0) * 100)}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={-50}
+                                max={50}
+                                step={1}
+                                value={Math.round((selectedItem.fillImageOffsetX ?? 0) * 100)}
+                                onChange={(e) =>
+                                  handleUpdateItem(selectedItem.id, {
+                                    fillImageOffsetX: Number(e.target.value) / 100,
+                                  })
+                                }
+                                className="studio-slider"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <div className="flex justify-between text-[11px]">
+                                <span className="text-slate-600">Y</span>
+                                <span className="font-mono tabular-nums text-slate-900" dir="ltr">
+                                  {Math.round((selectedItem.fillImageOffsetY ?? 0) * 100)}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={-50}
+                                max={50}
+                                step={1}
+                                value={Math.round((selectedItem.fillImageOffsetY ?? 0) * 100)}
+                                onChange={(e) =>
+                                  handleUpdateItem(selectedItem.id, {
+                                    fillImageOffsetY: Number(e.target.value) / 100,
+                                  })
+                                }
+                                className="studio-slider"
+                              />
+                            </div>
+                          </div>
+
+                          {((selectedItem.fillImageScale ?? 1) !== 1 ||
+                            (selectedItem.fillImageOffsetX ?? 0) !== 0 ||
+                            (selectedItem.fillImageOffsetY ?? 0) !== 0) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateItem(selectedItem.id, {
+                                  fillImageScale: 1,
+                                  fillImageOffsetX: 0,
+                                  fillImageOffsetY: 0,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>{lang === 'ur' ? 'پوزیشن ری سیٹ کریں' : 'Reset Position'}</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {selectedItem.type === 'text' && (
                     <div className="space-y-3 pb-1">
@@ -1201,8 +1643,27 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
                 onChangeDuration={handleChangeDuration}
                 onUpdateItem={handleUpdateItem}
                 onDeleteItem={handleDeleteItem}
-                onUndoLast={() => setItems((prev) => prev.slice(0, -1))}
+                onUndoLast={() => {
+                  setItems((prev) => {
+                    const removed = prev[prev.length - 1];
+                    if (removed) {
+                      const prevUrl = regionImgUrlsRef.current.get(removed.id);
+                      if (prevUrl) {
+                        URL.revokeObjectURL(prevUrl);
+                        regionImgUrlsRef.current.delete(removed.id);
+                      }
+                      setRegionImages((imgMap) => {
+                        if (!imgMap.has(removed.id)) return imgMap;
+                        const next = new Map(imgMap);
+                        next.delete(removed.id);
+                        return next;
+                      });
+                    }
+                    return prev.slice(0, -1);
+                  });
+                }}
                 onClearAll={() => {
+                  clearAllRegionImages();
                   setItems([]);
                   setSelectedId(null);
                   setCurrentTime(0);

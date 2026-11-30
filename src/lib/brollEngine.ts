@@ -601,11 +601,59 @@ function drawOrganicBlotch(
   }
 }
 
+/**
+ * Draws a custom image (e.g. a country flag or photo) strictly inside the caller's
+ * active ctx.clip() region, supporting cover/contain/stretch, zoom, pan, blend, and opacity.
+ */
+function drawClippedFillImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  minX: number,
+  minY: number,
+  boxW: number,
+  boxH: number,
+  item: BRollItem,
+  alpha: number
+) {
+  if (boxW < 1 || boxH < 1 || alpha <= 0.004) return;
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (iw <= 0 || ih <= 0) return;
+
+  const fit = item.fillImageFit ?? 'cover';
+  const zoom = Math.max(0.5, Math.min(3.5, item.fillImageScale ?? 1));
+  const offX = (item.fillImageOffsetX ?? 0) * boxW;
+  const offY = (item.fillImageOffsetY ?? 0) * boxH;
+
+  let drawW = boxW;
+  let drawH = boxH;
+  if (fit === 'cover') {
+    const scale = Math.max(boxW / iw, boxH / ih) * zoom;
+    drawW = iw * scale;
+    drawH = ih * scale;
+  } else if (fit === 'contain') {
+    const scale = Math.min(boxW / iw, boxH / ih) * zoom;
+    drawW = iw * scale;
+    drawH = ih * scale;
+  } else {
+    drawW = boxW * zoom;
+    drawH = boxH * zoom;
+  }
+
+  const dx = minX + (boxW - drawW) * 0.5 + offX;
+  const dy = minY + (boxH - drawH) * 0.5 + offY;
+
+  ctx.globalCompositeOperation = item.fillImageBlend ?? 'source-over';
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.drawImage(img, dx, dy, drawW, drawH);
+}
+
 export interface DraftOverlay {
   type: 'region' | 'brush';
   points: NormPoint[];
   color: string;
   opacity: number;
+  noColorFill?: boolean;
   strokeWidth: number;
 }
 
@@ -621,6 +669,7 @@ export function renderBRollFrame(
     draft?: DraftOverlay | null;
     selectedId?: string | null;
     isRecording?: boolean;
+    regionImages?: Map<string, HTMLImageElement>;
   }
 ) {
   // Crisp high-quality scaling for photos & vector artwork
@@ -680,27 +729,68 @@ export function renderBRollFrame(
     if (item.type === 'region' && mappedPts.length >= 3) {
       const strokeP = easeOutCubic(Math.min(1, animP / 0.68));
       const fillP = easeOutCubic(Math.max(0, (animP - 0.22) / 0.78));
+      const regionImg = options?.regionImages?.get(item.id);
+      const hasColorTint = !item.noColorFill && item.opacity > 0.005;
 
-      // Translucent highlight fill inside drawn region
+      // Clipped Image Fill (e.g. country flag / photo) + optional translucent Color Tint inside exact drawn region
       if (fillP > 0.01) {
-        ctx.save();
-        ctx.globalCompositeOperation = item.blendMode;
-        ctx.globalAlpha = item.opacity * fillP * exitAlpha;
-        ctx.fillStyle = item.color;
-        ctx.beginPath();
-        ctx.moveTo(mappedPts[0].x, mappedPts[0].y);
-        for (let i = 1; i < mappedPts.length; i++) {
-          ctx.lineTo(mappedPts[i].x, mappedPts[i].y);
+        if (regionImg) {
+          let minX = Infinity;
+          let maxX = -Infinity;
+          let minY = Infinity;
+          let maxY = -Infinity;
+          for (const p of mappedPts) {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+          }
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(mappedPts[0].x, mappedPts[0].y);
+          for (let i = 1; i < mappedPts.length; i++) {
+            ctx.lineTo(mappedPts[i].x, mappedPts[i].y);
+          }
+          ctx.closePath();
+          ctx.clip();
+
+          drawClippedFillImage(
+            ctx,
+            regionImg,
+            minX,
+            minY,
+            maxX - minX,
+            maxY - minY,
+            item,
+            (item.fillImageOpacity ?? 1) * fillP * exitAlpha
+          );
+          ctx.restore();
         }
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+
+        if (hasColorTint) {
+          ctx.save();
+          ctx.globalCompositeOperation = item.blendMode;
+          ctx.globalAlpha = item.opacity * fillP * exitAlpha;
+          ctx.fillStyle = item.color;
+          ctx.beginPath();
+          ctx.moveTo(mappedPts[0].x, mappedPts[0].y);
+          for (let i = 1; i < mappedPts.length; i++) {
+            ctx.lineTo(mappedPts[i].x, mappedPts[i].y);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       // Animated perimeter outline tracing around the region
       if (item.showOutline && strokeP > 0.01) {
         ctx.save();
-        ctx.globalAlpha = Math.min(0.95, item.opacity + 0.45) * exitAlpha;
+        const outlineAlpha = hasColorTint
+          ? Math.min(0.95, item.opacity + 0.45)
+          : 0.9;
+        ctx.globalAlpha = outlineAlpha * exitAlpha;
         ctx.strokeStyle = item.color;
         ctx.lineWidth = Math.max(2, item.strokeWidth * refScale);
         ctx.lineCap = 'round';
@@ -711,18 +801,67 @@ export function renderBRollFrame(
       }
     } else if (item.type === 'blotch' && mappedPts.length >= 1) {
       const baseR = item.radius * Math.min(rect.w, rect.h);
-      drawOrganicBlotch(
-        ctx,
-        mappedPts[0].x,
-        mappedPts[0].y,
-        baseR,
-        item.seed,
-        item.blotchVariant,
-        item.color,
-        item.opacity * exitAlpha,
-        animP,
-        item.blendMode
-      );
+      const regionImg = options?.regionImages?.get(item.id);
+      const hasColorTint = !item.noColorFill && item.opacity > 0.005;
+
+      if (regionImg) {
+        const spread = 0.16 + 0.84 * easeOutCubic(animP);
+        const r = baseR * spread;
+        if (r >= 1) {
+          const rand = mulberry32(item.seed);
+          const rot = rand() * Math.PI * 2;
+          const aspect = 0.78 + rand() * 0.36;
+          const clipPts = makeOrganicPolygon(
+            mappedPts[0].x,
+            mappedPts[0].y,
+            r * 1.08,
+            r * aspect,
+            rot,
+            24,
+            0.32,
+            rand
+          );
+          let minX = Infinity;
+          let maxX = -Infinity;
+          let minY = Infinity;
+          let maxY = -Infinity;
+          for (const p of clipPts) {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+          }
+          ctx.save();
+          traceSmoothClosedLoop(ctx, clipPts);
+          ctx.clip();
+          drawClippedFillImage(
+            ctx,
+            regionImg,
+            minX,
+            minY,
+            maxX - minX,
+            maxY - minY,
+            item,
+            (item.fillImageOpacity ?? 1) * Math.min(1, animP * 1.35) * exitAlpha
+          );
+          ctx.restore();
+        }
+      }
+
+      if (hasColorTint || !regionImg) {
+        drawOrganicBlotch(
+          ctx,
+          mappedPts[0].x,
+          mappedPts[0].y,
+          baseR,
+          item.seed,
+          item.blotchVariant,
+          item.color,
+          (hasColorTint ? item.opacity : 0) * exitAlpha,
+          animP,
+          item.blendMode
+        );
+      }
     } else if (item.type === 'brush' && mappedPts.length >= 2) {
       const strokeP = easeOutCubic(animP);
       ctx.save();
@@ -837,13 +976,16 @@ export function renderBRollFrame(
 
     ctx.save();
     if (draft.type === 'region') {
-      ctx.fillStyle = draft.color;
-      ctx.globalAlpha = draft.opacity * 0.5;
       ctx.beginPath();
       ctx.moveTo(mapped[0].x, mapped[0].y);
       for (let i = 1; i < mapped.length; i++) ctx.lineTo(mapped[i].x, mapped[i].y);
       ctx.closePath();
-      ctx.fill();
+
+      if (!draft.noColorFill && draft.opacity > 0.005) {
+        ctx.fillStyle = draft.color;
+        ctx.globalAlpha = draft.opacity * 0.5;
+        ctx.fill();
+      }
 
       ctx.globalAlpha = 0.95;
       ctx.strokeStyle = draft.color;
@@ -901,7 +1043,8 @@ export async function recordTimelineVideo(
   img: HTMLImageElement,
   items: BRollItem[],
   config: BRollProjectConfig,
-  onProgress: (pct: number, currentSec: number) => void
+  onProgress: (pct: number, currentSec: number) => void,
+  regionImages?: Map<string, HTMLImageElement>
 ): Promise<RecordedVideoResult> {
   const { width, height } = getExportDimensions(img, config.aspect);
   const durationSec = Math.max(1, config.duration);
@@ -915,7 +1058,10 @@ export async function recordTimelineVideo(
     transparent: false,
     filenameBase: `broll-highlight-1080p-${stamp}`,
     renderFrame: (ctx, tSec) => {
-      renderBRollFrame(ctx, width, height, img, items, config, tSec, { isRecording: true });
+      renderBRollFrame(ctx, width, height, img, items, config, tSec, {
+        isRecording: true,
+        regionImages,
+      });
     },
     onProgress: (pct) => {
       onProgress(pct, Number(((pct / 100) * durationSec).toFixed(2)));
