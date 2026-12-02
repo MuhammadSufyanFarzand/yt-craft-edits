@@ -14,6 +14,10 @@ import { TextMaskConfig } from './textMask';
 import { ReviewCommentsConfig } from './reviewComments';
 import { DocHighlightConfig } from './docHighlight';
 import { BwConverterConfig } from './bwConverter';
+import {
+  MinimalFullTemplateProject,
+  MinimalTemplateSceneConfig,
+} from './minimalTemplates';
 import type { FrameLoadedMedia } from '../lib/framesEngine';
 import type { IsolatedSceneLayers } from '../lib/sliceriseEngine';
 import type { ObjectRevealMediaElement } from '../lib/objectRevealEngine';
@@ -26,7 +30,64 @@ export type MasterAspect = '16:9' | '9:16';
 
 export type MasterBgMode = 'dark' | 'light' | 'solid' | 'gradient' | 'transparent';
 
+export type MasterTransitionType =
+  | 'none'
+  | 'crossfade'
+  | 'dip-black'
+  | 'dip-white'
+  | 'film-burn'
+  | 'slide-left'
+  | 'slide-right'
+  | 'slide-up'
+  | 'slide-down'
+  | 'zoom-in'
+  | 'zoom-out'
+  | 'spin-zoom'
+  | 'wipe-left'
+  | 'wipe-right'
+  | 'circle-iris'
+  | 'split-curtain'
+  | 'blur-dissolve'
+  | 'glitch-cut';
+
+export type MasterTransitionCategory = 'basic' | 'slide' | 'zoom' | 'wipe' | 'fx';
+
+export interface MasterTransitionMeta {
+  id: MasterTransitionType;
+  category: MasterTransitionCategory;
+  nameEn: string;
+  nameUr: string;
+  shortEn: string;
+  accent: string;
+}
+
+export const MASTER_TRANSITIONS: MasterTransitionMeta[] = [
+  { id: 'none', category: 'basic', nameEn: 'None (Hard Cut)', nameUr: 'کوئی نہیں (کَٹ)', shortEn: 'Cut', accent: '#64748B' },
+  { id: 'crossfade', category: 'basic', nameEn: 'Cross Dissolve', nameUr: 'کراس فیڈ', shortEn: 'Fade', accent: '#2563EB' },
+  { id: 'dip-black', category: 'basic', nameEn: 'Dip to Black', nameUr: 'بلیک فیڈ', shortEn: 'Black', accent: '#0F172A' },
+  { id: 'dip-white', category: 'basic', nameEn: 'Flash White', nameUr: 'وائٹ فلیش', shortEn: 'Flash', accent: '#0284C7' },
+  { id: 'slide-left', category: 'slide', nameEn: 'Slide Left', nameUr: 'بائیں سلائیڈ', shortEn: 'Slide L', accent: '#0D9488' },
+  { id: 'slide-right', category: 'slide', nameEn: 'Slide Right', nameUr: 'دائیں سلائیڈ', shortEn: 'Slide R', accent: '#0D9488' },
+  { id: 'slide-up', category: 'slide', nameEn: 'Slide Up', nameUr: 'اوپر سلائیڈ', shortEn: 'Slide U', accent: '#059669' },
+  { id: 'slide-down', category: 'slide', nameEn: 'Slide Down', nameUr: 'نیچے سلائیڈ', shortEn: 'Slide D', accent: '#059669' },
+  { id: 'zoom-in', category: 'zoom', nameEn: 'Zoom Punch In', nameUr: 'زوم ان', shortEn: 'Zoom In', accent: '#7C3AED' },
+  { id: 'zoom-out', category: 'zoom', nameEn: 'Zoom Pull Out', nameUr: 'زوم آؤٹ', shortEn: 'Zoom Out', accent: '#7C3AED' },
+  { id: 'spin-zoom', category: 'zoom', nameEn: 'Whip Spin', nameUr: 'اسپن زوم', shortEn: 'Spin', accent: '#9333EA' },
+  { id: 'wipe-left', category: 'wipe', nameEn: 'Wipe Left', nameUr: 'بائیں وائپ', shortEn: 'Wipe L', accent: '#EA580C' },
+  { id: 'wipe-right', category: 'wipe', nameEn: 'Wipe Right', nameUr: 'دائیں وائپ', shortEn: 'Wipe R', accent: '#EA580C' },
+  { id: 'circle-iris', category: 'wipe', nameEn: 'Circle Iris', nameUr: 'دائرہ آئرس', shortEn: 'Iris', accent: '#D97706' },
+  { id: 'split-curtain', category: 'wipe', nameEn: 'Split Curtain', nameUr: 'پردہ اسپلٹ', shortEn: 'Split', accent: '#CA8A04' },
+  { id: 'blur-dissolve', category: 'fx', nameEn: 'Blur Dissolve', nameUr: 'بلر ڈیزولو', shortEn: 'Blur', accent: '#4F46E5' },
+  { id: 'glitch-cut', category: 'fx', nameEn: 'Glitch Cut', nameUr: 'گلچ کَٹ', shortEn: 'Glitch', accent: '#E11D48' },
+  { id: 'film-burn', category: 'fx', nameEn: 'Film Burn', nameUr: 'فلم برن', shortEn: 'Burn', accent: '#F97316' },
+];
+
+export function getTransitionMeta(id: MasterTransitionType | undefined): MasterTransitionMeta {
+  return MASTER_TRANSITIONS.find((t) => t.id === id) ?? MASTER_TRANSITIONS[0];
+}
+
 export type LinkedToolId =
+  | 'minimal-templates'
   | 'bw-converter'
   | 'doc-highlight'
   | 'review-comments'
@@ -61,7 +122,11 @@ export interface MasterBaseVideo {
   muted: boolean;
   fit: 'cover' | 'contain';
   opacity: number; // 0..1
-  playbackRate: number; // 0.5..2
+  playbackRate: number; // 0.25..4
+  /** Transition applied when this video clip enters (blends seamlessly from previous V1 clip!) */
+  transitionIn: MasterTransitionType;
+  /** Transition duration in seconds (0.2..2.0) */
+  transitionDuration: number;
 }
 
 export interface MasterAudioClip {
@@ -73,6 +138,7 @@ export interface MasterAudioClip {
   startTime: number;
   duration: number;
   trimStart: number;
+  playbackRate: number; // 0.25..4
   volume: number; // 0..1.5
   muted: boolean;
   loop: boolean;
@@ -82,6 +148,12 @@ export interface MasterAudioClip {
 }
 
 export type MasterOverlayPayload =
+  | {
+      kind: 'minimal-template';
+      project?: MinimalFullTemplateProject;
+      config?: MinimalTemplateSceneConfig;
+      customImages?: Map<string, HTMLImageElement>;
+    }
   | {
       kind: 'bw-converter';
       config: BwConverterConfig;
@@ -210,6 +282,10 @@ export interface MasterOverlayClip {
   trackIndex: number; // 0 = lowest overlay track, higher = above
   startTime: number;
   duration: number;
+  /** Source offset in seconds (non-destructive trim & split support) */
+  trimStart: number;
+  /** Playback speed multiplier for this clip (0.25..4.0) */
+  playbackRate: number;
   x: number; // 0..1 normalized center X
   y: number; // 0..1 normalized center Y
   scale: number; // 0.15..1.8
@@ -218,6 +294,12 @@ export interface MasterOverlayClip {
   transparentBg: boolean;
   fadeIn: number; // 0..2s
   fadeOut: number; // 0..2s
+  /** Visual entry transition style applied when this clip starts */
+  transitionIn: MasterTransitionType;
+  /** Visual exit transition style applied when this clip ends */
+  transitionOut: MasterTransitionType;
+  /** Entry/Exit transition duration in seconds (0.2..2.0) */
+  transitionDuration: number;
   roundedCorners: number; // 0..48px
   visible: boolean;
   payload: MasterOverlayPayload;
@@ -239,6 +321,12 @@ export interface MasterProjectState {
   duration: number;
   bgMode: MasterBgMode;
   bgColor: string;
+  /** Explicit number of stacked overlay timeline lanes (V2, V3, V4...) */
+  overlayTrackCount: number;
+  /** Default transition automatically applied whenever the user adds a new clip */
+  defaultTransition: MasterTransitionType;
+  /** Default transition duration (seconds) for newly added clips */
+  defaultTransitionDuration: number;
   baseVideos: MasterBaseVideo[];
   audioClips: MasterAudioClip[];
   overlayClips: MasterOverlayClip[];
@@ -255,6 +343,15 @@ export interface LinkedToolMeta {
 }
 
 export const LINKED_TOOLS_META: LinkedToolMeta[] = [
+  {
+    id: 'minimal-templates',
+    nameEn: 'Minimal Full Video Templates (30–60s)',
+    nameUr: 'منیمل فل ویڈیو ٹیمپلیٹس (30–60s)',
+    shortEn: 'Minimal 30–60s',
+    shortUr: 'منیمل 30–60s',
+    badgeColor: '#18181B',
+    supportsTransparentBg: true,
+  },
   {
     id: 'bw-converter',
     nameEn: 'Black, White & Gray',
@@ -429,6 +526,7 @@ export function getClipAccentColor(toolId: MasterClipToolId): string {
 
 export function clipSupportsTransparentToggle(payload: MasterOverlayPayload): boolean {
   return (
+    payload.kind === 'minimal-template' ||
     payload.kind === 'doc-highlight' ||
     payload.kind === 'review-comments' ||
     payload.kind === 'text-mask' ||
@@ -451,6 +549,9 @@ export function createInitialMasterProject(): MasterProjectState {
     duration: 15,
     bgMode: 'dark',
     bgColor: '#0B1120',
+    overlayTrackCount: 2,
+    defaultTransition: 'crossfade',
+    defaultTransitionDuration: 0.65,
     baseVideos: [],
     audioClips: [],
     overlayClips: [],

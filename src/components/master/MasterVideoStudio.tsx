@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
+  ArrowLeftToLine,
+  ArrowRightToLine,
   ArrowUp,
   AudioLines,
   CheckCircle2,
@@ -9,6 +11,7 @@ import {
   Eye,
   EyeOff,
   Film,
+  Gauge,
   Image as ImageIcon,
   Layers,
   Loader2,
@@ -18,7 +21,10 @@ import {
   Plus,
   Repeat,
   RotateCcw,
+  Scissors,
+  SlidersHorizontal,
   Smartphone,
+  Sparkles,
   Trash2,
   Tv,
   Type,
@@ -44,16 +50,21 @@ import { formatBytes } from '../../types/batch';
 import {
   clipSupportsTransparentToggle,
   getClipAccentColor,
+  getTransitionMeta,
   LINKED_TOOLS_META,
   LinkedToolId,
+  MASTER_TRANSITIONS,
   MasterBgMode,
   MasterClipDraft,
+  MasterTransitionCategory,
+  MasterTransitionType,
 } from '../../types/masterStudio';
 import { MasterAudioTransferTrack } from '../../types/audioDucking';
 import { AudioDuckingStudio } from '../audioducking/AudioDuckingStudio';
 import { ReviewCommentsStudio } from '../reviewcomments/ReviewCommentsStudio';
 import { DocHighlightStudio } from '../dochighlight/DocHighlightStudio';
 import { BwConverterStudio } from '../bwconverter/BwConverterStudio';
+import { MinimalTemplatesStudio } from '../minimaltemplates/MinimalTemplatesStudio';
 import { BRollStudio } from '../broll/BRollStudio';
 import { BuildingStudio } from '../building/BuildingStudio';
 import { CalendarStudio } from '../calendar/CalendarStudio';
@@ -69,7 +80,104 @@ import { StudioWorkspace } from '../StudioWorkspace';
 import { Text3DStudio } from '../text3d/Text3DStudio';
 import { TextMaskStudio } from '../textmask/TextMaskStudio';
 
-type LeftTab = 'tools' | 'media' | 'layer';
+type LeftTab = 'tools' | 'transitions' | 'media' | 'layer';
+
+function TransitionIconSvg({ id, active }: { id: MasterTransitionType; active: boolean }) {
+  const stroke = active ? '#1D4ED8' : '#475569';
+  const fillSoft = active ? '#DBEAFE' : '#E2E8F0';
+  return (
+    <svg viewBox="0 0 36 22" className="w-9 h-5.5 shrink-0" aria-hidden="true">
+      <rect x="1" y="1" width="34" height="20" rx="3" fill={fillSoft} stroke={stroke} strokeWidth="1.2" />
+      {id === 'none' && <line x1="18" y1="2" x2="18" y2="20" stroke={stroke} strokeWidth="1.6" />}
+      {id === 'crossfade' && (
+        <>
+          <rect x="3" y="3" width="16" height="16" rx="1.5" fill={stroke} opacity="0.28" />
+          <rect x="17" y="3" width="16" height="16" rx="1.5" fill={stroke} opacity="0.58" />
+        </>
+      )}
+      {id === 'dip-black' && (
+        <>
+          <rect x="12" y="2" width="12" height="18" fill="#0F172A" opacity="0.82" />
+        </>
+      )}
+      {id === 'dip-white' && (
+        <>
+          <rect x="11" y="2" width="14" height="18" fill="#FFFFFF" opacity="0.95" />
+          <line x1="18" y1="4" x2="18" y2="18" stroke={stroke} strokeWidth="1.2" strokeDasharray="2 2" />
+        </>
+      )}
+      {id === 'film-burn' && (
+        <>
+          <circle cx="18" cy="11" r="7" fill="#FB923C" opacity="0.65" />
+          <circle cx="21" cy="10" r="4" fill="#FEF08A" opacity="0.9" />
+        </>
+      )}
+      {id === 'slide-left' && (
+        <path d="M25 11H11M15 7l-4 4 4 4" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+      {id === 'slide-right' && (
+        <path d="M11 11h14M21 7l4 4-4 4" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+      {id === 'slide-up' && (
+        <path d="M18 17V5M14 9l4-4 4 4" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+      {id === 'slide-down' && (
+        <path d="M18 5v12M14 13l4 4 4-4" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+      {id === 'zoom-in' && (
+        <>
+          <rect x="11" y="6" width="14" height="10" rx="1.5" fill="none" stroke={stroke} strokeWidth="1.5" />
+          <rect x="6" y="3.5" width="24" height="15" rx="2" fill="none" stroke={stroke} strokeWidth="1" strokeDasharray="2 2" />
+        </>
+      )}
+      {id === 'zoom-out' && (
+        <>
+          <rect x="6" y="3.5" width="24" height="15" rx="2" fill="none" stroke={stroke} strokeWidth="1.5" />
+          <rect x="13" y="7" width="10" height="8" rx="1" fill={stroke} opacity="0.25" stroke={stroke} strokeWidth="1.1" />
+        </>
+      )}
+      {id === 'spin-zoom' && (
+        <path d="M12 11a6 6 0 1 1 2 4.5M12 11l-2.5-1.5M12 11l1.5-2.5" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+      )}
+      {id === 'wipe-left' && (
+        <>
+          <rect x="18" y="2" width="16" height="18" fill={stroke} opacity="0.35" />
+          <line x1="18" y1="2" x2="18" y2="20" stroke={stroke} strokeWidth="1.8" />
+        </>
+      )}
+      {id === 'wipe-right' && (
+        <>
+          <rect x="2" y="2" width="16" height="18" fill={stroke} opacity="0.35" />
+          <line x1="18" y1="2" x2="18" y2="20" stroke={stroke} strokeWidth="1.8" />
+        </>
+      )}
+      {id === 'circle-iris' && (
+        <circle cx="18" cy="11" r="6.5" fill={stroke} opacity="0.25" stroke={stroke} strokeWidth="1.5" />
+      )}
+      {id === 'split-curtain' && (
+        <>
+          <rect x="2" y="2" width="9" height="18" fill={stroke} opacity="0.32" />
+          <rect x="25" y="2" width="9" height="18" fill={stroke} opacity="0.32" />
+          <path d="M15 11h-3M21 11h3" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
+        </>
+      )}
+      {id === 'blur-dissolve' && (
+        <>
+          <circle cx="14" cy="11" r="5" fill={stroke} opacity="0.22" />
+          <circle cx="18" cy="11" r="5" fill={stroke} opacity="0.32" />
+          <circle cx="22" cy="11" r="5" fill={stroke} opacity="0.22" />
+        </>
+      )}
+      {id === 'glitch-cut' && (
+        <>
+          <rect x="5" y="4" width="22" height="3.5" fill="#E11D48" opacity="0.7" />
+          <rect x="10" y="9.5" width="22" height="3.5" fill="#06B6D4" opacity="0.75" />
+          <rect x="4" y="15" width="20" height="3.5" fill={stroke} opacity="0.6" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 interface MasterVideoStudioProps {
   lang: Lang;
@@ -118,6 +226,15 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     setPlayheadTime,
     selectedClipId,
     setSelectedClipId,
+    selectedBaseVideoId,
+    setSelectedBaseVideoId,
+    selectedAudioClipId,
+    setSelectedAudioClipId,
+    addOverlayTrack,
+    removeEmptyOverlayTrack,
+    setDefaultTransition,
+    setDefaultTransitionDuration,
+    applyTransitionToAllClips,
     linkedToolModal,
     openLinkedToolModal,
     closeLinkedToolModal,
@@ -128,13 +245,22 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     deleteOverlayClip,
     duplicateOverlayClip,
     moveOverlayLayer,
+    splitOverlayClipAt,
+    trimOverlayClipEdge,
+    setOverlayClipSpeed,
     addBaseVideoFile,
     updateBaseVideo,
     removeBaseVideo,
+    splitBaseVideoAt,
+    trimBaseVideoEdge,
+    setBaseVideoSpeed,
     addAudioTrackFile,
     addAudioTransferTracks,
     updateAudioClip,
     removeAudioClip,
+    splitAudioClipAt,
+    trimAudioClipEdge,
+    setAudioClipSpeed,
     addDirectImageOverlayFile,
     addDirectVideoOverlayFile,
     addQuickTextOverlay,
@@ -143,6 +269,7 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
   const [leftTab, setLeftTab] = useState<LeftTab>(() =>
     project.audioClips.length > 0 && project.overlayClips.length === 0 ? 'media' : 'tools'
   );
+  const [transitionEdge, setTransitionEdge] = useState<'in' | 'out'>('in');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [loop, setLoop] = useState<boolean>(true);
   const [isScrubbing, setIsScrubbing] = useState<boolean>(false);
@@ -150,6 +277,11 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
   const [recordingPct, setRecordingPct] = useState<number | null>(null);
   const [recordedVideo, setRecordedVideo] = useState<MasterVideoExportResult | null>(null);
   const [recordError, setRecordError] = useState<string | null>(null);
+  const [overlayAddMenu, setOverlayAddMenu] = useState<{
+    trackIndex: number;
+    startSec: number;
+    label: string;
+  } | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hitBoxesRef = useRef<MasterCanvasHitBox[]>([]);
@@ -157,6 +289,9 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
   const videoInputRef = useRef<HTMLInputElement | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);
   const overlayInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingOverlayTargetRef = useRef<{ startTime: number; trackIndex?: number } | null>(null);
+  const pendingToolTargetRef = useRef<{ startTime: number; trackIndex?: number } | null>(null);
+  const pendingAudioStartRef = useRef<number | null>(null);
 
   // Canvas drag/resize interaction ref
   const canvasDragRef = useRef<{
@@ -169,29 +304,238 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     origScale: number;
   } | null>(null);
 
-  // Timeline drag interaction ref
+  // Timeline drag interaction ref (move, left-trim, right-trim across all track types)
   const timelineDragRef = useRef<{
-    kind: 'overlay-move' | 'overlay-resize' | 'video-move' | 'audio-move';
+    kind:
+      | 'overlay-move'
+      | 'overlay-trim-left'
+      | 'overlay-trim-right'
+      | 'video-move'
+      | 'video-trim-left'
+      | 'video-trim-right'
+      | 'audio-move'
+      | 'audio-trim-left'
+      | 'audio-trim-right';
     id: string;
     startClientX: number;
     origStart: number;
     origDur: number;
   } | null>(null);
 
+  const [isSplitting, setIsSplitting] = useState(false);
+
   const { width: canvasW, height: canvasH } = getMasterCanvasSize(project.aspect);
   const selectedClip = useMemo(
     () => project.overlayClips.find((c) => c.id === selectedClipId) ?? null,
     [project.overlayClips, selectedClipId]
   );
+  const selectedBaseVideo = useMemo(
+    () => project.baseVideos.find((v) => v.id === selectedBaseVideoId) ?? null,
+    [project.baseVideos, selectedBaseVideoId]
+  );
+  const selectedAudioClip = useMemo(
+    () => project.audioClips.find((a) => a.id === selectedAudioClipId) ?? null,
+    [project.audioClips, selectedAudioClipId]
+  );
+
+  // Unified descriptor for whichever clip is currently selected on ANY timeline (V1, V2+, A1+)
+  const activeSelectedClip = useMemo(() => {
+    if (selectedClip) {
+      return {
+        kind: 'overlay' as const,
+        id: selectedClip.id,
+        name: selectedClip.name,
+        trackLabel: `V${selectedClip.trackIndex + 2}`,
+        startTime: selectedClip.startTime,
+        duration: selectedClip.duration,
+        speed: selectedClip.playbackRate ?? 1,
+      };
+    }
+    if (selectedBaseVideo) {
+      return {
+        kind: 'video' as const,
+        id: selectedBaseVideo.id,
+        name: selectedBaseVideo.name,
+        trackLabel: 'V1',
+        startTime: selectedBaseVideo.startTime,
+        duration: selectedBaseVideo.duration,
+        speed: selectedBaseVideo.playbackRate ?? 1,
+      };
+    }
+    if (selectedAudioClip) {
+      const aIdx = project.audioClips.findIndex((a) => a.id === selectedAudioClip.id);
+      return {
+        kind: 'audio' as const,
+        id: selectedAudioClip.id,
+        name: selectedAudioClip.name,
+        trackLabel: `A${Math.max(1, aIdx + 1)}`,
+        startTime: selectedAudioClip.startTime,
+        duration: selectedAudioClip.duration,
+        speed: selectedAudioClip.playbackRate ?? 1,
+      };
+    }
+    return null;
+  }, [selectedClip, selectedBaseVideo, selectedAudioClip, project.audioClips]);
+
+  const canCutSelectedAtPlayhead = Boolean(
+    activeSelectedClip &&
+      playheadTime > activeSelectedClip.startTime + 0.2 &&
+      playheadTime < activeSelectedClip.startTime + activeSelectedClip.duration - 0.2
+  );
+
+  const handleSplitSelectedClip = useCallback(async () => {
+    if (!activeSelectedClip || !canCutSelectedAtPlayhead || isSplitting) return;
+    setIsPlaying(false);
+    setIsSplitting(true);
+    try {
+      if (activeSelectedClip.kind === 'overlay') {
+        await splitOverlayClipAt(activeSelectedClip.id, playheadTime);
+      } else if (activeSelectedClip.kind === 'video') {
+        await splitBaseVideoAt(activeSelectedClip.id, playheadTime);
+      } else {
+        await splitAudioClipAt(activeSelectedClip.id, playheadTime);
+      }
+    } finally {
+      setIsSplitting(false);
+    }
+  }, [
+    activeSelectedClip,
+    canCutSelectedAtPlayhead,
+    isSplitting,
+    playheadTime,
+    splitOverlayClipAt,
+    splitBaseVideoAt,
+    splitAudioClipAt,
+  ]);
+
+  const handleTrimSelectedEdge = useCallback(
+    (edge: 'start' | 'end') => {
+      if (!activeSelectedClip || !canCutSelectedAtPlayhead) return;
+      setIsPlaying(false);
+      if (activeSelectedClip.kind === 'overlay') {
+        trimOverlayClipEdge(activeSelectedClip.id, edge, playheadTime);
+      } else if (activeSelectedClip.kind === 'video') {
+        trimBaseVideoEdge(activeSelectedClip.id, edge, playheadTime);
+      } else {
+        trimAudioClipEdge(activeSelectedClip.id, edge, playheadTime);
+      }
+    },
+    [
+      activeSelectedClip,
+      canCutSelectedAtPlayhead,
+      playheadTime,
+      trimOverlayClipEdge,
+      trimBaseVideoEdge,
+      trimAudioClipEdge,
+    ]
+  );
+
+  const handleChangeSelectedSpeed = useCallback(
+    (nextRate: number) => {
+      if (!activeSelectedClip) return;
+      if (activeSelectedClip.kind === 'overlay') {
+        setOverlayClipSpeed(activeSelectedClip.id, nextRate);
+      } else if (activeSelectedClip.kind === 'video') {
+        setBaseVideoSpeed(activeSelectedClip.id, nextRate);
+      } else {
+        setAudioClipSpeed(activeSelectedClip.id, nextRate);
+      }
+    },
+    [activeSelectedClip, setOverlayClipSpeed, setBaseVideoSpeed, setAudioClipSpeed]
+  );
+
+  const handleDeleteSelectedClip = useCallback(() => {
+    if (!activeSelectedClip) return;
+    if (activeSelectedClip.kind === 'overlay') {
+      deleteOverlayClip(activeSelectedClip.id);
+    } else if (activeSelectedClip.kind === 'video') {
+      removeBaseVideo(activeSelectedClip.id);
+    } else {
+      removeAudioClip(activeSelectedClip.id);
+    }
+  }, [activeSelectedClip, deleteOverlayClip, removeBaseVideo, removeAudioClip]);
 
   // Jump to Edit Layer tab automatically when a clip is selected via click
   const selectClipAndInspect = useCallback(
     (clipId: string) => {
       setSelectedClipId(clipId);
+      setSelectedBaseVideoId(null);
+      setSelectedAudioClipId(null);
       setLeftTab('layer');
     },
-    [setSelectedClipId]
+    [setSelectedClipId, setSelectedBaseVideoId, setSelectedAudioClipId]
   );
+
+  const selectTransitionForBaseVideo = useCallback(
+    (videoId: string, startSec: number) => {
+      setSelectedBaseVideoId(videoId);
+      setSelectedClipId(null);
+      setSelectedAudioClipId(null);
+      setLeftTab('transitions');
+      setIsPlaying(false);
+      setPlayheadTime(Number(Math.max(0, startSec + 0.15).toFixed(2)));
+    },
+    [setSelectedBaseVideoId, setSelectedClipId, setSelectedAudioClipId, setPlayheadTime]
+  );
+
+  const selectTransitionForOverlay = useCallback(
+    (clipId: string, startSec: number) => {
+      setSelectedClipId(clipId);
+      setSelectedBaseVideoId(null);
+      setSelectedAudioClipId(null);
+      setTransitionEdge('in');
+      setLeftTab('transitions');
+      setIsPlaying(false);
+      setPlayheadTime(Number(Math.max(0, startSec + 0.15).toFixed(2)));
+    },
+    [setSelectedClipId, setSelectedBaseVideoId, setSelectedAudioClipId, setPlayheadTime]
+  );
+
+  const handlePickTransition = useCallback(
+    (transId: MasterTransitionType) => {
+      if (selectedBaseVideo) {
+        updateBaseVideo(selectedBaseVideo.id, { transitionIn: transId });
+        setDefaultTransition(transId);
+      } else if (selectedClip) {
+        if (transitionEdge === 'in') {
+          updateOverlayClip(selectedClip.id, { transitionIn: transId });
+          setDefaultTransition(transId);
+        } else {
+          updateOverlayClip(selectedClip.id, { transitionOut: transId });
+        }
+      } else {
+        setDefaultTransition(transId);
+      }
+    },
+    [
+      selectedBaseVideo,
+      selectedClip,
+      transitionEdge,
+      updateBaseVideo,
+      updateOverlayClip,
+      setDefaultTransition,
+    ]
+  );
+
+  const handlePreviewActiveTransition = useCallback(() => {
+    if (selectedBaseVideo) {
+      setPlayheadTime(Number(Math.max(0, selectedBaseVideo.startTime - 0.35).toFixed(2)));
+      setIsPlaying(true);
+    } else if (selectedClip) {
+      const targetT =
+        transitionEdge === 'in'
+          ? Math.max(0, selectedClip.startTime - 0.2)
+          : Math.max(
+              0,
+              selectedClip.startTime + selectedClip.duration - selectedClip.transitionDuration - 0.25
+            );
+      setPlayheadTime(Number(targetT.toFixed(2)));
+      setIsPlaying(true);
+    } else {
+      setPlayheadTime(0);
+      setIsPlaying(true);
+    }
+  }, [selectedBaseVideo, selectedClip, transitionEdge, setPlayheadTime]);
 
   // Pause master playback when opening a linked tool modal
   useEffect(() => {
@@ -276,7 +620,7 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     };
   }, [project, playheadTime, isPlaying, canvasW, canvasH, selectedClipId]);
 
-  // Global mouse move/up for timeline clip dragging
+  // Global mouse move/up for timeline clip dragging & left/right edge trimming
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       const drag = timelineDragRef.current;
@@ -288,15 +632,24 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
       if (drag.kind === 'overlay-move') {
         const nextStart = Number(Math.max(0, drag.origStart + dxSec).toFixed(2));
         updateOverlayClip(drag.id, { startTime: nextStart });
-      } else if (drag.kind === 'overlay-resize') {
-        const nextDur = Number(Math.max(0.5, drag.origDur + dxSec).toFixed(2));
-        updateOverlayClip(drag.id, { duration: nextDur });
+      } else if (drag.kind === 'overlay-trim-left') {
+        trimOverlayClipEdge(drag.id, 'start', drag.origStart + dxSec);
+      } else if (drag.kind === 'overlay-trim-right') {
+        trimOverlayClipEdge(drag.id, 'end', drag.origStart + drag.origDur + dxSec);
       } else if (drag.kind === 'video-move') {
         const nextStart = Number(Math.max(0, drag.origStart + dxSec).toFixed(2));
         updateBaseVideo(drag.id, { startTime: nextStart });
+      } else if (drag.kind === 'video-trim-left') {
+        trimBaseVideoEdge(drag.id, 'start', drag.origStart + dxSec);
+      } else if (drag.kind === 'video-trim-right') {
+        trimBaseVideoEdge(drag.id, 'end', drag.origStart + drag.origDur + dxSec);
       } else if (drag.kind === 'audio-move') {
         const nextStart = Number(Math.max(0, drag.origStart + dxSec).toFixed(2));
         updateAudioClip(drag.id, { startTime: nextStart });
+      } else if (drag.kind === 'audio-trim-left') {
+        trimAudioClipEdge(drag.id, 'start', drag.origStart + dxSec);
+      } else if (drag.kind === 'audio-trim-right') {
+        trimAudioClipEdge(drag.id, 'end', drag.origStart + drag.origDur + dxSec);
       }
     };
 
@@ -310,7 +663,15 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
     };
-  }, [project.duration, updateOverlayClip, updateBaseVideo, updateAudioClip]);
+  }, [
+    project.duration,
+    updateOverlayClip,
+    trimOverlayClipEdge,
+    updateBaseVideo,
+    trimBaseVideoEdge,
+    updateAudioClip,
+    trimAudioClipEdge,
+  ]);
 
   // Canvas pointer handlers for direct drag-to-move & corner resize on top of video
   const getCanvasPoint = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -408,12 +769,15 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     setPlayheadTime(Math.max(0, Math.min(project.duration, sec)));
   };
 
-  // File import handlers
-  const handleImportVideo = async (file: File | undefined) => {
-    if (!file) return;
-    setMediaLoadingMsg(file.name);
+  // File import handlers (supports single or multi-file sequential import)
+  const handleImportVideos = async (fileList: FileList | null) => {
+    const files = fileList ? Array.from(fileList) : [];
+    if (!files.length) return;
     try {
-      await addBaseVideoFile(file);
+      for (const file of files) {
+        setMediaLoadingMsg(file.name);
+        await addBaseVideoFile(file);
+      }
       setLeftTab('media');
     } catch (err) {
       setRecordError(err instanceof Error ? err.message : 'Could not load video.');
@@ -422,11 +786,20 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     }
   };
 
-  const handleImportAudio = async (file: File | undefined) => {
-    if (!file) return;
-    setMediaLoadingMsg(file.name);
+  const handleImportAudios = async (fileList: FileList | null) => {
+    const files = fileList ? Array.from(fileList) : [];
+    if (!files.length) {
+      pendingAudioStartRef.current = null;
+      return;
+    }
+    let nextStart: number | undefined =
+      pendingAudioStartRef.current !== null ? pendingAudioStartRef.current : undefined;
+    pendingAudioStartRef.current = null;
     try {
-      await addAudioTrackFile(file);
+      for (const file of files) {
+        setMediaLoadingMsg(file.name);
+        nextStart = await addAudioTrackFile(file, nextStart);
+      }
       setLeftTab('media');
     } catch (err) {
       setRecordError(err instanceof Error ? err.message : 'Could not load audio.');
@@ -435,15 +808,26 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     }
   };
 
-  const handleImportOverlay = async (file: File | undefined) => {
-    if (!file) return;
-    setMediaLoadingMsg(file.name);
+  const handleImportOverlays = async (fileList: FileList | null) => {
+    const files = fileList ? Array.from(fileList) : [];
+    if (!files.length) {
+      pendingOverlayTargetRef.current = null;
+      return;
+    }
+    const target = pendingOverlayTargetRef.current;
+    pendingOverlayTargetRef.current = null;
+    let nextStart: number | undefined = target ? target.startTime : undefined;
+    const preferredTrack = target?.trackIndex;
     try {
-      if (file.type.startsWith('video/')) {
-        await addDirectVideoOverlayFile(file);
-      } else {
-        await addDirectImageOverlayFile(file);
+      for (const file of files) {
+        setMediaLoadingMsg(file.name);
+        if (file.type.startsWith('video/')) {
+          nextStart = await addDirectVideoOverlayFile(file, nextStart, preferredTrack);
+        } else {
+          nextStart = await addDirectImageOverlayFile(file, nextStart, preferredTrack);
+        }
       }
+      setOverlayAddMenu(null);
       setLeftTab('layer');
     } catch (err) {
       setRecordError(err instanceof Error ? err.message : 'Could not load overlay.');
@@ -454,7 +838,9 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
 
   const handleReceiveFromModalTool = useCallback(
     (draft: MasterClipDraft) => {
-      addOverlayDraft(draft);
+      const target = pendingToolTargetRef.current;
+      pendingToolTargetRef.current = null;
+      addOverlayDraft(draft, target?.startTime, target?.trackIndex);
       setLeftTab('layer');
     },
     [addOverlayDraft]
@@ -487,14 +873,14 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
     }
   };
 
-  // Group overlay clips into distinct track rows (highest track displayed on top)
+  // Group overlay clips into explicit stacked timeline rows (V2, V3, V4... highest track on top)
   const overlayTrackIndices = useMemo(() => {
     const maxTrack = project.overlayClips.reduce((m, c) => Math.max(m, c.trackIndex), 0);
-    const count = Math.max(1, maxTrack + 1);
+    const count = Math.max(project.overlayTrackCount ?? 2, maxTrack + 1);
     const list: number[] = [];
     for (let i = count - 1; i >= 0; i--) list.push(i);
     return list;
-  }, [project.overlayClips]);
+  }, [project.overlayClips, project.overlayTrackCount]);
 
   const playheadPct = (playheadTime / Math.max(0.1, project.duration)) * 100;
   const activeModalMeta = linkedToolModal
@@ -513,8 +899,9 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
         ref={videoInputRef}
         type="file"
         accept="video/*"
+        multiple
         onChange={(e) => {
-          handleImportVideo(e.target.files?.[0]);
+          handleImportVideos(e.target.files);
           e.target.value = '';
         }}
         className="hidden"
@@ -523,8 +910,9 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
         ref={audioInputRef}
         type="file"
         accept="audio/*"
+        multiple
         onChange={(e) => {
-          handleImportAudio(e.target.files?.[0]);
+          handleImportAudios(e.target.files);
           e.target.value = '';
         }}
         className="hidden"
@@ -533,8 +921,9 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
         ref={overlayInputRef}
         type="file"
         accept="image/*,video/*"
+        multiple
         onChange={(e) => {
-          handleImportOverlay(e.target.files?.[0]);
+          handleImportOverlays(e.target.files);
           e.target.value = '';
         }}
         className="hidden"
@@ -600,6 +989,22 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
             <ImageIcon className="w-3.5 h-3.5 text-slate-500" />
             <span>{copy.msImportOverlay}</span>
           </button>
+
+          {/* Quick Active Transition Shortcut */}
+          <button
+            type="button"
+            onClick={() => setLeftTab('transitions')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+              leftTab === 'transitions'
+                ? 'bg-blue-600 text-white border-blue-600'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-blue-400 hover:text-blue-700'
+            }`}
+          >
+            <Sparkles className={`w-3.5 h-3.5 ${leftTab === 'transitions' ? 'text-white' : 'text-blue-600'}`} />
+            <span>
+              {lang === 'ur' ? 'ٹرانزیشن' : 'Transition'}: {getTransitionMeta(project.defaultTransition).shortEn}
+            </span>
+          </button>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -632,12 +1037,13 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
       <div className="flex-1 flex flex-col lg:flex-row min-h-0">
         {/* Left Control Rail */}
         <aside className="w-full lg:w-[368px] shrink-0 lg:border-r border-b lg:border-b-0 border-slate-200 bg-white flex flex-col min-h-0">
-          {/* 3 Focused Tabs */}
+          {/* 4 Focused Tabs */}
           <div className="p-2.5 border-b border-slate-200 shrink-0">
-            <div className="grid grid-cols-3 gap-1 p-0.5 bg-slate-100 rounded-lg">
+            <div className="grid grid-cols-4 gap-1 p-0.5 bg-slate-100 rounded-lg">
               {(
                 [
                   ['tools', copy.msTabTools],
+                  ['transitions', lang === 'ur' ? 'ٹرانزیشن' : 'Transitions'],
                   ['media', copy.msTabMedia],
                   ['layer', copy.msTabLayer],
                 ] as [LeftTab, string][]
@@ -646,7 +1052,7 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                   key={tid}
                   type="button"
                   onClick={() => setLeftTab(tid)}
-                  className={`px-2 py-1.5 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap truncate cursor-pointer ${
+                  className={`px-1.5 py-1.5 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap truncate cursor-pointer ${
                     leftTab === tid
                       ? 'bg-white text-blue-700 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -659,6 +1065,205 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+            {/* ==================== TAB: VIDEO TRANSITIONS GALLERY ==================== */}
+            {leftTab === 'transitions' && (
+              <section className="space-y-4">
+                {/* Active Target & Auto-Apply Header */}
+                <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                        {selectedBaseVideo
+                          ? lang === 'ur'
+                            ? 'سلیکٹڈ ویڈیو کلپ (V1)'
+                            : 'Selected Video Clip (V1)'
+                          : selectedClip
+                            ? lang === 'ur'
+                              ? 'سلیکٹڈ اوورلے کلپ'
+                              : 'Selected Overlay Clip'
+                            : lang === 'ur'
+                              ? 'نئے کلپس کے لیے آٹو ٹرانزیشن'
+                              : 'Auto-Apply for New Clips'}
+                      </span>
+                      <p className="text-xs font-semibold text-slate-900 truncate mt-0.5">
+                        {selectedBaseVideo
+                          ? selectedBaseVideo.name
+                          : selectedClip
+                            ? selectedClip.name
+                            : lang === 'ur'
+                              ? 'ہر نئے کلپ پر خودکار اپلائی ہوگی'
+                              : 'Applied automatically as you add clips'}
+                      </p>
+                    </div>
+                    {(selectedBaseVideo || selectedClip) && (
+                      <button
+                        type="button"
+                        onClick={handlePreviewActiveTransition}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <Play className="w-3 h-3" />
+                        <span>{lang === 'ur' ? 'پری ویو' : 'Preview'}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* In vs Out toggle when Overlay clip is selected */}
+                  {selectedClip && !selectedBaseVideo && (
+                    <div className="grid grid-cols-2 gap-1 p-0.5 bg-slate-200/80 rounded-md">
+                      <button
+                        type="button"
+                        onClick={() => setTransitionEdge('in')}
+                        className={`py-1 text-[11px] font-semibold rounded transition-colors cursor-pointer ${
+                          transitionEdge === 'in'
+                            ? 'bg-white text-blue-700 shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {lang === 'ur' ? 'انٹری (In)' : 'Transition In'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTransitionEdge('out')}
+                        className={`py-1 text-[11px] font-semibold rounded transition-colors cursor-pointer ${
+                          transitionEdge === 'out'
+                            ? 'bg-white text-blue-700 shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {lang === 'ur' ? 'ایگزٹ (Out)' : 'Transition Out'}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Transition Duration Slider */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-medium text-slate-600">
+                        {lang === 'ur' ? 'ٹرانزیشن کا دورانیہ' : 'Transition Duration'}
+                      </span>
+                      <span className="font-mono tabular-nums font-semibold text-slate-900" dir="ltr">
+                        {(selectedBaseVideo
+                          ? selectedBaseVideo.transitionDuration
+                          : selectedClip
+                            ? selectedClip.transitionDuration
+                            : project.defaultTransitionDuration
+                        ).toFixed(2)}s
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.2}
+                      max={2.0}
+                      step={0.05}
+                      value={
+                        selectedBaseVideo
+                          ? selectedBaseVideo.transitionDuration
+                          : selectedClip
+                            ? selectedClip.transitionDuration
+                            : project.defaultTransitionDuration
+                      }
+                      onChange={(e) => {
+                        const sec = Number(e.target.value);
+                        setDefaultTransitionDuration(sec);
+                        if (selectedBaseVideo) {
+                          updateBaseVideo(selectedBaseVideo.id, { transitionDuration: sec });
+                        } else if (selectedClip) {
+                          updateOverlayClip(selectedClip.id, { transitionDuration: sec });
+                        }
+                      }}
+                      className="w-full accent-blue-600 cursor-pointer"
+                    />
+                  </div>
+
+                  {/* Quick Actions: Apply to All / Clear Selection */}
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const activeT = selectedBaseVideo
+                          ? selectedBaseVideo.transitionIn
+                          : selectedClip
+                            ? transitionEdge === 'in'
+                              ? selectedClip.transitionIn
+                              : selectedClip.transitionOut
+                            : project.defaultTransition;
+                        applyTransitionToAllClips(activeT);
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer"
+                    >
+                      <SlidersHorizontal className="w-3 h-3" />
+                      <span>{lang === 'ur' ? 'سب کلپس پر اپلائی کریں' : 'Apply to All Clips'}</span>
+                    </button>
+                    {(selectedBaseVideo || selectedClip) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedBaseVideoId(null);
+                          setSelectedClipId(null);
+                        }}
+                        className="text-[11px] font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+                      >
+                        {lang === 'ur' ? 'ڈیفالٹ سیٹ کریں' : 'Edit Default'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Categorized 18 Visual Transition Cards */}
+                {(
+                  [
+                    ['basic', lang === 'ur' ? 'بنیادی اور فلیش' : 'Basic & Flash'],
+                    ['slide', lang === 'ur' ? 'سلائیڈ اور پُش' : 'Slide & Push'],
+                    ['zoom', lang === 'ur' ? 'زوم اور اسپن' : 'Zoom & Spin'],
+                    ['wipe', lang === 'ur' ? 'وائپ اور ماسک' : 'Wipe & Mask'],
+                    ['fx', lang === 'ur' ? 'ایفیکٹس اور کریئیٹو' : 'FX & Creative'],
+                  ] as [MasterTransitionCategory, string][]
+                ).map(([catKey, catLabel]) => {
+                  const list = MASTER_TRANSITIONS.filter((t) => t.category === catKey);
+                  const currentSelectedTrans = selectedBaseVideo
+                    ? selectedBaseVideo.transitionIn
+                    : selectedClip
+                      ? transitionEdge === 'in'
+                        ? selectedClip.transitionIn
+                        : selectedClip.transitionOut
+                      : project.defaultTransition;
+
+                  return (
+                    <div key={catKey} className="space-y-2">
+                      <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+                        {catLabel}
+                      </h4>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {list.map((tr) => {
+                          const isActive = currentSelectedTrans === tr.id;
+                          return (
+                            <button
+                              key={tr.id}
+                              type="button"
+                              onClick={() => handlePickTransition(tr.id)}
+                              className={`flex items-center gap-2 p-2 rounded-xl border text-start transition-colors cursor-pointer ${
+                                isActive
+                                  ? 'border-blue-600 bg-blue-50/80 ring-1 ring-blue-600/20'
+                                  : 'border-slate-200 bg-white hover:border-blue-400 hover:bg-slate-50'
+                              }`}
+                            >
+                              <TransitionIconSvg id={tr.id} active={isActive} />
+                              <span
+                                className={`text-[11px] leading-tight font-semibold truncate ${
+                                  isActive ? 'text-blue-800' : 'text-slate-800'
+                                }`}
+                              >
+                                {lang === 'ur' ? tr.nameUr : tr.nameEn}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </section>
+            )}
             {/* ==================== TAB 1: ALL 10 LINKED TOOLS ==================== */}
             {leftTab === 'tools' && (
               <section className="space-y-3.5">
@@ -752,110 +1357,202 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                     </p>
                   ) : (
                     <div className="space-y-2.5">
-                      {project.baseVideos.map((bv) => (
-                        <div
-                          key={bv.id}
-                          className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-slate-900 truncate">
-                              {bv.name}
-                            </span>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => updateBaseVideo(bv.id, { muted: !bv.muted })}
-                                className="p-1 text-slate-600 hover:text-slate-900 cursor-pointer"
-                                title={bv.muted ? 'Unmute' : 'Mute'}
-                              >
-                                {bv.muted ? (
-                                  <VolumeX className="w-3.5 h-3.5 text-red-500" />
-                                ) : (
-                                  <Volume2 className="w-3.5 h-3.5 text-blue-600" />
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => removeBaseVideo(bv.id)}
-                                className="p-1 text-slate-500 hover:text-red-600 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-[10px] text-slate-600">
-                                <span>{copy.msVolumeLabel}</span>
-                                <span className="font-mono tabular-nums" dir="ltr">
-                                  {Math.round(bv.volume * 100)}%
-                                </span>
+                      {project.baseVideos.map((bv) => {
+                        const isSelVid = selectedBaseVideoId === bv.id;
+                        const canCutBv =
+                          playheadTime > bv.startTime + 0.2 &&
+                          playheadTime < bv.startTime + bv.duration - 0.2;
+                        return (
+                          <div
+                            key={bv.id}
+                            onClick={() => {
+                              setSelectedBaseVideoId(bv.id);
+                              setSelectedClipId(null);
+                              setSelectedAudioClipId(null);
+                            }}
+                            className={`p-3 rounded-xl border space-y-2.5 transition-colors cursor-pointer ${
+                              isSelVid
+                                ? 'border-blue-500 bg-blue-50/40 ring-1 ring-blue-500/20'
+                                : 'border-slate-200 bg-slate-50/70 hover:border-slate-300'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-slate-900 truncate">
+                                {bv.name}
+                              </span>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={!canCutBv || isSplitting}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsPlaying(false);
+                                    void splitBaseVideoAt(bv.id, playheadTime);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold rounded border border-slate-200 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-700 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                                  title={
+                                    lang === 'ur'
+                                      ? 'پلے ہیڈ پر ویڈیو کٹ کریں'
+                                      : 'Split clip at playhead'
+                                  }
+                                >
+                                  <Scissors className="w-3 h-3" />
+                                  <span>{lang === 'ur' ? 'کٹ' : 'Split'}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    updateBaseVideo(bv.id, { muted: !bv.muted });
+                                  }}
+                                  className="p-1 text-slate-600 hover:text-slate-900 cursor-pointer"
+                                  title={bv.muted ? 'Unmute' : 'Mute'}
+                                >
+                                  {bv.muted ? (
+                                    <VolumeX className="w-3.5 h-3.5 text-red-500" />
+                                  ) : (
+                                    <Volume2 className="w-3.5 h-3.5 text-blue-600" />
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    removeBaseVideo(bv.id);
+                                  }}
+                                  className="p-1 text-slate-500 hover:text-red-600 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
-                              <input
-                                type="range"
-                                min={0}
-                                max={1.5}
-                                step={0.05}
-                                value={bv.volume}
-                                onChange={(e) =>
-                                  updateBaseVideo(bv.id, { volume: Number(e.target.value) })
-                                }
-                                className="w-full accent-blue-600 cursor-pointer"
-                              />
                             </div>
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-[10px] text-slate-600">
-                                <span>{copy.frVideoSpeed}</span>
-                                <span className="font-mono tabular-nums" dir="ltr">
-                                  {bv.playbackRate.toFixed(1)}x
-                                </span>
-                              </div>
-                              <input
-                                type="range"
-                                min={0.5}
-                                max={2}
-                                step={0.1}
-                                value={bv.playbackRate}
-                                onChange={(e) =>
-                                  updateBaseVideo(bv.id, { playbackRate: Number(e.target.value) })
-                                }
-                                className="w-full accent-blue-600 cursor-pointer"
-                              />
-                            </div>
-                          </div>
 
-                          <div className="flex items-center justify-between gap-2 text-[11px]">
-                            <div className="inline-flex rounded-md border border-slate-200 overflow-hidden bg-white">
-                              <button
-                                type="button"
-                                onClick={() => updateBaseVideo(bv.id, { fit: 'cover' })}
-                                className={`px-2 py-0.5 font-medium cursor-pointer ${
-                                  bv.fit === 'cover'
-                                    ? 'bg-blue-600 text-white'
-                                    : 'text-slate-600 hover:bg-slate-50'
-                                }`}
-                              >
-                                {copy.frFitAutoFill}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => updateBaseVideo(bv.id, { fit: 'contain' })}
-                                className={`px-2 py-0.5 font-medium cursor-pointer ${
-                                  bv.fit === 'contain'
-                                    ? 'bg-blue-600 text-white'
-                                    : 'text-slate-600 hover:bg-slate-50'
-                                }`}
-                              >
-                                {copy.frFitInside}
-                              </button>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-[10px] text-slate-600">
+                                  <span>{copy.msVolumeLabel}</span>
+                                  <span className="font-mono tabular-nums" dir="ltr">
+                                    {Math.round(bv.volume * 100)}%
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={0}
+                                  max={1.5}
+                                  step={0.05}
+                                  value={bv.volume}
+                                  onChange={(e) =>
+                                    updateBaseVideo(bv.id, { volume: Number(e.target.value) })
+                                  }
+                                  className="w-full accent-blue-600 cursor-pointer"
+                                />
+                              </div>
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-[10px] text-slate-600">
+                                  <span>{copy.frVideoSpeed}</span>
+                                  <span className="font-mono tabular-nums font-semibold text-blue-700" dir="ltr">
+                                    {bv.playbackRate.toFixed(2).replace(/\.00$/, '.0')}x
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={0.25}
+                                  max={4}
+                                  step={0.05}
+                                  value={bv.playbackRate}
+                                  onChange={(e) =>
+                                    setBaseVideoSpeed(bv.id, Number(e.target.value))
+                                  }
+                                  className="w-full accent-blue-600 cursor-pointer"
+                                />
+                              </div>
                             </div>
-                            <span className="font-mono tabular-nums text-[10px] text-slate-500" dir="ltr">
-                              {bv.startTime.toFixed(1)}s · {bv.duration.toFixed(1)}s
-                            </span>
+
+                            {/* Quick Speed Presets */}
+                            <div className="grid grid-cols-5 gap-1">
+                              {[0.5, 1, 1.5, 2, 3].map((spd) => (
+                                <button
+                                  key={spd}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setBaseVideoSpeed(bv.id, spd);
+                                  }}
+                                  className={`py-0.5 text-[10px] font-mono font-semibold rounded border cursor-pointer ${
+                                    Math.abs(bv.playbackRate - spd) < 0.03
+                                      ? 'bg-blue-600 text-white border-blue-600'
+                                      : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400'
+                                  }`}
+                                >
+                                  {spd}x
+                                </button>
+                              ))}
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <div className="inline-flex rounded-md border border-slate-200 overflow-hidden bg-white">
+                                <button
+                                  type="button"
+                                  onClick={() => updateBaseVideo(bv.id, { fit: 'cover' })}
+                                  className={`px-2 py-0.5 font-medium cursor-pointer ${
+                                    bv.fit === 'cover'
+                                      ? 'bg-blue-600 text-white'
+                                      : 'text-slate-600 hover:bg-slate-50'
+                                  }`}
+                                >
+                                  {copy.frFitAutoFill}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => updateBaseVideo(bv.id, { fit: 'contain' })}
+                                  className={`px-2 py-0.5 font-medium cursor-pointer ${
+                                    bv.fit === 'contain'
+                                      ? 'bg-blue-600 text-white'
+                                      : 'text-slate-600 hover:bg-slate-50'
+                                  }`}
+                                >
+                                  {copy.frFitInside}
+                                </button>
+                              </div>
+                              <span className="font-mono tabular-nums text-[10px] text-slate-500" dir="ltr">
+                                {bv.startTime.toFixed(1)}s · {bv.duration.toFixed(1)}s
+                              </span>
+                            </div>
+
+                            {/* Per-Clip Entry Transition Selector */}
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+                              <label className="text-[11px] font-medium text-slate-600 whitespace-nowrap">
+                                {lang === 'ur' ? 'ٹرانزیشن' : 'Transition'}
+                              </label>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <select
+                                  value={bv.transitionIn}
+                                  onChange={(e) =>
+                                    updateBaseVideo(bv.id, {
+                                      transitionIn: e.target.value as MasterTransitionType,
+                                    })
+                                  }
+                                  className="px-2 py-1 text-[11px] font-medium bg-white border border-slate-200 rounded-md text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                                >
+                                  {MASTER_TRANSITIONS.map((t) => (
+                                    <option key={t.id} value={t.id}>
+                                      {lang === 'ur' ? t.nameUr : t.nameEn}
+                                    </option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  onClick={() => selectTransitionForBaseVideo(bv.id, bv.startTime)}
+                                  title={lang === 'ur' ? 'سب ٹرانزیشنز دیکھیں' : 'Open Transitions'}
+                                  className="p-1 text-blue-600 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 cursor-pointer shrink-0"
+                                >
+                                  <Sparkles className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -894,73 +1591,134 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                     </p>
                   ) : (
                     <div className="space-y-2.5">
-                      {project.audioClips.map((ac) => (
-                        <div
-                          key={ac.id}
-                          className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-slate-900 truncate">
-                              {ac.name}
-                            </span>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => updateAudioClip(ac.id, { muted: !ac.muted })}
-                                className="p-1 text-slate-600 hover:text-slate-900 cursor-pointer"
-                              >
-                                {ac.muted ? (
-                                  <VolumeX className="w-3.5 h-3.5 text-red-500" />
-                                ) : (
-                                  <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => removeAudioClip(ac.id)}
-                                className="p-1 text-slate-500 hover:text-red-600 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+                      {project.audioClips.map((ac) => {
+                        const isSelAud = selectedAudioClipId === ac.id;
+                        const acSpeed = ac.playbackRate ?? 1;
+                        const canCutAc =
+                          playheadTime > ac.startTime + 0.2 &&
+                          playheadTime < ac.startTime + ac.duration - 0.2;
+                        return (
+                          <div
+                            key={ac.id}
+                            onClick={() => {
+                              setSelectedAudioClipId(ac.id);
+                              setSelectedBaseVideoId(null);
+                              setSelectedClipId(null);
+                            }}
+                            className={`p-3 rounded-xl border space-y-2.5 transition-colors cursor-pointer ${
+                              isSelAud
+                                ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500/20'
+                                : 'border-slate-200 bg-slate-50/70 hover:border-slate-300'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-slate-900 truncate">
+                                {ac.name}
+                              </span>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={!canCutAc || isSplitting}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsPlaying(false);
+                                    void splitAudioClipAt(ac.id, playheadTime);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold rounded border border-slate-200 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                                  title={
+                                    lang === 'ur'
+                                      ? 'پلے ہیڈ پر آڈیو کٹ کریں'
+                                      : 'Split audio at playhead'
+                                  }
+                                >
+                                  <Scissors className="w-3 h-3" />
+                                  <span>{lang === 'ur' ? 'کٹ' : 'Split'}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    updateAudioClip(ac.id, { muted: !ac.muted });
+                                  }}
+                                  className="p-1 text-slate-600 hover:text-slate-900 cursor-pointer"
+                                >
+                                  {ac.muted ? (
+                                    <VolumeX className="w-3.5 h-3.5 text-red-500" />
+                                  ) : (
+                                    <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    removeAudioClip(ac.id);
+                                  }}
+                                  className="p-1 text-slate-500 hover:text-red-600 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </div>
-                          </div>
 
-                          <div className="space-y-1">
-                            <div className="flex justify-between text-[10px] text-slate-600">
-                              <span>{copy.msVolumeLabel}</span>
-                              <span className="font-mono tabular-nums" dir="ltr">
-                                {Math.round(ac.volume * 100)}%
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-[10px] text-slate-600">
+                                  <span>{copy.msVolumeLabel}</span>
+                                  <span className="font-mono tabular-nums" dir="ltr">
+                                    {Math.round(ac.volume * 100)}%
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={0}
+                                  max={1.5}
+                                  step={0.05}
+                                  value={ac.volume}
+                                  onChange={(e) =>
+                                    updateAudioClip(ac.id, { volume: Number(e.target.value) })
+                                  }
+                                  className="w-full accent-emerald-600 cursor-pointer"
+                                />
+                              </div>
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-[10px] text-slate-600">
+                                  <span>{copy.frVideoSpeed}</span>
+                                  <span className="font-mono tabular-nums font-semibold text-emerald-700" dir="ltr">
+                                    {acSpeed.toFixed(2).replace(/\.00$/, '.0')}x
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={0.25}
+                                  max={4}
+                                  step={0.05}
+                                  value={acSpeed}
+                                  onChange={(e) =>
+                                    setAudioClipSpeed(ac.id, Number(e.target.value))
+                                  }
+                                  className="w-full accent-emerald-600 cursor-pointer"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-between text-[11px]">
+                              <label className="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={ac.loop}
+                                  onChange={(e) => updateAudioClip(ac.id, { loop: e.target.checked })}
+                                  className="w-3.5 h-3.5 rounded text-emerald-600"
+                                />
+                                <span>{copy.brollLoop}</span>
+                              </label>
+                              <span className="font-mono tabular-nums text-[10px] text-slate-500" dir="ltr">
+                                {ac.startTime.toFixed(1)}s · {ac.duration.toFixed(1)}s
                               </span>
                             </div>
-                            <input
-                              type="range"
-                              min={0}
-                              max={1.5}
-                              step={0.05}
-                              value={ac.volume}
-                              onChange={(e) =>
-                                updateAudioClip(ac.id, { volume: Number(e.target.value) })
-                              }
-                              className="w-full accent-emerald-600 cursor-pointer"
-                            />
                           </div>
-
-                          <div className="flex items-center justify-between text-[11px]">
-                            <label className="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={ac.loop}
-                                onChange={(e) => updateAudioClip(ac.id, { loop: e.target.checked })}
-                                className="w-3.5 h-3.5 rounded text-emerald-600"
-                              />
-                              <span>{copy.brollLoop}</span>
-                            </label>
-                            <span className="font-mono tabular-nums text-[10px] text-slate-500" dir="ltr">
-                              {ac.startTime.toFixed(1)}s · {ac.duration.toFixed(1)}s
-                            </span>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -1321,6 +2079,155 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                           />
                         </div>
                       </div>
+
+                      {/* Cut / Split & Clip Speed Control Card */}
+                      <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-900">
+                            <Scissors className="w-3 h-3 text-blue-600" />
+                            <span>{lang === 'ur' ? 'کلپ کٹ اور اسپیڈ' : 'Cut & Speed'}</span>
+                          </span>
+                          <span className="font-mono text-[10px] font-semibold text-blue-700" dir="ltr">
+                            {(selectedClip.playbackRate ?? 1).toFixed(2).replace(/\.00$/, '.0')}x
+                          </span>
+                        </div>
+
+                        {/* Split / Cut Left / Cut Right Buttons */}
+                        <div className="grid grid-cols-3 gap-1">
+                          <button
+                            type="button"
+                            disabled={!canCutSelectedAtPlayhead || isSplitting}
+                            onClick={() => void handleSplitSelectedClip()}
+                            className="inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-semibold rounded-md border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                            title={
+                              lang === 'ur'
+                                ? 'پلے ہیڈ کی جگہ سے کلپ کو 2 حصوں میں کٹ کریں'
+                                : 'Split clip into 2 parts at playhead'
+                            }
+                          >
+                            <Scissors className="w-3 h-3" />
+                            <span>{lang === 'ur' ? 'اسپلٹ' : 'Split'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!canCutSelectedAtPlayhead}
+                            onClick={() => handleTrimSelectedEdge('start')}
+                            className="inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                            title={
+                              lang === 'ur'
+                                ? 'پلے ہیڈ سے پہلے والا حصہ کٹ کریں'
+                                : 'Trim start to playhead'
+                            }
+                          >
+                            <ArrowLeftToLine className="w-3 h-3" />
+                            <span>{lang === 'ur' ? 'شروع کٹ' : 'Cut L'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!canCutSelectedAtPlayhead}
+                            onClick={() => handleTrimSelectedEdge('end')}
+                            className="inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                            title={
+                              lang === 'ur'
+                                ? 'پلے ہیڈ کے بعد والا حصہ کٹ کریں'
+                                : 'Trim end to playhead'
+                            }
+                          >
+                            <ArrowRightToLine className="w-3 h-3" />
+                            <span>{lang === 'ur' ? 'آخر کٹ' : 'Cut R'}</span>
+                          </button>
+                        </div>
+
+                        {/* Speed Slider & Presets */}
+                        <div className="space-y-1.5">
+                          <input
+                            type="range"
+                            min={0.25}
+                            max={4}
+                            step={0.05}
+                            value={selectedClip.playbackRate ?? 1}
+                            onChange={(e) =>
+                              setOverlayClipSpeed(selectedClip.id, Number(e.target.value))
+                            }
+                            className="w-full accent-blue-600 cursor-pointer"
+                          />
+                          <div className="grid grid-cols-5 gap-1">
+                            {[0.5, 1, 1.5, 2, 3].map((spd) => (
+                              <button
+                                key={spd}
+                                type="button"
+                                onClick={() => setOverlayClipSpeed(selectedClip.id, spd)}
+                                className={`py-0.5 text-[10px] font-mono font-semibold rounded border cursor-pointer ${
+                                  Math.abs((selectedClip.playbackRate ?? 1) - spd) < 0.03
+                                    ? 'bg-blue-600 text-white border-blue-600'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400'
+                                }`}
+                              >
+                                {spd}x
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Quick Clip Transition In / Out Controls */}
+                      <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-900">
+                            <Sparkles className="w-3 h-3 text-blue-600" />
+                            <span>{lang === 'ur' ? 'کلپ ٹرانزیشن' : 'Clip Transitions'}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => selectTransitionForOverlay(selectedClip.id, selectedClip.startTime)}
+                            className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                          >
+                            {lang === 'ur' ? 'سب اسٹائلز' : 'All Styles'}
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <label className="space-y-1">
+                            <span className="block text-[10px] font-medium text-slate-500">
+                              {lang === 'ur' ? 'انٹری (In)' : 'In'}
+                            </span>
+                            <select
+                              value={selectedClip.transitionIn}
+                              onChange={(e) =>
+                                updateOverlayClip(selectedClip.id, {
+                                  transitionIn: e.target.value as MasterTransitionType,
+                                })
+                              }
+                              className="w-full px-2 py-1 text-[11px] font-medium bg-white border border-slate-200 rounded-md text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                            >
+                              {MASTER_TRANSITIONS.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                  {lang === 'ur' ? t.nameUr : t.nameEn}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="space-y-1">
+                            <span className="block text-[10px] font-medium text-slate-500">
+                              {lang === 'ur' ? 'ایگزٹ (Out)' : 'Out'}
+                            </span>
+                            <select
+                              value={selectedClip.transitionOut}
+                              onChange={(e) =>
+                                updateOverlayClip(selectedClip.id, {
+                                  transitionOut: e.target.value as MasterTransitionType,
+                                })
+                              }
+                              className="w-full px-2 py-1 text-[11px] font-medium bg-white border border-slate-200 rounded-md text-slate-800 focus:outline-none focus:border-blue-600 cursor-pointer"
+                            >
+                              {MASTER_TRANSITIONS.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                  {lang === 'ur' ? t.nameUr : t.nameEn}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                      </div>
                     </div>
 
                     <hr className="border-slate-200" />
@@ -1578,9 +2485,9 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
 
           {/* ==================== MULTI-TRACK MASTER TIMELINE ==================== */}
           <div className="bg-white border-t border-slate-200 px-4 py-3 space-y-2.5 shrink-0">
-            {/* Transport Bar */}
+            {/* Transport & Quick Clip Edit Bar (Split / Trim / Speed / Add Timeline Track) */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -1618,24 +2525,222 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                 </button>
 
                 <span
-                  className="font-mono tabular-nums text-xs font-semibold text-slate-900 px-2"
+                  className="font-mono tabular-nums text-xs font-semibold text-slate-900 px-1.5"
                   dir="ltr"
                 >
                   {formatTimecode(playheadTime)} / {formatTimecode(project.duration)}
                 </span>
+
+                {/* Active Selected Clip Quick Cut & Speed Controls */}
+                <div className="h-4 w-px bg-slate-200 hidden sm:block" />
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={!canCutSelectedAtPlayhead || isSplitting}
+                    onClick={() => void handleSplitSelectedClip()}
+                    title={
+                      activeSelectedClip
+                        ? lang === 'ur'
+                          ? `${activeSelectedClip.name} کو پلے ہیڈ پر کٹ کریں`
+                          : `Split "${activeSelectedClip.name}" at playhead`
+                        : lang === 'ur'
+                          ? 'پہلے کوئی کلپ سلیکٹ کریں اور پلے ہیڈ اس کے اندر رکھیں'
+                          : 'Select a clip and move playhead inside it to cut'
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border border-slate-200 bg-white text-slate-800 hover:border-blue-500 hover:text-blue-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+                  >
+                    <Scissors className="w-3.5 h-3.5 text-blue-600" />
+                    <span>{lang === 'ur' ? 'کٹ / اسپلٹ' : 'Split / Cut'}</span>
+                  </button>
+
+                  {activeSelectedClip && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={!canCutSelectedAtPlayhead}
+                        onClick={() => handleTrimSelectedEdge('start')}
+                        title={
+                          lang === 'ur'
+                            ? 'پلے ہیڈ سے پہلے والا حصہ کٹ کریں'
+                            : 'Trim start to playhead'
+                        }
+                        className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-700 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        <ArrowLeftToLine className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!canCutSelectedAtPlayhead}
+                        onClick={() => handleTrimSelectedEdge('end')}
+                        title={
+                          lang === 'ur'
+                            ? 'پلے ہیڈ کے بعد والا حصہ کٹ کریں'
+                            : 'Trim end to playhead'
+                        }
+                        className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-700 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        <ArrowRightToLine className="w-3.5 h-3.5" />
+                      </button>
+
+                      {/* Inline Speed Picker for Selected Clip */}
+                      <label
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-amber-200 bg-amber-50/70 text-[11px] font-semibold text-amber-900"
+                        title={
+                          lang === 'ur'
+                            ? `${activeSelectedClip.name} کی اسپیڈ کنٹرول کریں`
+                            : `Speed for ${activeSelectedClip.name}`
+                        }
+                      >
+                        <Gauge className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <select
+                          value={
+                            [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4].some(
+                              (v) => Math.abs(v - activeSelectedClip.speed) < 0.02
+                            )
+                              ? String(
+                                  [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4].find(
+                                    (v) => Math.abs(v - activeSelectedClip.speed) < 0.02
+                                  )
+                                )
+                              : 'custom'
+                          }
+                          onChange={(e) => {
+                            if (e.target.value === 'custom') return;
+                            handleChangeSelectedSpeed(Number(e.target.value));
+                          }}
+                          dir="ltr"
+                          className="bg-transparent font-mono font-semibold text-amber-900 focus:outline-none cursor-pointer"
+                        >
+                          {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4].map((spd) => (
+                            <option key={spd} value={String(spd)}>
+                              {spd}x
+                            </option>
+                          ))}
+                          {![0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4].some(
+                            (v) => Math.abs(v - activeSelectedClip.speed) < 0.02
+                          ) && (
+                            <option value="custom">
+                              {activeSelectedClip.speed.toFixed(2)}x
+                            </option>
+                          )}
+                        </select>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={handleDeleteSelectedClip}
+                        title={lang === 'ur' ? 'سلیکٹڈ کلپ ڈیلیٹ کریں' : 'Delete selected clip'}
+                        className="p-1.5 rounded-lg border border-slate-200 bg-white text-red-600 hover:bg-red-50 hover:border-red-300 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
+                  onClick={() => {
+                    const newTrackIdx = addOverlayTrack();
+                    setOverlayAddMenu({
+                      trackIndex: newTrackIdx,
+                      startSec: Number(Math.max(0, playheadTime).toFixed(2)),
+                      label: `V${newTrackIdx + 2}`,
+                    });
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 cursor-pointer whitespace-nowrap"
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>{lang === 'ur' ? '+ نئی ٹائم لائن' : '+ Add Timeline'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setLeftTab('tools')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 cursor-pointer whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{copy.msAddToolAtPlayhead}</span>
                 </button>
               </div>
             </div>
+
+            {/* Quick-Add Bar when '+' is clicked on an Overlay Track (V2+) */}
+            {overlayAddMenu && (
+              <div className="mb-2 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/95 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-900">
+                  <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white font-mono text-[10px]">
+                    {overlayAddMenu.label}
+                  </span>
+                  <span className="font-mono tabular-nums text-indigo-700" dir="ltr">
+                    @{overlayAddMenu.startSec.toFixed(1)}s
+                  </span>
+                  <span className="text-indigo-800">
+                    {lang === 'ur' ? 'اگلا کلپ شامل کریں:' : 'Add next clip:'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      pendingOverlayTargetRef.current = {
+                        startTime: overlayAddMenu.startSec,
+                        trackIndex: overlayAddMenu.trackIndex,
+                      };
+                      setPlayheadTime(overlayAddMenu.startSec);
+                      overlayInputRef.current?.click();
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <ImageIcon className="w-3 h-3" />
+                    <span>{lang === 'ur' ? 'ویڈیو / امیج امپورٹ' : 'Import Video / Image'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      pendingToolTargetRef.current = {
+                        startTime: overlayAddMenu.startSec,
+                        trackIndex: overlayAddMenu.trackIndex,
+                      };
+                      setPlayheadTime(overlayAddMenu.startSec);
+                      setLeftTab('tools');
+                      setOverlayAddMenu(null);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-50 rounded-md cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>{lang === 'ur' ? 'ٹول کلپ لگائیں' : 'Add Tool Clip'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addQuickTextOverlay(
+                        lang === 'ur' ? 'بریکنگ نیوز اپ ڈیٹ' : 'BREAKING UPDATE',
+                        overlayAddMenu.startSec,
+                        overlayAddMenu.trackIndex
+                      );
+                      setPlayheadTime(overlayAddMenu.startSec);
+                      setLeftTab('layer');
+                      setOverlayAddMenu(null);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-md cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <Type className="w-3 h-3" />
+                    <span>{lang === 'ur' ? 'ٹیکسٹ' : 'Text'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOverlayAddMenu(null)}
+                    className="p-1 text-indigo-500 hover:text-indigo-800 rounded hover:bg-indigo-100 cursor-pointer"
+                    title={lang === 'ur' ? 'بند کریں' : 'Close'}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Scrubbable Ruler + Stacked Tracks */}
             <div className="relative select-none" dir="ltr">
@@ -1678,136 +2783,387 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
               </div>
 
               {/* Tracks Container */}
-              <div className="relative max-h-[210px] overflow-y-auto border-x border-b border-slate-200 rounded-b-lg divide-y divide-slate-200 bg-slate-50/70">
+              <div className="relative max-h-[248px] overflow-y-auto border-x border-b border-slate-200 rounded-b-lg divide-y divide-slate-200 bg-slate-50/70">
                 {/* Global Playhead Needle across all tracks */}
                 <div
                   className="absolute top-0 bottom-0 w-0.5 bg-red-500/80 z-20 pointer-events-none"
                   style={{ left: `${playheadPct}%` }}
                 />
 
-                {/* Overlay / Tool B-Roll Tracks (V2, V3...) */}
+                {/* Overlay / Tool B-Roll Tracks (V2, V3, V4...) */}
                 {overlayTrackIndices.map((trackIdx) => {
                   const clipsInRow = project.overlayClips.filter((c) => c.trackIndex === trackIdx);
+                  const rowLastEnd = clipsInRow.reduce(
+                    (m, c) => Math.max(m, c.startTime + c.duration),
+                    0
+                  );
+                  const rowEndPct = Math.min(
+                    100,
+                    (rowLastEnd / Math.max(0.1, project.duration)) * 100
+                  );
+                  const rowPinRight = rowEndPct > 90;
+                  const trackLabel = `V${trackIdx + 2}`;
+                  const isAddMenuOpen = overlayAddMenu?.trackIndex === trackIdx;
+
                   return (
                     <div key={`ov-${trackIdx}`} className="relative h-10 flex items-center">
                       <span className="absolute left-1.5 z-10 text-[9px] font-mono font-bold text-slate-400 pointer-events-none">
-                        V{trackIdx + 2}
+                        {trackLabel}
                       </span>
-                      {clipsInRow.length === 0 && (
-                        <span className="w-full text-center text-[10px] text-slate-400 pointer-events-none">
-                          {copy.msOverlayTrackEmpty}
-                        </span>
-                      )}
-                      {clipsInRow.map((clip) => {
-                        const leftPct = (clip.startTime / Math.max(0.1, project.duration)) * 100;
-                        const widthPct = Math.max(
-                          3,
-                          (clip.duration / Math.max(0.1, project.duration)) * 100
-                        );
-                        const active = selectedClipId === clip.id;
-                        const bgCol = getClipAccentColor(clip.toolId);
-                        return (
-                          <div
-                            key={clip.id}
-                            onMouseDown={(e) => {
-                              e.stopPropagation();
-                              selectClipAndInspect(clip.id);
-                              timelineDragRef.current = {
-                                kind: 'overlay-move',
-                                id: clip.id,
-                                startClientX: e.clientX,
-                                origStart: clip.startTime,
-                                origDur: clip.duration,
-                              };
+                      {clipsInRow.length === 0 ? (
+                        <div className="w-full h-full flex items-center">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsPlaying(false);
+                              setOverlayAddMenu({
+                                trackIndex: trackIdx,
+                                startSec: Number(Math.max(0, playheadTime).toFixed(2)),
+                                label: trackLabel,
+                              });
                             }}
-                            className={`absolute top-1 bottom-1 rounded-md px-2 flex items-center justify-between gap-1 text-[10px] font-semibold text-white cursor-grab active:cursor-grabbing overflow-hidden ${
-                              active ? 'ring-2 ring-slate-900 shadow-xs z-10' : 'opacity-90 hover:opacity-100'
-                            } ${!clip.visible ? 'opacity-40' : ''}`}
-                            style={{
-                              left: `${leftPct}%`,
-                              width: `${widthPct}%`,
-                              backgroundColor: bgCol,
-                            }}
-                            title={`${clip.name} (${clip.startTime.toFixed(1)}s - ${(clip.startTime + clip.duration).toFixed(1)}s)`}
+                            className="flex-1 h-full flex items-center justify-center gap-1.5 text-[10px] font-medium text-slate-400 hover:text-indigo-700 hover:bg-indigo-50/50 cursor-pointer"
                           >
-                            <span className="truncate">{clip.name}</span>
-                            {clip.transparentBg && (
-                              <span className="text-[8px] font-mono bg-black/25 px-1 rounded shrink-0">
-                                ALPHA
-                              </span>
-                            )}
-                            {/* Right Edge Duration Resize Handle */}
-                            <div
-                              onMouseDown={(e) => {
-                                e.stopPropagation();
-                                selectClipAndInspect(clip.id);
-                                timelineDragRef.current = {
-                                  kind: 'overlay-resize',
-                                  id: clip.id,
-                                  startClientX: e.clientX,
-                                  origStart: clip.startTime,
-                                  origDur: clip.duration,
-                                };
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>
+                              {lang === 'ur'
+                                ? `${trackLabel} ٹائم لائن پر کلپ شامل کریں`
+                                : `Add clip to ${trackLabel} timeline`}
+                            </span>
+                          </button>
+                          {overlayTrackIndices.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                removeEmptyOverlayTrack(trackIdx);
+                                if (overlayAddMenu?.trackIndex === trackIdx) {
+                                  setOverlayAddMenu(null);
+                                }
                               }}
-                              className="absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize bg-black/25 hover:bg-white/40"
-                            />
-                          </div>
-                        );
-                      })}
+                              title={lang === 'ur' ? 'خالی ٹائم لائن ہٹائیں' : 'Remove empty track'}
+                              className="px-2 h-full text-slate-400 hover:text-red-600 hover:bg-red-50/60 cursor-pointer shrink-0"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <>
+                          {clipsInRow.map((clip) => {
+                            const leftPct = (clip.startTime / Math.max(0.1, project.duration)) * 100;
+                            const widthPct = Math.max(
+                              3,
+                              (clip.duration / Math.max(0.1, project.duration)) * 100
+                            );
+                            const active = selectedClipId === clip.id;
+                            const bgCol = getClipAccentColor(clip.toolId);
+                            const clipRate = clip.playbackRate ?? 1;
+                            return (
+                              <div
+                                key={clip.id}
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  selectClipAndInspect(clip.id);
+                                  timelineDragRef.current = {
+                                    kind: 'overlay-move',
+                                    id: clip.id,
+                                    startClientX: e.clientX,
+                                    origStart: clip.startTime,
+                                    origDur: clip.duration,
+                                  };
+                                }}
+                                className={`absolute top-1 bottom-1 rounded-md px-2.5 flex items-center justify-between gap-1 text-[10px] font-semibold text-white cursor-grab active:cursor-grabbing overflow-hidden ${
+                                  active ? 'ring-2 ring-slate-900 shadow-xs z-10' : 'opacity-90 hover:opacity-100'
+                                } ${!clip.visible ? 'opacity-40' : ''}`}
+                                style={{
+                                  left: `${leftPct}%`,
+                                  width: `${widthPct}%`,
+                                  backgroundColor: bgCol,
+                                }}
+                                title={`${clip.name} (${clip.startTime.toFixed(1)}s - ${(clip.startTime + clip.duration).toFixed(1)}s · ${clipRate.toFixed(2).replace(/\.00$/, '')}x)`}
+                              >
+                                {/* Left Edge Trim Handle */}
+                                <div
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    selectClipAndInspect(clip.id);
+                                    timelineDragRef.current = {
+                                      kind: 'overlay-trim-left',
+                                      id: clip.id,
+                                      startClientX: e.clientX,
+                                      origStart: clip.startTime,
+                                      origDur: clip.duration,
+                                    };
+                                  }}
+                                  title={lang === 'ur' ? 'شروع سے ٹرم کریں' : 'Drag to trim start'}
+                                  className="absolute left-0 top-0 bottom-0 w-2 cursor-ew-resize bg-black/20 hover:bg-white/45 z-20"
+                                />
+
+                                <div className="flex items-center gap-1 min-w-0 pl-1">
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      selectTransitionForOverlay(clip.id, clip.startTime);
+                                    }}
+                                    title={`${lang === 'ur' ? 'ٹرانزیشن' : 'Transition'}: ${getTransitionMeta(clip.transitionIn).nameEn}`}
+                                    className={`inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[8px] font-mono shrink-0 cursor-pointer transition-colors ${
+                                      clip.transitionIn !== 'none'
+                                        ? 'bg-white/25 hover:bg-white/40 text-white'
+                                        : 'bg-black/20 hover:bg-black/35 text-white/75'
+                                    }`}
+                                  >
+                                    <Sparkles className="w-2.5 h-2.5" />
+                                    {clip.transitionIn !== 'none' && (
+                                      <span>{getTransitionMeta(clip.transitionIn).shortEn}</span>
+                                    )}
+                                  </button>
+                                  <span className="truncate">{clip.name}</span>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0 pr-1.5">
+                                  {Math.abs(clipRate - 1) > 0.02 && (
+                                    <span className="text-[8px] font-mono bg-amber-400 text-slate-950 px-1 rounded font-bold">
+                                      {clipRate.toFixed(2).replace(/\.00$/, '')}x
+                                    </span>
+                                  )}
+                                  {clip.transparentBg && (
+                                    <span className="text-[8px] font-mono bg-black/25 px-1 rounded">
+                                      ALPHA
+                                    </span>
+                                  )}
+                                </div>
+
+                                {/* Right Edge Trim Handle */}
+                                <div
+                                  onMouseDown={(e) => {
+                                    e.stopPropagation();
+                                    selectClipAndInspect(clip.id);
+                                    timelineDragRef.current = {
+                                      kind: 'overlay-trim-right',
+                                      id: clip.id,
+                                      startClientX: e.clientX,
+                                      origStart: clip.startTime,
+                                      origDur: clip.duration,
+                                    };
+                                  }}
+                                  title={lang === 'ur' ? 'آخر سے ٹرم کریں' : 'Drag to trim end'}
+                                  className="absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize bg-black/25 hover:bg-white/45 z-20"
+                                />
+                              </div>
+                            );
+                          })}
+
+                          {/* '+' Button Right After Last Clip on Overlay Track */}
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsPlaying(false);
+                              setPlayheadTime(Number(rowLastEnd.toFixed(2)));
+                              setOverlayAddMenu((prev) =>
+                                prev?.trackIndex === trackIdx
+                                  ? null
+                                  : {
+                                      trackIndex: trackIdx,
+                                      startSec: Number(rowLastEnd.toFixed(2)),
+                                      label: trackLabel,
+                                    }
+                              );
+                            }}
+                            style={rowPinRight ? undefined : { left: `calc(${rowEndPct}% + 6px)` }}
+                            title={
+                              lang === 'ur'
+                                ? `${trackLabel} پر اگلا کلپ شامل کریں`
+                                : `Add next clip on ${trackLabel}`
+                            }
+                            className={`absolute top-1/2 -translate-y-1/2 ${
+                              rowPinRight ? 'right-1.5' : ''
+                            } z-30 w-6 h-6 rounded-md border flex items-center justify-center shadow-xs transition-all hover:scale-105 cursor-pointer ${
+                              isAddMenuOpen
+                                ? 'bg-indigo-700 border-white text-white ring-2 ring-indigo-300'
+                                : 'bg-indigo-600 hover:bg-indigo-700 border-white text-white'
+                            }`}
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   );
                 })}
 
                 {/* Main Base Video Track (V1) */}
-                <div className="relative h-10 flex items-center bg-slate-100/70">
-                  <span className="absolute left-1.5 z-10 text-[9px] font-mono font-bold text-slate-500 pointer-events-none">
-                    V1
-                  </span>
-                  {project.baseVideos.length === 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => videoInputRef.current?.click()}
-                      className="w-full h-full flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500 hover:text-blue-700 hover:bg-blue-50/50 cursor-pointer"
-                    >
-                      <Video className="w-3.5 h-3.5" />
-                      <span>{copy.msVideoTrackEmpty}</span>
-                    </button>
-                  ) : (
-                    project.baseVideos.map((bv) => {
-                      const leftPct = (bv.startTime / Math.max(0.1, project.duration)) * 100;
-                      const widthPct = Math.max(
-                        4,
-                        (bv.duration / Math.max(0.1, project.duration)) * 100
-                      );
-                      return (
-                        <div
-                          key={bv.id}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                            setLeftTab('media');
-                            timelineDragRef.current = {
-                              kind: 'video-move',
-                              id: bv.id,
-                              startClientX: e.clientX,
-                              origStart: bv.startTime,
-                              origDur: bv.duration,
-                            };
-                          }}
-                          className="absolute top-1 bottom-1 rounded-md bg-slate-800 text-white px-2.5 flex items-center justify-between gap-2 text-[10px] font-semibold cursor-grab active:cursor-grabbing overflow-hidden"
-                          style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                {(() => {
+                  const v1LastEnd = project.baseVideos.reduce(
+                    (m, v) => Math.max(m, v.startTime + v.duration),
+                    0
+                  );
+                  const v1EndPct = Math.min(
+                    100,
+                    (v1LastEnd / Math.max(0.1, project.duration)) * 100
+                  );
+                  const v1PinRight = v1EndPct > 90;
+
+                  return (
+                    <div className="relative h-10 flex items-center bg-slate-100/70">
+                      <span className="absolute left-1.5 z-10 text-[9px] font-mono font-bold text-slate-500 pointer-events-none">
+                        V1
+                      </span>
+                      {project.baseVideos.length === 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => videoInputRef.current?.click()}
+                          className="w-full h-full flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500 hover:text-blue-700 hover:bg-blue-50/50 cursor-pointer"
                         >
-                          <span className="inline-flex items-center gap-1 truncate">
-                            <Video className="w-3 h-3 text-sky-400 shrink-0" />
-                            <span className="truncate">{bv.name}</span>
-                          </span>
-                          <span className="font-mono text-[9px] text-slate-300 shrink-0">
-                            {bv.muted ? 'MUTE' : `${Math.round(bv.volume * 100)}%`}
-                          </span>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
+                          <Video className="w-3.5 h-3.5" />
+                          <span>{copy.msVideoTrackEmpty}</span>
+                        </button>
+                      ) : (
+                        <>
+                          {[...project.baseVideos]
+                            .sort((a, b) => a.startTime - b.startTime)
+                            .map((bv, bvIdx) => {
+                              const leftPct = (bv.startTime / Math.max(0.1, project.duration)) * 100;
+                              const widthPct = Math.max(
+                                4,
+                                (bv.duration / Math.max(0.1, project.duration)) * 100
+                              );
+                              const isSelVid = selectedBaseVideoId === bv.id;
+                              const trMeta = getTransitionMeta(bv.transitionIn);
+                              return (
+                                <React.Fragment key={bv.id}>
+                                  <div
+                                    onMouseDown={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedBaseVideoId(bv.id);
+                                      setSelectedClipId(null);
+                                      setSelectedAudioClipId(null);
+                                      setLeftTab('media');
+                                      timelineDragRef.current = {
+                                        kind: 'video-move',
+                                        id: bv.id,
+                                        startClientX: e.clientX,
+                                        origStart: bv.startTime,
+                                        origDur: bv.duration,
+                                      };
+                                    }}
+                                    className={`absolute top-1 bottom-1 rounded-md bg-slate-800 text-white px-2.5 flex items-center justify-between gap-2 text-[10px] font-semibold cursor-grab active:cursor-grabbing overflow-hidden ${
+                                      isSelVid ? 'ring-2 ring-blue-500 z-10' : ''
+                                    }`}
+                                    style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                                    title={`${bv.name} (${bv.startTime.toFixed(1)}s - ${(bv.startTime + bv.duration).toFixed(1)}s · ${bv.playbackRate.toFixed(2).replace(/\.00$/, '')}x)`}
+                                  >
+                                    {/* Left Edge Trim Handle */}
+                                    <div
+                                      onMouseDown={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedBaseVideoId(bv.id);
+                                        setSelectedClipId(null);
+                                        setSelectedAudioClipId(null);
+                                        timelineDragRef.current = {
+                                          kind: 'video-trim-left',
+                                          id: bv.id,
+                                          startClientX: e.clientX,
+                                          origStart: bv.startTime,
+                                          origDur: bv.duration,
+                                        };
+                                      }}
+                                      title={lang === 'ur' ? 'شروع سے ٹرم کریں' : 'Drag to trim start'}
+                                      className="absolute left-0 top-0 bottom-0 w-2 cursor-ew-resize bg-white/10 hover:bg-blue-400/60 z-20"
+                                    />
+
+                                    <span className="inline-flex items-center gap-1 truncate pl-2">
+                                      <Video className="w-3 h-3 text-sky-400 shrink-0" />
+                                      <span className="truncate">{bv.name}</span>
+                                    </span>
+                                    <div className="flex items-center gap-1 shrink-0 pr-2">
+                                      {Math.abs(bv.playbackRate - 1) > 0.02 && (
+                                        <span className="text-[8px] font-mono bg-amber-400 text-slate-950 px-1 py-0.5 rounded font-bold">
+                                          {bv.playbackRate.toFixed(2).replace(/\.00$/, '')}x
+                                        </span>
+                                      )}
+                                      {bv.transitionIn !== 'none' && (
+                                        <span className="text-[8px] font-mono bg-blue-600/90 text-white px-1 py-0.5 rounded">
+                                          {trMeta.shortEn}
+                                        </span>
+                                      )}
+                                      <span className="font-mono text-[9px] text-slate-300">
+                                        {bv.muted ? 'MUTE' : `${Math.round(bv.volume * 100)}%`}
+                                      </span>
+                                    </div>
+
+                                    {/* Right Edge Trim Handle */}
+                                    <div
+                                      onMouseDown={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedBaseVideoId(bv.id);
+                                        setSelectedClipId(null);
+                                        setSelectedAudioClipId(null);
+                                        timelineDragRef.current = {
+                                          kind: 'video-trim-right',
+                                          id: bv.id,
+                                          startClientX: e.clientX,
+                                          origStart: bv.startTime,
+                                          origDur: bv.duration,
+                                        };
+                                      }}
+                                      title={lang === 'ur' ? 'آخر سے ٹرم کریں' : 'Drag to trim end'}
+                                      className="absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize bg-white/15 hover:bg-blue-400/60 z-20"
+                                    />
+                                  </div>
+
+                                  {/* Clickable Transition Seam Button right at the cut between clips */}
+                                  {(bvIdx > 0 || bv.transitionIn !== 'none') && (
+                                    <button
+                                      type="button"
+                                      onMouseDown={(e) => e.stopPropagation()}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        selectTransitionForBaseVideo(bv.id, bv.startTime);
+                                      }}
+                                      style={{ left: `${Math.max(1.5, leftPct)}%` }}
+                                      title={`${lang === 'ur' ? 'ٹرانزیشن منتخب کریں' : 'Pick Transition'}: ${trMeta.nameEn}`}
+                                      className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 w-5 h-5 rounded-md border flex items-center justify-center shadow-xs transition-transform hover:scale-110 cursor-pointer ${
+                                        bv.transitionIn !== 'none'
+                                          ? 'bg-blue-600 border-white text-white'
+                                          : 'bg-white border-slate-400 text-slate-700 hover:border-blue-600 hover:text-blue-600'
+                                      }`}
+                                    >
+                                      <Sparkles className="w-3 h-3" />
+                                    </button>
+                                  )}
+                                </React.Fragment>
+                              );
+                            })}
+
+                          {/* '+' Button Right After Last Video Clip on V1 */}
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsPlaying(false);
+                              videoInputRef.current?.click();
+                            }}
+                            style={v1PinRight ? undefined : { left: `calc(${v1EndPct}% + 6px)` }}
+                            title={
+                              lang === 'ur'
+                                ? 'اگلا ویڈیو کلپ امپورٹ کریں'
+                                : 'Import next video clip'
+                            }
+                            className={`absolute top-1/2 -translate-y-1/2 ${
+                              v1PinRight ? 'right-1.5' : ''
+                            } z-30 w-6 h-6 rounded-md bg-blue-600 hover:bg-blue-700 border border-white text-white flex items-center justify-center shadow-xs transition-transform hover:scale-105 cursor-pointer`}
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Music & Voiceover Audio Tracks (A1, A2...) */}
                 {project.audioClips.length === 0 ? (
@@ -1817,7 +3173,10 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                     </span>
                     <button
                       type="button"
-                      onClick={() => audioInputRef.current?.click()}
+                      onClick={() => {
+                        pendingAudioStartRef.current = null;
+                        audioInputRef.current?.click();
+                      }}
                       className="flex-1 h-full flex items-center justify-center gap-1.5 text-[11px] font-medium text-emerald-700/80 hover:text-emerald-800 hover:bg-emerald-50 cursor-pointer"
                     >
                       <Music className="w-3.5 h-3.5" />
@@ -1840,6 +3199,14 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                         4,
                         (ac.duration / Math.max(0.1, project.duration)) * 100
                       );
+                      const acEnd = Number((ac.startTime + ac.duration).toFixed(2));
+                      const acEndPct = Math.min(
+                        100,
+                        (acEnd / Math.max(0.1, project.duration)) * 100
+                      );
+                      const acPinRight = acEndPct > 90;
+                      const isSelAud = selectedAudioClipId === ac.id;
+                      const acRate = ac.playbackRate ?? 1;
                       const isVoice = ac.role === 'voice';
                       const laneBg = isVoice ? 'bg-blue-50/35' : 'bg-emerald-50/30';
                       const labelColor = isVoice ? 'text-blue-700' : 'text-emerald-700';
@@ -1848,6 +3215,9 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                         : ac.role === 'mixed'
                         ? 'bg-teal-700'
                         : 'bg-emerald-700';
+                      const plusBtnBg = isVoice
+                        ? 'bg-blue-600 hover:bg-blue-700'
+                        : 'bg-emerald-600 hover:bg-emerald-700';
 
                       return (
                         <div key={ac.id} className={`relative h-11 flex items-center ${laneBg}`}>
@@ -1859,6 +3229,9 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                           <div
                             onMouseDown={(e) => {
                               e.stopPropagation();
+                              setSelectedAudioClipId(ac.id);
+                              setSelectedBaseVideoId(null);
+                              setSelectedClipId(null);
                               setLeftTab('media');
                               timelineDragRef.current = {
                                 kind: 'audio-move',
@@ -1868,9 +3241,31 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                                 origDur: ac.duration,
                               };
                             }}
-                            className={`absolute top-1 bottom-1 rounded-md ${clipBg} text-white px-2 flex items-center justify-between gap-2 text-[10px] font-semibold cursor-grab active:cursor-grabbing overflow-hidden`}
+                            className={`absolute top-1 bottom-1 rounded-md ${clipBg} text-white px-2.5 flex items-center justify-between gap-2 text-[10px] font-semibold cursor-grab active:cursor-grabbing overflow-hidden ${
+                              isSelAud ? 'ring-2 ring-slate-900 shadow-xs z-10' : ''
+                            }`}
                             style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                            title={`${ac.name} (${ac.startTime.toFixed(1)}s - ${acEnd.toFixed(1)}s · ${acRate.toFixed(2).replace(/\.00$/, '')}x)`}
                           >
+                            {/* Left Edge Trim Handle */}
+                            <div
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                setSelectedAudioClipId(ac.id);
+                                setSelectedBaseVideoId(null);
+                                setSelectedClipId(null);
+                                timelineDragRef.current = {
+                                  kind: 'audio-trim-left',
+                                  id: ac.id,
+                                  startClientX: e.clientX,
+                                  origStart: ac.startTime,
+                                  origDur: ac.duration,
+                                };
+                              }}
+                              title={lang === 'ur' ? 'شروع سے ٹرم کریں' : 'Drag to trim start'}
+                              className="absolute left-0 top-0 bottom-0 w-2 cursor-ew-resize bg-black/20 hover:bg-white/45 z-20"
+                            />
+
                             {/* Decoded Waveform Bars */}
                             <div className="absolute inset-0 flex items-end gap-[2px] px-1 opacity-30 pointer-events-none">
                               {ac.waveform.map((pk, barIdx) => (
@@ -1881,7 +3276,7 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                                 />
                               ))}
                             </div>
-                            <span className="relative z-10 inline-flex items-center gap-1 truncate">
+                            <span className="relative z-10 inline-flex items-center gap-1 truncate pl-2">
                               {isVoice ? (
                                 <AudioLines className="w-3 h-3 text-blue-200 shrink-0" />
                               ) : (
@@ -1889,10 +3284,60 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
                               )}
                               <span className="truncate">{ac.name}</span>
                             </span>
-                            <span className="relative z-10 font-mono text-[9px] text-white/85 shrink-0">
-                              {ac.muted ? 'MUTE' : `${Math.round(ac.volume * 100)}%`}
-                            </span>
+                            <div className="relative z-10 flex items-center gap-1 shrink-0 pr-2">
+                              {Math.abs(acRate - 1) > 0.02 && (
+                                <span className="text-[8px] font-mono bg-amber-400 text-slate-950 px-1 rounded font-bold">
+                                  {acRate.toFixed(2).replace(/\.00$/, '')}x
+                                </span>
+                              )}
+                              <span className="font-mono text-[9px] text-white/85">
+                                {ac.muted ? 'MUTE' : `${Math.round(ac.volume * 100)}%`}
+                              </span>
+                            </div>
+
+                            {/* Right Edge Trim Handle */}
+                            <div
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                setSelectedAudioClipId(ac.id);
+                                setSelectedBaseVideoId(null);
+                                setSelectedClipId(null);
+                                timelineDragRef.current = {
+                                  kind: 'audio-trim-right',
+                                  id: ac.id,
+                                  startClientX: e.clientX,
+                                  origStart: ac.startTime,
+                                  origDur: ac.duration,
+                                };
+                              }}
+                              title={lang === 'ur' ? 'آخر سے ٹرم کریں' : 'Drag to trim end'}
+                              className="absolute right-0 top-0 bottom-0 w-2 cursor-ew-resize bg-black/25 hover:bg-white/45 z-20"
+                            />
                           </div>
+
+                          {/* '+' Button Right After Audio Clip */}
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsPlaying(false);
+                              setPlayheadTime(acEnd);
+                              pendingAudioStartRef.current = acEnd;
+                              audioInputRef.current?.click();
+                            }}
+                            style={acPinRight ? undefined : { left: `calc(${acEndPct}% + 6px)` }}
+                            title={
+                              lang === 'ur'
+                                ? 'اس کے بعد اگلی آڈیو امپورٹ کریں'
+                                : 'Import next audio clip after this'
+                            }
+                            className={`absolute top-1/2 -translate-y-1/2 ${
+                              acPinRight ? 'right-1.5' : ''
+                            } z-30 w-6 h-6 rounded-md ${plusBtnBg} border border-white text-white flex items-center justify-center shadow-xs transition-transform hover:scale-105 cursor-pointer`}
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       );
                     })}
@@ -1995,6 +3440,14 @@ export function MasterVideoStudio({ lang, onChangeLang, copy }: MasterVideoStudi
 
             {/* Host the Exact Full Linked Tool */}
             <div className="bg-transparent">
+              {linkedToolModal === 'minimal-templates' && (
+                <MinimalTemplatesStudio
+                  lang={lang}
+                  onChangeLang={onChangeLang}
+                  copy={copy}
+                  onSendToMaster={handleReceiveFromModalTool}
+                />
+              )}
               {linkedToolModal === 'bw-converter' && (
                 <BwConverterStudio
                   lang={lang}

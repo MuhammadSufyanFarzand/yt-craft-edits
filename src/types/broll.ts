@@ -76,6 +76,10 @@ export interface BRollItem {
   visible: boolean;
 }
 
+export type BRollCloudStyle = 'soft-white' | 'golden-mist' | 'dramatic';
+
+export type BRollCloudTarget = 'highlight' | 'center';
+
 export interface BRollProjectConfig {
   duration: number;
   fps: number;
@@ -83,6 +87,20 @@ export interface BRollProjectConfig {
   kenBurns: boolean;
   autoStagger: boolean;
   staggerStep: number;
+  /** Aerial top-down zoom through realistic parting clouds */
+  cloudZoom?: boolean;
+  /** Atmospheric cloud color palette */
+  cloudStyle?: BRollCloudStyle;
+  /** Cloud opacity/density (0.3 .. 1.0) */
+  cloudDensity?: number;
+  /** Target zoom magnification after parting through clouds (1.25 .. 2.8) */
+  cloudZoomLevel?: number;
+  /** Duration of the aerial cloud-parting dive in seconds (1.5 .. 6.0) */
+  cloudDuration?: number;
+  /** Where the aerial camera zooms specifically: highlighted/selected area or image center */
+  cloudTarget?: BRollCloudTarget;
+  /** Optional explicit item ID to focus on during aerial cloud zoom */
+  cloudTargetItemId?: string | null;
 }
 
 export const DEFAULT_BROLL_CONFIG: BRollProjectConfig = {
@@ -92,6 +110,13 @@ export const DEFAULT_BROLL_CONFIG: BRollProjectConfig = {
   kenBurns: true,
   autoStagger: true,
   staggerStep: 0.65,
+  cloudZoom: false,
+  cloudStyle: 'soft-white',
+  cloudDensity: 0.72,
+  cloudZoomLevel: 1.85,
+  cloudDuration: 3.2,
+  cloudTarget: 'highlight',
+  cloudTargetItemId: null,
 };
 
 export const HIGHLIGHT_SWATCHES = [

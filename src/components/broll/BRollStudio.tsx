@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Ban,
   CheckCircle2,
+  Cloud,
+  Crosshair,
   Download,
   Droplets,
   Film,
@@ -12,6 +14,7 @@ import {
   Loader2,
   MousePointer2,
   PenTool,
+  Play,
   RotateCcw,
   Trash2,
   Type,
@@ -20,6 +23,7 @@ import {
 } from 'lucide-react';
 import { loadImageElement } from '../../lib/bgRemover';
 import {
+  computeBRollCameraTransform,
   computeImageRect,
   DraftOverlay,
   getExportDimensions,
@@ -37,6 +41,8 @@ import {
   BlotchVariant,
   BRollAspect,
   BRollBlendMode,
+  BRollCloudStyle,
+  BRollCloudTarget,
   BRollFillImageFit,
   BRollItem,
   BRollProjectConfig,
@@ -345,6 +351,7 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
   };
 
   // Convert pointer coordinates on the preview canvas to normalized 0..1 image coordinates
+  // Applies the exact inverse of the active camera transform (Aerial Cloud Zoom / Ken Burns) so drawing stays 100% accurate
   const pointerToNormImagePoint = (e: React.PointerEvent<HTMLCanvasElement>): NormPoint | null => {
     const canvas = canvasRef.current;
     if (!canvas || !loadedImg) return null;
@@ -360,8 +367,21 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
       config.aspect
     );
 
-    const nx = (cx - imgRect.x) / Math.max(1, imgRect.w);
-    const ny = (cy - imgRect.y) / Math.max(1, imgRect.h);
+    const cam = computeBRollCameraTransform(
+      canvas.width,
+      canvas.height,
+      imgRect,
+      items,
+      config,
+      currentTime,
+      { isRecording: false }
+    );
+
+    const ix = (cx - cam.destX) / Math.max(0.0001, cam.scale) + cam.pivotX;
+    const iy = (cy - cam.destY) / Math.max(0.0001, cam.scale) + cam.pivotY;
+
+    const nx = (ix - imgRect.x) / Math.max(1, imgRect.w);
+    const ny = (iy - imgRect.y) / Math.max(1, imgRect.h);
     if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
     return { x: nx, y: ny };
   };
@@ -569,6 +589,31 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
     });
     setItems((prev) => prev.filter((it) => it.id !== id));
     if (selectedId === id) setSelectedId(null);
+    if (config.cloudTargetItemId === id) {
+      setConfig((prev) => ({ ...prev, cloudTargetItemId: null }));
+    }
+  };
+
+  const handleToggleCloudZoom = (enabled: boolean) => {
+    setConfig((prev) => ({
+      ...prev,
+      cloudZoom: enabled,
+      cloudStyle: prev.cloudStyle ?? 'soft-white',
+      cloudDensity: prev.cloudDensity ?? 0.72,
+      cloudZoomLevel: prev.cloudZoomLevel ?? 1.85,
+      cloudDuration: prev.cloudDuration ?? 3.2,
+      cloudTarget: prev.cloudTarget ?? 'highlight',
+    }));
+    if (enabled && loadedImg) {
+      setCurrentTime(0);
+      setIsPlaying(true);
+    }
+  };
+
+  const handlePreviewCloudZoom = () => {
+    if (!loadedImg) return;
+    setCurrentTime(0);
+    setIsPlaying(true);
   };
 
   const handleColorPick = (nextHex: string) => {
@@ -733,6 +778,23 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
                   : lang === 'ur'
                     ? 'سلیکٹڈ ایریے میں امیج لگائیں'
                     : 'Image Inside Area'}
+              </span>
+            </button>
+          )}
+
+          {loadedImg && (
+            <button
+              type="button"
+              onClick={() => handleToggleCloudZoom(!config.cloudZoom)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                config.cloudZoom
+                  ? 'text-sky-900 bg-sky-100 border-sky-300 hover:bg-sky-200/80'
+                  : 'text-slate-700 bg-white border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <Cloud className="w-3.5 h-3.5 text-sky-600" />
+              <span>
+                {lang === 'ur' ? 'بادلوں سے اوپر زوم' : 'Aerial Cloud Zoom'}
               </span>
             </button>
           )}
@@ -1521,6 +1583,217 @@ export function BRollStudio({ lang, onChangeLang, copy, onSendToMaster }: BRollS
                   className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600 cursor-pointer"
                 />
               </label>
+
+              {/* Aerial Top-Down Cloud-Parting Zoom Controls */}
+              <div className="p-3 rounded-xl border border-sky-200/80 bg-sky-50/50 space-y-3">
+                <label className="flex items-center justify-between gap-2 cursor-pointer">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                    <Cloud className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                    <span>
+                      {lang === 'ur' ? 'بادلوں سے اوپر زوم' : 'Aerial Cloud Zoom'}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(config.cloudZoom)}
+                    onChange={(e) => handleToggleCloudZoom(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-600 cursor-pointer"
+                  />
+                </label>
+
+                <p className="text-[11px] leading-relaxed text-slate-600">
+                  {lang === 'ur'
+                    ? 'اوپر سے ہلکے ریئلسٹک بادل سائیڈ پہ ہٹیں گے اور کیمرہ سموتھ زوم ہو کر آپ کے سلیکٹڈ ایریے پر جائے گا۔'
+                    : 'Realistic soft clouds part smoothly to the sides as the camera dives down and zooms onto your focus area.'}
+                </p>
+
+                {config.cloudZoom && (
+                  <div className="space-y-3 pt-2 border-t border-sky-200/70">
+                    {/* Replay Preview Button */}
+                    {loadedImg && (
+                      <button
+                        type="button"
+                        onClick={handlePreviewCloudZoom}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-800 bg-white border border-sky-200 rounded-lg hover:bg-sky-50 transition-colors cursor-pointer"
+                      >
+                        <Play className="w-3 h-3 fill-current" />
+                        <span>
+                          {lang === 'ur' ? 'کلاؤڈ زوم پریویو چلائیں' : 'Replay Cloud Zoom'}
+                        </span>
+                      </button>
+                    )}
+
+                    {/* Cloud Style Preset */}
+                    <div className="space-y-1">
+                      <span className="block text-[11px] font-medium text-slate-700">
+                        {lang === 'ur' ? 'بادلوں کا انداز' : 'Cloud Atmosphere'}
+                      </span>
+                      <div className="grid grid-cols-3 gap-1 p-0.5 bg-slate-200/70 rounded-md">
+                        {(
+                          [
+                            ['soft-white', lang === 'ur' ? 'ہلکے سفید' : 'Soft'],
+                            ['golden-mist', lang === 'ur' ? 'سنہری دھند' : 'Golden'],
+                            ['dramatic', lang === 'ur' ? 'گہرے بادل' : 'Dramatic'],
+                          ] as [BRollCloudStyle, string][]
+                        ).map(([styleId, label]) => (
+                          <button
+                            key={styleId}
+                            type="button"
+                            onClick={() => setConfig({ ...config, cloudStyle: styleId })}
+                            className={`px-1.5 py-1 text-[11px] font-medium rounded transition-colors cursor-pointer whitespace-nowrap truncate ${
+                              (config.cloudStyle ?? 'soft-white') === styleId
+                                ? 'bg-white text-slate-900 shadow-2xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Zoom Target */}
+                    <div className="space-y-1.5">
+                      <span className="block text-[11px] font-medium text-slate-700">
+                        {lang === 'ur' ? 'زوم کہاں جائے' : 'Zoom Focus Target'}
+                      </span>
+                      <div className="grid grid-cols-2 gap-1 p-0.5 bg-slate-200/70 rounded-md">
+                        {(
+                          [
+                            ['highlight', lang === 'ur' ? 'ہائی لائٹ ایریا' : 'Highlight Area'],
+                            ['center', lang === 'ur' ? 'امیج کا مرکز' : 'Image Center'],
+                          ] as [BRollCloudTarget, string][]
+                        ).map(([tgt, label]) => (
+                          <button
+                            key={tgt}
+                            type="button"
+                            onClick={() =>
+                              setConfig({
+                                ...config,
+                                cloudTarget: tgt,
+                                cloudTargetItemId: tgt === 'center' ? null : config.cloudTargetItemId,
+                              })
+                            }
+                            className={`px-2 py-1 text-[11px] font-medium rounded transition-colors cursor-pointer whitespace-nowrap truncate ${
+                              (config.cloudTarget ?? 'highlight') === tgt
+                                ? 'bg-white text-slate-900 shadow-2xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {selectedItem && (config.cloudTarget ?? 'highlight') === 'highlight' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfig({
+                              ...config,
+                              cloudTarget: 'highlight',
+                              cloudTargetItemId: selectedItem.id,
+                            });
+                            handlePreviewCloudZoom();
+                          }}
+                          className={`w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                            config.cloudTargetItemId === selectedItem.id
+                              ? 'border-sky-500 bg-sky-100/80 text-sky-900'
+                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Crosshair className="w-3 h-3 shrink-0" />
+                          <span className="truncate">
+                            {lang === 'ur'
+                              ? `اس پر زوم کریں: ${selectedItem.label}`
+                              : `Focus on: ${selectedItem.label}`}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Zoom Magnification */}
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-slate-600">
+                          {lang === 'ur' ? 'زوم کی گہرائی' : 'Zoom Depth'}
+                        </span>
+                        <span className="font-mono tabular-nums text-slate-900" dir="ltr">
+                          {(config.cloudZoomLevel ?? 1.85).toFixed(2)}x
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={120}
+                        max={280}
+                        step={5}
+                        value={Math.round((config.cloudZoomLevel ?? 1.85) * 100)}
+                        onChange={(e) =>
+                          setConfig({
+                            ...config,
+                            cloudZoomLevel: Number(e.target.value) / 100,
+                          })
+                        }
+                        className="studio-slider"
+                      />
+                    </div>
+
+                    {/* Cloud Density / Softness */}
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-slate-600">
+                          {lang === 'ur' ? 'بادلوں کی شدت' : 'Cloud Density'}
+                        </span>
+                        <span className="font-mono tabular-nums text-slate-900" dir="ltr">
+                          {Math.round((config.cloudDensity ?? 0.72) * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={30}
+                        max={100}
+                        step={2}
+                        value={Math.round((config.cloudDensity ?? 0.72) * 100)}
+                        onChange={(e) =>
+                          setConfig({
+                            ...config,
+                            cloudDensity: Number(e.target.value) / 100,
+                          })
+                        }
+                        className="studio-slider"
+                      />
+                    </div>
+
+                    {/* Fly-Through Duration */}
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-slate-600">
+                          {lang === 'ur' ? 'بادل ہٹنے کا دورانیہ' : 'Cloud Dive Duration'}
+                        </span>
+                        <span className="font-mono tabular-nums text-slate-900" dir="ltr">
+                          {(config.cloudDuration ?? 3.2).toFixed(1)}s
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={15}
+                        max={Math.round(Math.min(60, config.duration * 10))}
+                        step={1}
+                        value={Math.round(
+                          Math.min(config.duration, config.cloudDuration ?? 3.2) * 10
+                        )}
+                        onChange={(e) =>
+                          setConfig({
+                            ...config,
+                            cloudDuration: Number(e.target.value) / 10,
+                          })
+                        }
+                        className="studio-slider"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
             </section>
           </div>
 

@@ -4,6 +4,7 @@ export type IconSvgNode = [string, Record<string, string | number>];
 
 export type MotionIconCategory =
   | 'signature'
+  | 'social-media'
   | 'warnings'
   | 'question-twist'
   | 'budget-money'
@@ -62,6 +63,100 @@ export type IconBgMode =
 
 export type IconExitAnim = 'none' | 'fade' | 'zoom-out' | 'spin-out';
 
+export type IconRenderMode = '3d' | '2d';
+
+export type IconRevealStyle =
+  | 'default'
+  | 'slide-up'
+  | 'slide-left'
+  | 'zoom-burst'
+  | 'elastic-pop'
+  | 'flip-reveal'
+  | 'drop-bounce'
+  | 'curtain-wipe';
+
+export type MotionIconTemplateId =
+  | 'flat-2d'
+  | 'studio-3d'
+  | 'variety-reveal'
+  | 'wave-cascade'
+  | 'spotlight-showcase'
+  | 'cyber-orbit';
+
+export interface MotionIconTemplatePreset {
+  id: MotionIconTemplateId;
+  nameEn: string;
+  nameUr: string;
+  descEn: string;
+  descUr: string;
+  badge: string;
+  accentFrom: string;
+  accentTo: string;
+}
+
+export const MOTION_ICON_TEMPLATES: MotionIconTemplatePreset[] = [
+  {
+    id: 'flat-2d',
+    nameEn: '2D Flat Clean',
+    nameUr: '2D فلیٹ (سب 2D)',
+    descEn: 'All icons in crisp modern 2D flat style',
+    descUr: 'سب آئیکنز صاف 2D فلیٹ اسٹائل میں',
+    badge: '2D',
+    accentFrom: '#0EA5E9',
+    accentTo: '#2563EB',
+  },
+  {
+    id: 'studio-3d',
+    nameEn: '3D Studio Depth',
+    nameUr: '3D اسٹوڈیو (سب 3D)',
+    descEn: 'All icons in rich 3D extruded glossy depth',
+    descUr: 'سب آئیکنز گہرے 3D اسٹوڈیو اسٹائل میں',
+    badge: '3D',
+    accentFrom: '#6366F1',
+    accentTo: '#9333EA',
+  },
+  {
+    id: 'variety-reveal',
+    nameEn: 'Different Reveal Styles',
+    nameUr: 'مختلف شو اسٹائلز',
+    descEn: 'Same icons, each appearing in a unique showcase style',
+    descUr: 'وہی آئیکنز مگر ہر ایک کا شو ہونے کا انداز الگ',
+    badge: 'MIX',
+    accentFrom: '#F59E0B',
+    accentTo: '#EC4899',
+  },
+  {
+    id: 'wave-cascade',
+    nameEn: '2D Wave Slide',
+    nameUr: '2D ویو سلائیڈ',
+    descEn: 'Clean 2D icons sliding up in a rhythmic wave',
+    descUr: '2D آئیکنز نیچے سے اوپر ویو انداز میں آئیں',
+    badge: '2D+',
+    accentFrom: '#10B981',
+    accentTo: '#06B6D4',
+  },
+  {
+    id: 'spotlight-showcase',
+    nameEn: '3D Spotlight Burst',
+    nameUr: '3D اسپاٹ لائٹ',
+    descEn: 'Bold 3D zoom-burst reveal with sunburst rays',
+    descUr: 'زوم برسٹ اور کرنوں کے ساتھ 3D شوکیس',
+    badge: 'PRO',
+    accentFrom: '#EF4444',
+    accentTo: '#F97316',
+  },
+  {
+    id: 'cyber-orbit',
+    nameEn: '3D Orbit Showcase',
+    nameUr: '3D آربٹ شوکیس',
+    descEn: '3D floating icons with orbiting rings & wipe reveal',
+    descUr: '3D آربٹ رنگز اور فلوٹنگ وائپ ریویل',
+    badge: 'FX',
+    accentFrom: '#8B5CF6',
+    accentTo: '#06B6D4',
+  },
+];
+
 export interface MotionIconSpec {
   id: string;
   name: string;
@@ -74,7 +169,53 @@ export interface MotionIconSpec {
   recommendedPlate?: Icon3DPlateShape;
   recommendedColor?: string;
   recommendedColor2?: string;
+  recommendedIconColor?: string;
+  brandGradientStops?: string[];
+  brandChromaticAccent?: [string, string];
   recommendedLabel?: string;
+}
+
+/** Individual 3D icon clip placed on the multi-track Motion Icons timeline */
+export interface MotionIconTimelineClip {
+  id: string;
+  trackIndex: number; // 0 = T1, 1 = T2, 2 = T3 ... (stacked top-to-bottom)
+  startTime: number; // seconds
+  duration: number; // seconds
+  x: number; // normalized 0.08..0.92
+  y: number; // normalized 0.10..0.90
+  iconId: string;
+  animation: Icon3DAnimation;
+  material: Icon3DMaterial;
+  plateShape: Icon3DPlateShape;
+  primaryColor: string;
+  secondaryColor: string;
+  iconColor: string;
+  depth3D: number;
+  tiltX: number;
+  tiltY: number;
+  scale: number;
+  strokeWidth: number;
+  speed: number;
+  exitAnim: IconExitAnim;
+  showShadow: boolean;
+  showRings: boolean;
+  showParticles: boolean;
+  showSheen: boolean;
+  showGlow: boolean;
+  fxLightning: boolean;
+  fxOrbitRings: boolean;
+  fxRays: boolean;
+  fxFireEmbers: boolean;
+  fxRadar: boolean;
+  fxConfetti: boolean;
+  fxHud: boolean;
+  fxIntensity: number;
+  showLabel: boolean;
+  labelText: string;
+  labelColor: string;
+  renderMode?: IconRenderMode;
+  revealStyle?: IconRevealStyle;
+  visible?: boolean;
 }
 
 export interface MotionIconConfig {
@@ -92,7 +233,7 @@ export interface MotionIconConfig {
   scale: number; // 0.45..1.55
   strokeWidth: number; // 1.4..3.6
   speed: number; // 0.4..2.4
-  duration: number; // 2..10s
+  duration: number; // total timeline duration in seconds (2..60s)
   exitAnim: IconExitAnim;
   // 3D Visual FX (all individually toggleable, or 1-click None for solo icon)
   showShadow: boolean;
@@ -116,6 +257,11 @@ export interface MotionIconConfig {
   bgMode: IconBgMode;
   bgColor: string;
   bgGradientId: string;
+  renderMode?: IconRenderMode;
+  revealStyle?: IconRevealStyle;
+  activeTemplate?: MotionIconTemplateId;
+  // Optional multi-track multi-icon timeline clips (when present, renders full multi-icon scene)
+  timelineClips?: MotionIconTimelineClip[];
 }
 
 export const ICON_CATEGORIES: {
@@ -123,6 +269,7 @@ export const ICON_CATEGORIES: {
   nameEn: string;
   nameUr: string;
 }[] = [
+  { id: 'social-media', nameEn: 'Social Media', nameUr: 'سوشل میڈیا' },
   { id: 'signature', nameEn: 'Signature & Ultra', nameUr: 'خاص و الٹرا' },
   { id: 'warnings', nameEn: 'Warnings & Alerts', nameUr: 'وارننگ و الرٹس' },
   { id: 'question-twist', nameEn: 'Question & Twist', nameUr: 'سوال و ٹویسٹ' },
@@ -964,6 +1111,617 @@ const SIGNATURE_HERO_ICONS: MotionIconSpec[] = [
   },
 ];
 
+/**
+ * 32 Dedicated 3D Social Media Platform Icons (YouTube, Instagram, TikTok, Facebook, X/Twitter,
+ * WhatsApp, Snapchat, LinkedIn, Telegram, Discord, Pinterest, Reddit, Threads, Messenger, Twitch,
+ * Spotify, GitHub, Dribbble, Behance, Vimeo, Patreon, WeChat, Signal, Skype, Medium, Tumblr, Quora, etc.)
+ */
+const SOCIAL_MEDIA_ICONS: MotionIconSpec[] = [
+  {
+    id: 'social-youtube',
+    name: 'YouTube',
+    nameUr: 'یوٹیوب',
+    category: 'social-media',
+    keywords: 'youtube video channel subscribe play social media یوٹیوب سوشل میڈیا',
+    recommendedAnim: 'pop-hover',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#FF0000',
+    recommendedColor2: '#CC0000',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'YOUTUBE',
+    nodes: [
+      ['rect', { x: 2.2, y: 5, width: 19.6, height: 14, rx: 4 }],
+      ['polygon', { points: '10,8.7 16,12 10,15.3' }],
+    ],
+  },
+  {
+    id: 'social-youtube-shorts',
+    name: 'YouTube Shorts',
+    nameUr: 'یوٹیوب شارٹس',
+    category: 'social-media',
+    keywords: 'youtube shorts vertical reels video social media یوٹیوب شارٹس سوشل میڈیا',
+    recommendedAnim: 'bounce-drop',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#FF0000',
+    recommendedColor2: '#CC0000',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'SHORTS',
+    nodes: [
+      ['path', { d: 'M15.8 3.6c1.5-.8 3.2.3 3.2 2v3c0 .9-.5 1.7-1.3 2.1l-1.3.7 1.3.7c.8.4 1.3 1.2 1.3 2.1v3.2c0 1.7-1.7 2.8-3.2 2L7.7 15c-1.5-.8-1.5-2.9 0-3.7l1.2-.6-1.2-.7c-1.5-.8-1.5-2.9 0-3.7Z' }],
+      ['polygon', { points: '10.3,9.3 14.8,12 10.3,14.7' }],
+    ],
+  },
+  {
+    id: 'social-instagram',
+    name: 'Instagram',
+    nameUr: 'انسٹاگرام',
+    category: 'social-media',
+    keywords: 'instagram ig insta reels photo story social media انسٹاگرام سوشل میڈیا',
+    recommendedAnim: 'pendulum-3d',
+    recommendedMaterial: 'ultra-gradient',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#F58529',
+    recommendedColor2: '#8134AF',
+    recommendedIconColor: '#FFFFFF',
+    brandGradientStops: ['#FEDA75', '#FA7E1E', '#D62976', '#962FBF', '#4F5BD5'],
+    recommendedLabel: 'INSTAGRAM',
+    nodes: [
+      ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 5 }],
+      ['circle', { cx: 12, cy: 12, r: 4.1 }],
+      ['circle', { cx: 17.4, cy: 6.6, r: 0.9 }],
+    ],
+  },
+  {
+    id: 'social-tiktok',
+    name: 'TikTok',
+    nameUr: 'ٹک ٹاک',
+    category: 'social-media',
+    keywords: 'tiktok tik tok music viral short video social media ٹک ٹاک سوشل میڈیا',
+    recommendedAnim: 'glitch-jolt',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#010101',
+    recommendedColor2: '#161823',
+    recommendedIconColor: '#FFFFFF',
+    brandChromaticAccent: ['#25F4EE', '#FE2C55'],
+    recommendedLabel: 'TIKTOK',
+    nodes: [
+      ['path', { d: 'M14.2 3.2v12a4.2 4.2 0 1 1-3.2-4.1' }],
+      ['path', { d: 'M14.2 3.2a5.4 5.4 0 0 0 5.3 5.2' }],
+    ],
+  },
+  {
+    id: 'social-facebook',
+    name: 'Facebook',
+    nameUr: 'فیس بک',
+    category: 'social-media',
+    keywords: 'facebook fb meta social media page فیس بک سوشل میڈیا',
+    recommendedAnim: 'pop-hover',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#1877F2',
+    recommendedColor2: '#0C5DC7',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'FACEBOOK',
+    nodes: [
+      ['path', { d: 'M16.5 4h-2.8A3.7 3.7 0 0 0 10 7.7V21' }],
+      ['path', { d: 'M7 12h8.5' }],
+    ],
+  },
+  {
+    id: 'social-x-twitter',
+    name: 'X (Twitter)',
+    nameUr: 'ایکس (ٹویٹر)',
+    category: 'social-media',
+    keywords: 'x twitter tweet post social media ایکس ٹویٹر سوشل میڈیا',
+    recommendedAnim: 'spin-3d',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#000000',
+    recommendedColor2: '#171717',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'X / TWITTER',
+    nodes: [
+      ['path', { d: 'M4.2 4h4.1l11.5 16h-4.1Z' }],
+      ['path', { d: 'M19.8 4L4.2 20' }],
+    ],
+  },
+  {
+    id: 'social-twitter-bird',
+    name: 'Twitter Classic',
+    nameUr: 'ٹویٹر برڈ',
+    category: 'social-media',
+    keywords: 'twitter bird tweet blue social media ٹویٹر سوشل میڈیا',
+    recommendedAnim: 'ultra-levitate',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#1DA1F2',
+    recommendedColor2: '#0C85D0',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'TWITTER',
+    nodes: [
+      ['path', { d: 'M21 6.2a7.4 7.4 0 0 1-2.1.6 3.7 3.7 0 0 0 1.6-2 7.4 7.4 0 0 1-2.3.9 3.7 3.7 0 0 0-6.3 3.4A10.5 10.5 0 0 1 4.2 5.2a3.7 3.7 0 0 0 1.1 4.9 3.6 3.6 0 0 1-1.7-.5v.1a3.7 3.7 0 0 0 3 3.6 3.7 3.7 0 0 1-1.7.1 3.7 3.7 0 0 0 3.4 2.6A7.4 7.4 0 0 1 3 17.5a10.5 10.5 0 0 0 5.7 1.7c6.8 0 10.5-5.7 10.5-10.6v-.5A7.5 7.5 0 0 0 21 6.2Z' }],
+    ],
+  },
+  {
+    id: 'social-whatsapp',
+    name: 'WhatsApp',
+    nameUr: 'واٹس ایپ',
+    category: 'social-media',
+    keywords: 'whatsapp chat message call green social media واٹس ایپ سوشل میڈیا',
+    recommendedAnim: 'heartbeat-pulse',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#25D366',
+    recommendedColor2: '#128C7E',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'WHATSAPP',
+    nodes: [
+      ['path', { d: 'M3.8 20.2l1.4-4.6A8.5 8.5 0 1 1 8.4 18.8Z' }],
+      ['path', { d: 'M9.3 8.8c.2-.4.5-.5.8-.5h.5c.2 0 .5.1.6.5l.7 1.6c.1.3 0 .6-.2.8l-.6.6c.5.9 1.3 1.7 2.2 2.2l.6-.6c.2-.2.5-.3.8-.2l1.6.7c.4.1.5.4.5.6v.5c0 .3-.1.6-.5.8-.6.4-1.6.4-2.7-.1a8.6 8.6 0 0 1-4.3-4.3c-.5-1.1-.5-2.1-.1-2.7Z' }],
+    ],
+  },
+  {
+    id: 'social-snapchat',
+    name: 'Snapchat',
+    nameUr: 'سنیپ چیٹ',
+    category: 'social-media',
+    keywords: 'snapchat snap ghost yellow story social media سنیپ چیٹ سوشل میڈیا',
+    recommendedAnim: 'bounce-drop',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#FFFC00',
+    recommendedColor2: '#F2E500',
+    recommendedIconColor: '#111827',
+    recommendedLabel: 'SNAPCHAT',
+    nodes: [
+      ['path', { d: 'M12 3.6c-2.9 0-4.7 1.9-4.7 4.7v1.7c-.5.1-1.2.1-1.6.4-.4.3-.3.9.2 1.1.7.3 1.3.4 1.3.9 0 .9-1.2 2.5-3.1 3.1-.4.1-.5.6-.1.9.9.6 2 .7 2.8 1 .3.1.4.7.7 1 .4.4 1.2.2 2.1.2 1 0 1.6.9 2.4.9s1.4-.9 2.4-.9c.9 0 1.7.2 2.1-.2.3-.3.4-.9.7-1 .8-.3 1.9-.4 2.8-1 .4-.3.3-.8-.1-.9-1.9-.6-3.1-2.2-3.1-3.1 0-.5.6-.6 1.3-.9.5-.2.6-.8.2-1.1-.4-.3-1.1-.3-1.6-.4V8.3c0-2.8-1.8-4.7-4.7-4.7Z' }],
+    ],
+  },
+  {
+    id: 'social-linkedin',
+    name: 'LinkedIn',
+    nameUr: 'لنکڈ ان',
+    category: 'social-media',
+    keywords: 'linkedin job career professional network social media لنکڈ ان سوشل میڈیا',
+    recommendedAnim: 'pendulum-3d',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#0A66C2',
+    recommendedColor2: '#004182',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'LINKEDIN',
+    nodes: [
+      ['path', { d: 'M6 10v9' }],
+      ['circle', { cx: 6, cy: 6.2, r: 1.1 }],
+      ['path', { d: 'M11 19v-9' }],
+      ['path', { d: 'M11 13.8a3.6 3.6 0 0 1 7.2 0V19' }],
+    ],
+  },
+  {
+    id: 'social-telegram',
+    name: 'Telegram',
+    nameUr: 'ٹیلی گرام',
+    category: 'social-media',
+    keywords: 'telegram channel chat plane message social media ٹیلی گرام سوشل میڈیا',
+    recommendedAnim: 'ultra-levitate',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#2AABEE',
+    recommendedColor2: '#229ED9',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'TELEGRAM',
+    nodes: [
+      ['path', { d: 'M21 4.2L2.9 11.3c-.8.3-.8 1.4 0 1.7l4.6 1.5 1.8 5.1c.2.7 1.1.9 1.6.4l2.5-2.4 4.5 3.2c.6.4 1.5.1 1.7-.7L21.9 5.5c.2-.9-.1-1.6-.9-1.3Z' }],
+      ['path', { d: 'M7.5 14.5L18.4 7.2' }],
+    ],
+  },
+  {
+    id: 'social-discord',
+    name: 'Discord',
+    nameUr: 'ڈسکارڈ',
+    category: 'social-media',
+    keywords: 'discord gaming server community chat social media ڈسکارڈ سوشل میڈیا',
+    recommendedAnim: 'orbit-wobble',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#5865F2',
+    recommendedColor2: '#4752C4',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'DISCORD',
+    nodes: [
+      ['path', { d: 'M18.9 5.8A15.4 15.4 0 0 0 15.2 4.6l-.5 1a14 14 0 0 0-5.4 0l-.5-1a15.4 15.4 0 0 0-3.7 1.2C2.8 9.3 2.2 12.7 2.5 16a15.5 15.5 0 0 0 4.6 2.3l1-1.6a9.8 9.8 0 0 1-1.6-.8l.4-.3a11 11 0 0 0 10.2 0l.4.3a9.8 9.8 0 0 1-1.6.8l1 1.6a15.5 15.5 0 0 0 4.6-2.3c.4-3.8-.6-7.2-2.6-10.2Z' }],
+      ['circle', { cx: 9, cy: 12.4, r: 1.2 }],
+      ['circle', { cx: 15, cy: 12.4, r: 1.2 }],
+    ],
+  },
+  {
+    id: 'social-pinterest',
+    name: 'Pinterest',
+    nameUr: 'پنٹرسٹ',
+    category: 'social-media',
+    keywords: 'pinterest pin board ideas design social media پنٹرسٹ سوشل میڈیا',
+    recommendedAnim: 'spin-3d',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#E60023',
+    recommendedColor2: '#BD081C',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'PINTEREST',
+    nodes: [
+      ['circle', { cx: 12, cy: 12, r: 9 }],
+      ['path', { d: 'M9.6 20.5l1.8-7.5' }],
+      ['path', { d: 'M9.2 13.6a3.8 3.8 0 1 1 5.9 1.4c-.9.7-2.2.8-3.1.2' }],
+    ],
+  },
+  {
+    id: 'social-reddit',
+    name: 'Reddit',
+    nameUr: 'ریڈٹ',
+    category: 'social-media',
+    keywords: 'reddit forum subreddit upvote community social media ریڈٹ سوشل میڈیا',
+    recommendedAnim: 'bounce-drop',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#FF4500',
+    recommendedColor2: '#D93A00',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'REDDIT',
+    nodes: [
+      ['ellipse', { cx: 12, cy: 14.2, rx: 7.4, ry: 5.3 }],
+      ['circle', { cx: 5.4, cy: 11.8, r: 1.4 }],
+      ['circle', { cx: 18.6, cy: 11.8, r: 1.4 }],
+      ['path', { d: 'M12 8.9l1.3-4.1 3.5.8' }],
+      ['circle', { cx: 18.2, cy: 5.8, r: 1.1 }],
+      ['circle', { cx: 9.4, cy: 13.6, r: 0.9 }],
+      ['circle', { cx: 14.6, cy: 13.6, r: 0.9 }],
+      ['path', { d: 'M9.5 16.7a3.8 3.8 0 0 0 5 0' }],
+    ],
+  },
+  {
+    id: 'social-threads',
+    name: 'Threads',
+    nameUr: 'تھریڈز',
+    category: 'social-media',
+    keywords: 'threads meta instagram text post social media تھریڈز سوشل میڈیا',
+    recommendedAnim: 'spin-3d',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#000000',
+    recommendedColor2: '#18181B',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'THREADS',
+    nodes: [
+      ['path', { d: 'M16.4 11.4c0-3.2-1.8-5.1-4.5-5.1-2.1 0-3.7 1.1-4.3 2.7' }],
+      ['path', { d: 'M16.4 11.4c0 2.6-1.3 4.3-3.4 4.3-1.7 0-2.9-1-2.9-2.4 0-1.5 1.3-2.5 3.3-2.5 1.2 0 2.3.3 3 .8' }],
+      ['path', { d: 'M19.2 14.5A8 8 0 1 1 18.8 7.8' }],
+    ],
+  },
+  {
+    id: 'social-messenger',
+    name: 'Messenger',
+    nameUr: 'میسنجر',
+    category: 'social-media',
+    keywords: 'messenger facebook meta chat dm social media میسنجر سوشل میڈیا',
+    recommendedAnim: 'pop-hover',
+    recommendedMaterial: 'ultra-gradient',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#0099FF',
+    recommendedColor2: '#FF5280',
+    recommendedIconColor: '#FFFFFF',
+    brandGradientStops: ['#00B2FF', '#006AFF', '#A033FF', '#FF5280'],
+    recommendedLabel: 'MESSENGER',
+    nodes: [
+      ['path', { d: 'M12 3c-5 0-9 3.7-9 8.3 0 2.6 1.3 5 3.4 6.5V21l3.1-1.7c.8.2 1.6.3 2.5.3 5 0 9-3.7 9-8.3S17 3 12 3Z' }],
+      ['polyline', { points: '8.2,13.6 11.2,10.2 13.2,12.2 15.8,9.4' }],
+    ],
+  },
+  {
+    id: 'social-twitch',
+    name: 'Twitch',
+    nameUr: 'ٹویچ',
+    category: 'social-media',
+    keywords: 'twitch live stream gaming purple social media ٹویچ سوشل میڈیا',
+    recommendedAnim: 'glitch-jolt',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#9146FF',
+    recommendedColor2: '#772CE8',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'TWITCH LIVE',
+    nodes: [
+      ['path', { d: 'M4.5 3h16v11l-4 4H13l-3 3v-3H4.5Z' }],
+      ['line', { x1: 11, y1: 7.5, x2: 11, y2: 12 }],
+      ['line', { x1: 15.5, y1: 7.5, x2: 15.5, y2: 12 }],
+    ],
+  },
+  {
+    id: 'social-spotify',
+    name: 'Spotify',
+    nameUr: 'اسپاٹی فائی',
+    category: 'social-media',
+    keywords: 'spotify music audio podcast stream social media اسپاٹی فائی سوشل میڈیا',
+    recommendedAnim: 'heartbeat-pulse',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#1DB954',
+    recommendedColor2: '#169C46',
+    recommendedIconColor: '#121212',
+    recommendedLabel: 'SPOTIFY',
+    nodes: [
+      ['path', { d: 'M6.2 9.1a12.2 12.2 0 0 1 11.6 1' }],
+      ['path', { d: 'M7.4 12.6a9.6 9.6 0 0 1 9.2.8' }],
+      ['path', { d: 'M8.7 16a7 7 0 0 1 6.7.6' }],
+    ],
+  },
+  {
+    id: 'social-github',
+    name: 'GitHub',
+    nameUr: 'گٹ ہب',
+    category: 'social-media',
+    keywords: 'github code developer git repo social media گٹ ہب سوشل میڈیا',
+    recommendedAnim: 'pendulum-3d',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#181717',
+    recommendedColor2: '#2B3137',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'GITHUB',
+    nodes: [
+      ['path', { d: 'M9 19c-4 1.3-4-2-6-2.5' }],
+      ['path', { d: 'M15 21v-3.5a3 3 0 0 0-.9-2.4c3-.3 6.1-1.5 6.1-6.6a5.1 5.1 0 0 0-1.4-3.5 4.8 4.8 0 0 0-.1-3.5s-1.1-.4-3.6 1.3a12.4 12.4 0 0 0-6.2 0C6.4 1.1 5.3 1.5 5.3 1.5a4.8 4.8 0 0 0-.1 3.5 5.1 5.1 0 0 0-1.4 3.5c0 5.1 3.1 6.3 6.1 6.6a3 3 0 0 0-.9 2.4V21' }],
+    ],
+  },
+  {
+    id: 'social-dribbble',
+    name: 'Dribbble',
+    nameUr: 'ڈربل',
+    category: 'social-media',
+    keywords: 'dribbble design portfolio ui ux social media ڈربل سوشل میڈیا',
+    recommendedAnim: 'spin-3d',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#EA4C89',
+    recommendedColor2: '#C32361',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'DRIBBBLE',
+    nodes: [
+      ['circle', { cx: 12, cy: 12, r: 9 }],
+      ['path', { d: 'M8.5 3.8c3.6 4.7 5.5 9.5 6.5 16.4' }],
+      ['path', { d: 'M3.4 10.6c5.8-.1 10.6-1.4 14.8-4.5' }],
+      ['path', { d: 'M5.5 18.2c3.5-4.3 8.1-6.3 15.3-5.8' }],
+    ],
+  },
+  {
+    id: 'social-behance',
+    name: 'Behance',
+    nameUr: 'بی ہینس',
+    category: 'social-media',
+    keywords: 'behance adobe design creative portfolio social media بی ہینس سوشل میڈیا',
+    recommendedAnim: 'pop-hover',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#1769FF',
+    recommendedColor2: '#0052E0',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'BEHANCE',
+    nodes: [
+      ['path', { d: 'M3.5 7h4.2a2.2 2.2 0 0 1 0 4.4H3.5V7Z' }],
+      ['path', { d: 'M3.5 11.4h4.7a2.5 2.5 0 0 1 0 5H3.5v-5Z' }],
+      ['path', { d: 'M14 14h6.5a3.2 3.2 0 1 0-1 2.4' }],
+      ['line', { x1: 15, y1: 7.8, x2: 19.5, y2: 7.8 }],
+    ],
+  },
+  {
+    id: 'social-vimeo',
+    name: 'Vimeo',
+    nameUr: 'ویمیو',
+    category: 'social-media',
+    keywords: 'vimeo video film creator social media ویمیو سوشل میڈیا',
+    recommendedAnim: 'ultra-levitate',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#1AB7EA',
+    recommendedColor2: '#0097CE',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'VIMEO',
+    nodes: [
+      ['path', { d: 'M3.5 9.2c1.2-1.2 2.4-2.4 3.6-2.3 1.5.1 1.7 2.4 2.4 5.3.5 2.1.9 3.2 1.6 3.2.7 0 2.2-1.8 3.1-3.4.8-1.5.6-2.4-.5-2.4-.5 0-1 .1-1.3.3.9-2.8 2.6-4.2 4.9-4.1 1.8.1 2.6 1.3 2.4 3.4-.3 3.2-4.8 9.2-8.7 11.1-1.4.7-2.6.4-3.3-1.2-.9-2-1.9-6.6-2.6-8.4-.4-.9-.9-1.1-1.6-1.5Z' }],
+    ],
+  },
+  {
+    id: 'social-patreon',
+    name: 'Patreon',
+    nameUr: 'پیٹریون',
+    category: 'social-media',
+    keywords: 'patreon creator membership support donate social media پیٹریون سوشل میڈیا',
+    recommendedAnim: 'pop-hover',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#FF424D',
+    recommendedColor2: '#E02835',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'PATREON',
+    nodes: [
+      ['rect', { x: 4.5, y: 4.5, width: 3.2, height: 15, rx: 1 }],
+      ['circle', { cx: 15, cy: 10, r: 5.2 }],
+    ],
+  },
+  {
+    id: 'social-wechat',
+    name: 'WeChat',
+    nameUr: 'وی چیٹ',
+    category: 'social-media',
+    keywords: 'wechat weixin chat messaging social media وی چیٹ سوشل میڈیا',
+    recommendedAnim: 'bounce-drop',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#07C160',
+    recommendedColor2: '#05A652',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'WECHAT',
+    nodes: [
+      ['path', { d: 'M9.5 4.5c-3.9 0-7 2.6-7 5.8 0 1.8 1 3.4 2.5 4.5L4.3 17l2.5-1.2c.8.2 1.8.3 2.7.3' }],
+      ['path', { d: 'M15 9.2c-3.3 0-6 2.2-6 5s2.7 5 6 5c.8 0 1.6-.1 2.3-.4l2.2 1.1-.6-2c1.3-.9 2.1-2.2 2.1-3.7 0-2.8-2.7-5-6-5Z' }],
+      ['circle', { cx: 13.2, cy: 13.5, r: 0.7 }],
+      ['circle', { cx: 16.8, cy: 13.5, r: 0.7 }],
+    ],
+  },
+  {
+    id: 'social-signal',
+    name: 'Signal',
+    nameUr: 'سگنل',
+    category: 'social-media',
+    keywords: 'signal private encrypted chat messenger social media سگنل سوشل میڈیا',
+    recommendedAnim: 'pop-hover',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#3A76F0',
+    recommendedColor2: '#2C6BED',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'SIGNAL',
+    nodes: [
+      ['path', { d: 'M12 4.6a7.4 7.4 0 1 1-6.4 11.1L3.6 20l4.3-1.8A7.4 7.4 0 0 1 12 4.6Z' }],
+      ['path', { d: 'M12 2.2v.6' }],
+      ['path', { d: 'M19.5 5.5l-.5.4' }],
+      ['path', { d: 'M21.8 12h-.6' }],
+      ['path', { d: 'M19.5 18.5l-.5-.4' }],
+      ['path', { d: 'M4.5 5.5l.5.4' }],
+    ],
+  },
+  {
+    id: 'social-skype',
+    name: 'Skype',
+    nameUr: 'سکائپ',
+    category: 'social-media',
+    keywords: 'skype video call voice chat social media سکائپ سوشل میڈیا',
+    recommendedAnim: 'orbit-wobble',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#00AFF0',
+    recommendedColor2: '#0078D7',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'SKYPE',
+    nodes: [
+      ['path', { d: 'M19.3 14.5a7.2 7.2 0 0 0-9.8-9.8 4.4 4.4 0 0 0-4.8 4.8 7.2 7.2 0 0 0 9.8 9.8 4.4 4.4 0 0 0 4.8-4.8Z' }],
+      ['path', { d: 'M14.8 9.6c0-1.1-1.2-1.8-2.8-1.8s-2.8.8-2.8 1.9c0 2.5 5.8 1.5 5.8 4.5 0 1.2-1.3 2-3 2s-3-.8-3-2' }],
+    ],
+  },
+  {
+    id: 'social-medium',
+    name: 'Medium',
+    nameUr: 'میڈیم',
+    category: 'social-media',
+    keywords: 'medium blog article writing publish social media میڈیم سوشل میڈیا',
+    recommendedAnim: 'pendulum-3d',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#000000',
+    recommendedColor2: '#1F2937',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'MEDIUM',
+    nodes: [
+      ['circle', { cx: 6.8, cy: 12, r: 4 }],
+      ['ellipse', { cx: 14.6, cy: 12, rx: 2.2, ry: 3.8 }],
+      ['ellipse', { cx: 19.6, cy: 12, rx: 1.1, ry: 3.4 }],
+    ],
+  },
+  {
+    id: 'social-tumblr',
+    name: 'Tumblr',
+    nameUr: 'ٹمبلر',
+    category: 'social-media',
+    keywords: 'tumblr blog microblog posts social media ٹمبلر سوشل میڈیا',
+    recommendedAnim: 'pop-hover',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#35465C',
+    recommendedColor2: '#001935',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'TUMBLR',
+    nodes: [
+      ['path', { d: 'M15.2 19.8c-.8.4-1.7.7-2.7.7-2.6 0-4-1.4-4-3.9V10H6.5V7.5c2-.7 3.1-2.3 3.4-4H12v4h3.5V10H12v5.7c0 1.1.6 1.6 1.7 1.6.6 0 1.1-.1 1.5-.3Z' }],
+    ],
+  },
+  {
+    id: 'social-quora',
+    name: 'Quora',
+    nameUr: 'کورا',
+    category: 'social-media',
+    keywords: 'quora question answer community social media کورا سوشل میڈیا',
+    recommendedAnim: 'pop-hover',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#B92B27',
+    recommendedColor2: '#961F1C',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'QUORA',
+    nodes: [
+      ['circle', { cx: 11.4, cy: 11, r: 6.8 }],
+      ['path', { d: 'M13 13.5c1.6.4 2.7 1.8 3.6 4.2.5 1.3 1.4 2 2.6 1.5' }],
+    ],
+  },
+  {
+    id: 'social-podcast',
+    name: 'Apple Podcasts',
+    nameUr: 'پوڈکاسٹ',
+    category: 'social-media',
+    keywords: 'podcast audio radio broadcast show social media پوڈکاسٹ سوشل میڈیا',
+    recommendedAnim: 'heartbeat-pulse',
+    recommendedMaterial: 'ultra-gradient',
+    recommendedPlate: 'rounded-tile',
+    recommendedColor: '#D56DFB',
+    recommendedColor2: '#872EC4',
+    recommendedIconColor: '#FFFFFF',
+    brandGradientStops: ['#D56DFB', '#A33CE8', '#7B24B5'],
+    recommendedLabel: 'PODCAST',
+    nodes: [
+      ['circle', { cx: 12, cy: 11.2, r: 1.9 }],
+      ['path', { d: 'M8.5 14.5a5 5 0 1 1 7 0' }],
+      ['path', { d: 'M5.5 17a8.5 8.5 0 1 1 13 0' }],
+      ['path', { d: 'M10.6 14.5h2.8l-.5 6h-1.8Z' }],
+    ],
+  },
+  {
+    id: 'social-like-thumbsup',
+    name: 'Like / Thumbs Up',
+    nameUr: 'لائیک بٹن',
+    category: 'social-media',
+    keywords: 'like thumbs up youtube facebook engage social media لائیک سوشل میڈیا',
+    recommendedAnim: 'bounce-drop',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#1877F2',
+    recommendedColor2: '#0C5DC7',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'LIKE!',
+    nodes: [
+      ['path', { d: 'M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z' }],
+      ['path', { d: 'M7 11l3.6-7a2 2 0 0 1 3.4 1.4V9h4.6a2 2 0 0 1 2 2.4l-1.2 6.4A2.5 2.5 0 0 1 17 20H7' }],
+    ],
+  },
+  {
+    id: 'social-verified-check',
+    name: 'Verified Blue Tick',
+    nameUr: 'ویریفائیڈ بلیو ٹک',
+    category: 'social-media',
+    keywords: 'verified blue tick badge official instagram x youtube social media ویریفائیڈ سوشل میڈیا',
+    recommendedAnim: 'spin-3d',
+    recommendedMaterial: 'glossy',
+    recommendedPlate: 'circle-coin',
+    recommendedColor: '#1D9BF0',
+    recommendedColor2: '#0095F6',
+    recommendedIconColor: '#FFFFFF',
+    recommendedLabel: 'VERIFIED',
+    nodes: [
+      ['path', { d: 'M12 2.8l2.2 1.8 2.8-.2 1.1 2.6 2.5 1.3-.3 2.8 1.7 2.2-1.7 2.2.3 2.8-2.5 1.3-1.1 2.6-2.8-.2L12 21.2l-2.2-1.8-2.8.2-1.1-2.6-2.5-1.3.3-2.8L2 13.3l1.7-2.2-.3-2.8 2.5-1.3L7 4.4l2.8.2Z' }],
+      ['polyline', { points: '8.8,12.2 11,14.4 15.6,9.8' }],
+    ],
+  },
+];
+
 interface RawCatalogEntry {
   id: string;
   t: string;
@@ -981,6 +1739,7 @@ const CATEGORY_DEFAULTS: Record<
     color2: string;
   }
 > = {
+  'social-media': { anim: 'pop-hover', mat: 'glossy', plate: 'rounded-tile', color: '#2563EB', color2: '#1D4ED8' },
   signature: { anim: 'pop-hover', mat: 'glossy', plate: 'rounded-tile', color: '#2563EB', color2: '#7C3AED' },
   warnings: { anim: 'warning-shake', mat: 'hazard', plate: 'warning-triangle', color: '#FACC15', color2: '#DC2626' },
   'question-twist': { anim: 'plot-twist', mat: 'ultra-gradient', plate: 'circle-coin', color: '#8B5CF6', color2: '#EC4899' },
@@ -1009,8 +1768,12 @@ const CATALOG_ICONS: MotionIconSpec[] = (rawCatalog as RawCatalogEntry[]).map((e
   };
 });
 
-/** Complete 1,673-icon library: 36 Signature 3D Hero Icons + 1,637 Real Vector Icons */
-export const ALL_MOTION_ICONS: MotionIconSpec[] = [...SIGNATURE_HERO_ICONS, ...CATALOG_ICONS];
+/** Complete 1,705-icon library: 32 Social Media + 36 Signature 3D Hero Icons + 1,637 Vector Icons */
+export const ALL_MOTION_ICONS: MotionIconSpec[] = [
+  ...SOCIAL_MEDIA_ICONS,
+  ...SIGNATURE_HERO_ICONS,
+  ...CATALOG_ICONS,
+];
 
 const ICON_MAP = new Map<string, MotionIconSpec>();
 for (const ic of ALL_MOTION_ICONS) {
@@ -1021,17 +1784,301 @@ export function getMotionIconById(id: string): MotionIconSpec {
   return ICON_MAP.get(id) ?? ALL_MOTION_ICONS[0];
 }
 
+export function isBrightHexColor(hex: string): boolean {
+  const clean = hex.replace('#', '').trim();
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+  const num = parseInt(full, 16);
+  if (!Number.isFinite(num)) return false;
+  const r = ((num >> 16) & 255) / 255;
+  const g = ((num >> 8) & 255) / 255;
+  const b = (num & 255) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.62;
+}
+
+export function getIconBrandCssBackground(
+  ic: MotionIconSpec,
+  overridePrimary?: string,
+  overrideSecondary?: string
+): string {
+  const p = overridePrimary ?? ic.recommendedColor ?? '#2563EB';
+  const p2 = overrideSecondary ?? ic.recommendedColor2 ?? p;
+  if (
+    ic.brandGradientStops &&
+    ic.brandGradientStops.length >= 2 &&
+    (!overridePrimary || overridePrimary.toLowerCase() === (ic.recommendedColor ?? '').toLowerCase())
+  ) {
+    return `linear-gradient(45deg, ${ic.brandGradientStops.join(', ')})`;
+  }
+  return `linear-gradient(135deg, ${p}, ${p2})`;
+}
+
+const VARIETY_SHOWCASE_CYCLE: {
+  renderMode: IconRenderMode;
+  revealStyle: IconRevealStyle;
+  animation: Icon3DAnimation;
+  depth3D: number;
+  tiltX: number;
+  tiltY: number;
+}[] = [
+  { renderMode: '3d', revealStyle: 'slide-up', animation: 'pop-hover', depth3D: 22, tiltX: 10, tiltY: -14 },
+  { renderMode: '3d', revealStyle: 'drop-bounce', animation: 'bounce-drop', depth3D: 24, tiltX: 14, tiltY: 16 },
+  { renderMode: '3d', revealStyle: 'zoom-burst', animation: 'slam-impact', depth3D: 26, tiltX: -8, tiltY: -18 },
+  { renderMode: '3d', revealStyle: 'flip-reveal', animation: 'pendulum-3d', depth3D: 22, tiltX: 12, tiltY: 14 },
+  { renderMode: '3d', revealStyle: 'slide-left', animation: 'swing-in', depth3D: 24, tiltX: 8, tiltY: -16 },
+  { renderMode: '3d', revealStyle: 'curtain-wipe', animation: 'ultra-levitate', depth3D: 22, tiltX: 10, tiltY: 12 },
+];
+
+/**
+ * Applies a chosen global template to an icon clip while preserving its icon,
+ * original brand colors, position, track, and visibility.
+ */
+export function applyTemplateToClip(
+  clip: MotionIconTimelineClip,
+  templateId: MotionIconTemplateId,
+  clipIndex: number
+): MotionIconTimelineClip {
+  const ic = getMotionIconById(clip.iconId);
+  const basePlate = ic.recommendedPlate ?? clip.plateShape ?? 'rounded-tile';
+  const baseMat = ic.recommendedMaterial ?? clip.material ?? 'glossy';
+
+  if (templateId === 'flat-2d') {
+    return {
+      ...clip,
+      renderMode: '2d',
+      revealStyle: 'elastic-pop',
+      animation: 'pop-hover',
+      material: baseMat,
+      plateShape: basePlate,
+      depth3D: 0,
+      tiltX: 0,
+      tiltY: 0,
+      showShadow: true,
+      showRings: false,
+      showParticles: false,
+      showSheen: false,
+      showGlow: false,
+      fxLightning: false,
+      fxOrbitRings: false,
+      fxRays: false,
+      fxFireEmbers: false,
+      fxRadar: false,
+      fxConfetti: false,
+      fxHud: false,
+    };
+  }
+
+  if (templateId === 'wave-cascade') {
+    return {
+      ...clip,
+      renderMode: '2d',
+      revealStyle: 'slide-up',
+      animation: 'ultra-levitate',
+      material: baseMat,
+      plateShape: basePlate,
+      depth3D: 0,
+      tiltX: 0,
+      tiltY: 0,
+      showShadow: true,
+      showRings: true,
+      showParticles: false,
+      showSheen: false,
+      showGlow: false,
+      fxLightning: false,
+      fxOrbitRings: false,
+      fxRays: false,
+      fxFireEmbers: false,
+      fxRadar: false,
+      fxConfetti: false,
+      fxHud: false,
+    };
+  }
+
+  if (templateId === 'variety-reveal') {
+    const style = VARIETY_SHOWCASE_CYCLE[clipIndex % VARIETY_SHOWCASE_CYCLE.length];
+    return {
+      ...clip,
+      renderMode: style.renderMode,
+      revealStyle: style.revealStyle,
+      animation: style.animation,
+      material: baseMat,
+      plateShape: basePlate,
+      depth3D: style.depth3D,
+      tiltX: style.tiltX,
+      tiltY: style.tiltY,
+      showShadow: true,
+      showRings: clipIndex % 2 === 0,
+      showParticles: clipIndex % 2 === 1,
+      showSheen: true,
+      showGlow: true,
+      fxLightning: false,
+      fxOrbitRings: clipIndex % 3 === 2,
+      fxRays: clipIndex % 3 === 1,
+      fxFireEmbers: false,
+      fxRadar: false,
+      fxConfetti: false,
+      fxHud: false,
+    };
+  }
+
+  if (templateId === 'spotlight-showcase') {
+    return {
+      ...clip,
+      renderMode: '3d',
+      revealStyle: 'zoom-burst',
+      animation: clipIndex % 2 === 0 ? 'slam-impact' : 'pop-hover',
+      material: baseMat,
+      plateShape: basePlate,
+      depth3D: 28,
+      tiltX: 14,
+      tiltY: clipIndex % 2 === 0 ? -18 : 18,
+      showShadow: true,
+      showRings: true,
+      showParticles: true,
+      showSheen: true,
+      showGlow: true,
+      fxLightning: false,
+      fxOrbitRings: false,
+      fxRays: true,
+      fxFireEmbers: false,
+      fxRadar: false,
+      fxConfetti: false,
+      fxHud: false,
+    };
+  }
+
+  if (templateId === 'cyber-orbit') {
+    const anims: Icon3DAnimation[] = ['ultra-levitate', 'pendulum-3d', 'orbit-wobble'];
+    return {
+      ...clip,
+      renderMode: '3d',
+      revealStyle: 'curtain-wipe',
+      animation: anims[clipIndex % anims.length],
+      material: baseMat,
+      plateShape: basePlate,
+      depth3D: 22,
+      tiltX: 10,
+      tiltY: clipIndex % 2 === 0 ? -14 : 14,
+      showShadow: true,
+      showRings: false,
+      showParticles: true,
+      showSheen: true,
+      showGlow: true,
+      fxLightning: false,
+      fxOrbitRings: true,
+      fxRays: false,
+      fxFireEmbers: false,
+      fxRadar: false,
+      fxConfetti: false,
+      fxHud: false,
+    };
+  }
+
+  // 'studio-3d' default
+  return {
+    ...clip,
+    renderMode: '3d',
+    revealStyle: 'default',
+    animation: ic.recommendedAnim ?? 'pop-hover',
+    material: baseMat,
+    plateShape: basePlate,
+    depth3D: 24,
+    tiltX: 12,
+    tiltY: -16,
+    showShadow: true,
+    showRings: true,
+    showParticles: true,
+    showSheen: true,
+    showGlow: true,
+    fxLightning: false,
+    fxOrbitRings: false,
+    fxRays: false,
+    fxFireEmbers: false,
+    fxRadar: false,
+    fxConfetti: false,
+    fxHud: false,
+  };
+}
+
+export function createTimelineClipFromSpec(
+  ic: MotionIconSpec,
+  opts: {
+    id?: string;
+    trackIndex?: number;
+    startTime?: number;
+    duration?: number;
+    x?: number;
+    y?: number;
+    scale?: number;
+    template?: Partial<MotionIconConfig>;
+    activeTemplate?: MotionIconTemplateId;
+    clipIndex?: number;
+  } = {}
+): MotionIconTimelineClip {
+  const base = opts.template;
+  const rawClip: MotionIconTimelineClip = {
+    id: opts.id ?? `ic-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    trackIndex: opts.trackIndex ?? 0,
+    startTime: Number(Math.max(0, opts.startTime ?? 0).toFixed(2)),
+    duration: Number(Math.max(0.5, opts.duration ?? 4).toFixed(2)),
+    x: Number(Math.max(0.08, Math.min(0.92, opts.x ?? 0.5)).toFixed(3)),
+    y: Number(Math.max(0.1, Math.min(0.9, opts.y ?? 0.5)).toFixed(3)),
+    iconId: ic.id,
+    animation: ic.recommendedAnim ?? base?.animation ?? 'pop-hover',
+    material: ic.recommendedMaterial ?? base?.material ?? 'glossy',
+    plateShape: ic.recommendedPlate ?? base?.plateShape ?? 'rounded-tile',
+    primaryColor: ic.recommendedColor ?? base?.primaryColor ?? '#2563EB',
+    secondaryColor: ic.recommendedColor2 ?? base?.secondaryColor ?? '#1D4ED8',
+    iconColor: ic.recommendedIconColor ?? base?.iconColor ?? '#FFFFFF',
+    depth3D: base?.depth3D ?? 22,
+    tiltX: base?.tiltX ?? 12,
+    tiltY: base?.tiltY ?? -16,
+    scale: opts.scale ?? base?.scale ?? 1.0,
+    strokeWidth: base?.strokeWidth ?? 2.3,
+    speed: base?.speed ?? 1.0,
+    exitAnim: base?.exitAnim ?? 'fade',
+    showShadow: base?.showShadow ?? true,
+    showRings: base?.showRings ?? true,
+    showParticles: base?.showParticles ?? true,
+    showSheen: base?.showSheen ?? true,
+    showGlow: base?.showGlow ?? true,
+    fxLightning: base?.fxLightning ?? false,
+    fxOrbitRings: base?.fxOrbitRings ?? false,
+    fxRays: base?.fxRays ?? false,
+    fxFireEmbers: base?.fxFireEmbers ?? false,
+    fxRadar: base?.fxRadar ?? false,
+    fxConfetti: base?.fxConfetti ?? false,
+    fxHud: base?.fxHud ?? false,
+    fxIntensity: base?.fxIntensity ?? 1.0,
+    showLabel: base?.showLabel ?? false,
+    labelText: ic.recommendedLabel ?? ic.name.toUpperCase(),
+    labelColor: base?.labelColor ?? '#FFFFFF',
+    renderMode: base?.renderMode ?? '3d',
+    revealStyle: base?.revealStyle ?? 'default',
+    visible: true,
+  };
+  if (opts.activeTemplate) {
+    return applyTemplateToClip(rawClip, opts.activeTemplate, opts.clipIndex ?? 0);
+  }
+  return rawClip;
+}
+
 export function createDefaultMotionIconConfig(aspect: IconAspect = '16:9'): MotionIconConfig {
-  const first = ALL_MOTION_ICONS[3]; // Classic Warning Alert 3D Triangle by default (vivid showcase!)
+  const first = getMotionIconById('social-youtube');
   return {
     aspect,
     iconId: first.id,
-    animation: first.recommendedAnim ?? 'warning-shake',
-    material: first.recommendedMaterial ?? 'hazard',
-    plateShape: first.recommendedPlate ?? 'warning-triangle',
-    primaryColor: first.recommendedColor ?? '#FACC15',
-    secondaryColor: first.recommendedColor2 ?? '#DC2626',
-    iconColor: '#111827',
+    animation: first.recommendedAnim ?? 'pop-hover',
+    material: first.recommendedMaterial ?? 'glossy',
+    plateShape: first.recommendedPlate ?? 'rounded-tile',
+    primaryColor: first.recommendedColor ?? '#FF0000',
+    secondaryColor: first.recommendedColor2 ?? '#CC0000',
+    iconColor: first.recommendedIconColor ?? '#FFFFFF',
     depth3D: 22,
     tiltX: 12,
     tiltY: -16,
@@ -1054,10 +2101,32 @@ export function createDefaultMotionIconConfig(aspect: IconAspect = '16:9'): Moti
     fxHud: false,
     fxIntensity: 1.0,
     showLabel: false,
-    labelText: first.recommendedLabel ?? 'WARNING!',
+    labelText: first.recommendedLabel ?? 'YOUTUBE',
     labelColor: '#FFFFFF',
+    renderMode: '3d',
+    revealStyle: 'default',
+    activeTemplate: 'studio-3d',
     bgMode: 'transparent',
     bgColor: '#0F172A',
     bgGradientId: 'midnight-studio',
+  };
+}
+
+export function createStudioMotionIconConfig(aspect: IconAspect = '16:9'): MotionIconConfig {
+  const base = createDefaultMotionIconConfig(aspect);
+  const first = getMotionIconById(base.iconId);
+  const firstClip = createTimelineClipFromSpec(first, {
+    id: 'clip-initial-1',
+    trackIndex: 0,
+    startTime: 0,
+    duration: base.duration,
+    x: 0.5,
+    y: 0.5,
+    scale: 1.0,
+    template: base,
+  });
+  return {
+    ...base,
+    timelineClips: [firstClip],
   };
 }

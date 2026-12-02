@@ -1656,6 +1656,83 @@ export function BwConverterCardPreview() {
   );
 }
 
+/** Card 20 Preview: Minimal Editing Style Templates (30 Unique Editable Templates) */
+export function MinimalTemplatesCardPreview() {
+  return (
+    <div
+      className="relative h-48 w-full bg-[#F4F4F5] border-b border-slate-200 overflow-hidden flex items-center justify-center p-4"
+      dir="ltr"
+    >
+      <svg viewBox="0 0 360 175" className="w-full h-full max-w-[340px]" aria-hidden="true">
+        <rect x="0" y="0" width="360" height="175" rx="10" fill="#FAFAFA" stroke="#E4E4E7" strokeWidth="1" />
+        {[40, 80, 120, 160, 200, 240, 280, 320].map((gx) => (
+          <line key={gx} x1={gx} y1="10" x2={gx} y2="152" stroke="#E4E4E7" strokeWidth="0.8" strokeDasharray="3 3" />
+        ))}
+        {[35, 70, 105, 140].map((gy) => (
+          <line key={gy} x1="12" y1={gy} x2="348" y2={gy} stroke="#E4E4E7" strokeWidth="0.8" strokeDasharray="3 3" />
+        ))}
+
+        {/* Card 1 (Left): Orbital Ring Minimal Editorial */}
+        <g transform="translate(18, 18)">
+          <rect x="0" y="0" width="96" height="126" rx="8" fill="#FFFFFF" stroke="#D4D4D8" strokeWidth="1" />
+          <circle cx="48" cy="64" r="28" fill="none" stroke="#18181B" strokeWidth="1.2" />
+          <circle cx="48" cy="64" r="32" fill="none" stroke="#71717A" strokeWidth="0.9" strokeDasharray="2 3" />
+          <rect x="38" y="47" width="20" height="32" rx="3" fill="#27272A" />
+          <rect x="36" y="44" width="24" height="5" rx="2" fill="#09090B" />
+          <text x="48" y="24" textAnchor="middle" fill="#18181B" fontSize="8.5" fontStyle="italic" fontFamily="Georgia, serif">
+            Always
+          </text>
+          <text x="48" y="34" textAnchor="middle" fill="#09090B" fontSize="8" fontWeight="800" fontFamily="sans-serif">
+            remember
+          </text>
+          <text x="48" y="114" textAnchor="middle" fill="#18181B" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">
+            secret
+          </text>
+        </g>
+
+        {/* Card 2 (Center Hero): Magnifying Focus + Dark Spotlight */}
+        <g transform="translate(128, 12)">
+          <rect x="0" y="0" width="104" height="136" rx="9" fill="#111113" stroke="#27272A" strokeWidth="1.2" />
+          <polygon points="34,0 70,0 96,136 8,136" fill="rgba(255,255,255,0.14)" />
+          <text x="52" y="42" textAnchor="middle" fill="#D4D4D8" fontSize="18" fontStyle="italic" fontFamily="Georgia, serif">
+            minimal
+          </text>
+          <circle cx="52" cy="82" r="22" fill="rgba(255,255,255,0.08)" stroke="#E4E4E7" strokeWidth="2.2" />
+          <line x1="68" y1="98" x2="86" y2="116" stroke="#E4E4E7" strokeWidth="4" strokeLinecap="round" />
+          <text x="52" y="85" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="800" fontFamily="sans-serif">
+            EDIT
+          </text>
+          <rect x="16" y="118" width="72" height="10" rx="2" fill="none" stroke="#EF4444" strokeWidth="1" strokeDasharray="3 2" />
+          <circle cx="16" cy="118" r="2" fill="#EF4444" />
+          <circle cx="88" cy="118" r="2" fill="#EF4444" />
+          <circle cx="16" cy="128" r="2" fill="#EF4444" />
+          <circle cx="88" cy="128" r="2" fill="#EF4444" />
+        </g>
+
+        {/* Card 3 (Right): Neon Ripped Paper + $400M */}
+        <g transform="translate(246, 18)">
+          <rect x="0" y="0" width="96" height="126" rx="8" fill="#E5FB12" stroke="#D4D4D8" strokeWidth="1" />
+          <polygon points="0,48 16,44 32,50 48,45 64,51 80,45 96,49 96,82 80,78 64,84 48,79 32,84 16,78 0,82" fill="#27272A" />
+          <text x="48" y="69" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="800" fontFamily="Georgia, serif">
+            BANK
+          </text>
+          <text x="48" y="27" textAnchor="middle" fill="#09090B" fontSize="9" fontWeight="800" fontFamily="sans-serif">
+            $400M
+          </text>
+          <rect x="18" y="98" width="60" height="14" rx="2" fill="#FFFFFF" stroke="#18181B" strokeWidth="0.9" strokeDasharray="2 2" />
+          <text x="48" y="108" textAnchor="middle" fill="#18181B" fontSize="6.5" fontWeight="700" fontFamily="monospace">
+            UPLOAD PNG
+          </text>
+        </g>
+
+        <text x="180" y="166" textAnchor="middle" fill="#3F3F46" fontSize="7.5" fontWeight="700" fontFamily="monospace">
+          29 FULL VIDEO TEMPLATES · 9 EXACT REF STYLES · 100% EDITABLE
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 
 
 

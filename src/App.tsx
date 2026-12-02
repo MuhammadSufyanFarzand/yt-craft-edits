@@ -13,6 +13,7 @@ import { FramesStudio } from './components/frames/FramesStudio';
 import { KeyframeFxStudio } from './components/keyframefx/KeyframeFxStudio';
 import { MapNetworkStudio } from './components/mapnetwork/MapNetworkStudio';
 import { MasterVideoStudio } from './components/master/MasterVideoStudio';
+import { MinimalTemplatesStudio } from './components/minimaltemplates/MinimalTemplatesStudio';
 import { MotionIconsStudio } from './components/motionicons/MotionIconsStudio';
 import { ObjectRevealStudio } from './components/objectreveal/ObjectRevealStudio';
 import { RaceStoryStudio } from './components/racestory/RaceStoryStudio';
@@ -35,6 +36,7 @@ import {
   KeyframeFxCardPreview,
   MapNetworkCardPreview,
   MasterStudioCardPreview,
+  MinimalTemplatesCardPreview,
   MotionIconsCardPreview,
   ObjectRevealCardPreview,
   RaceStoryCardPreview,
@@ -69,11 +71,12 @@ type ActiveView =
   | 'audio-ducking'
   | 'review-comments'
   | 'doc-highlight'
-  | 'bw-converter';
+  | 'bw-converter'
+  | 'minimal-templates';
 
 function AppShell() {
   const [lang, setLang] = useState<Lang>('en');
-  const [activeView, setActiveView] = useState<ActiveView>('broll-animator');
+  const [activeView, setActiveView] = useState<ActiveView>('master-studio');
   const { addOverlayDraft, addAudioTransferTracks } = useMasterProject();
 
   const copy = COPY[lang];
@@ -194,6 +197,17 @@ function AppShell() {
               }`}
             >
               {copy.navBwConverterTool}
+            </button>
+            <button
+              type="button"
+              onClick={() => openView('minimal-templates')}
+              className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeView === 'minimal-templates'
+                  ? 'text-slate-900 underline underline-offset-8 decoration-2 decoration-blue-600'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {copy.navMinimalTemplatesTool}
             </button>
           </nav>
 
@@ -877,6 +891,38 @@ function AppShell() {
                       </div>
                     </div>
                   </button>
+
+                  {/* Card 20: Minimal Editing Templates Studio (30 Unique Editable Templates) */}
+                  <button
+                    type="button"
+                    onClick={() => openView('minimal-templates')}
+                    className="group text-start flex flex-col rounded-2xl border border-slate-200 bg-white hover:border-blue-600 hover:shadow-sm transition-all overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <MinimalTemplatesCardPreview />
+
+                    <div className="flex-1 p-6 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                          {copy.card20Title}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {copy.card20Desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <span className="text-xs text-slate-500 truncate">{copy.card20Meta}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 whitespace-nowrap shrink-0">
+                          <span>{copy.openToolCta}</span>
+                          <ArrowRight
+                            className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                              isRtl ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </section>
@@ -1418,6 +1464,32 @@ function AppShell() {
               </div>
 
               <BwConverterStudio
+                lang={lang}
+                onChangeLang={setLang}
+                copy={copy}
+                onSendToMaster={handleSendToolToMaster}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Active Tool 20: Minimal Editing Style Templates Studio (30 Unique Editable Templates) */}
+        {activeView === 'minimal-templates' && (
+          <section className="py-5 lg:py-6">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => openView('hub')}
+                  className="hover:text-slate-900 font-medium cursor-pointer"
+                >
+                  {copy.navAllTools}
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-slate-900 font-semibold">{copy.card20Title}</span>
+              </div>
+
+              <MinimalTemplatesStudio
                 lang={lang}
                 onChangeLang={setLang}
                 copy={copy}

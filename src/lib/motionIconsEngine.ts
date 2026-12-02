@@ -5,6 +5,7 @@ import {
   Icon3DPlateShape,
   IconSvgNode,
   MotionIconConfig,
+  MotionIconTimelineClip,
 } from '../types/motionicons';
 import { exportSmoothCanvasVideo } from './smoothVideoExporter';
 
@@ -280,16 +281,28 @@ interface MaterialColors {
 
 function resolveMaterialPalette(config: MotionIconConfig): MaterialColors {
   const p = config.primaryColor;
-  const p2 = config.secondaryColor;
+  const p2 = config.secondaryColor || p;
   const hasPlate = config.plateShape !== 'none';
+  const lumP = getRelativeLuminance(p);
+  const isVeryDarkPlate = lumP < 0.08;
   const autoContrastIcon =
     config.material === 'hazard'
       ? '#111827'
       : config.material === 'chrome' || config.material === 'glass'
       ? '#0F172A'
-      : getRelativeLuminance(p) > 0.62
+      : lumP > 0.62
       ? '#0F172A'
       : '#FFFFFF';
+
+  const chosenIconStroke =
+    hasPlate && config.iconColor && config.iconColor.trim()
+      ? config.iconColor
+      : autoContrastIcon;
+
+  const chosenIconSide =
+    getRelativeLuminance(chosenIconStroke) > 0.75
+      ? mixHex('#CBD5E1', p2, 0.32)
+      : darkenHex(chosenIconStroke, 0.45);
 
   if (config.material === 'gold') {
     return {
@@ -329,14 +342,14 @@ function resolveMaterialPalette(config: MotionIconConfig): MaterialColors {
   }
   if (config.material === 'clay') {
     return {
-      faceTop: lightenHex(p, 0.16),
-      faceBottom: darkenHex(p, 0.14),
-      sideDark: darkenHex(p, 0.42),
-      sideLight: darkenHex(p, 0.18),
-      rimHighlight: lightenHex(p, 0.42),
-      glowColor: p,
-      iconStroke: hasPlate ? autoContrastIcon : lightenHex(p, 0.14),
-      iconSide: darkenHex(p, 0.38),
+      faceTop: p,
+      faceBottom: p2,
+      sideDark: isVeryDarkPlate ? '#0F172A' : darkenHex(p2, 0.4),
+      sideLight: isVeryDarkPlate ? '#334155' : darkenHex(p, 0.16),
+      rimHighlight: isVeryDarkPlate ? '#64748B' : lightenHex(p, 0.42),
+      glowColor: isVeryDarkPlate ? '#38BDF8' : p,
+      iconStroke: hasPlate ? chosenIconStroke : lightenHex(p, 0.1),
+      iconSide: hasPlate ? chosenIconSide : darkenHex(p, 0.38),
     };
   }
   if (config.material === 'hazard') {
@@ -367,24 +380,24 @@ function resolveMaterialPalette(config: MotionIconConfig): MaterialColors {
     return {
       faceTop: p,
       faceBottom: p2,
-      sideDark: darkenHex(p2, 0.52),
-      sideLight: darkenHex(p, 0.24),
-      rimHighlight: lightenHex(p, 0.52),
+      sideDark: darkenHex(p2, 0.48),
+      sideLight: darkenHex(p, 0.2),
+      rimHighlight: lightenHex(p, 0.5),
       glowColor: p2,
-      iconStroke: hasPlate ? '#FFFFFF' : p,
-      iconSide: darkenHex(p2, 0.48),
+      iconStroke: hasPlate ? chosenIconStroke : p,
+      iconSide: hasPlate ? chosenIconSide : darkenHex(p2, 0.48),
     };
   }
-  // glossy default
+  // glossy default — faithful to true original brand colors (p -> p2)
   return {
-    faceTop: lightenHex(p, 0.12),
-    faceBottom: darkenHex(p, 0.22),
-    sideDark: darkenHex(p, 0.56),
-    sideLight: darkenHex(p, 0.28),
-    rimHighlight: lightenHex(p, 0.55),
-    glowColor: p,
-    iconStroke: hasPlate ? autoContrastIcon : lightenHex(p, 0.08),
-    iconSide: darkenHex(p, 0.5),
+    faceTop: p,
+    faceBottom: p2,
+    sideDark: isVeryDarkPlate ? '#090D16' : darkenHex(p2, 0.5),
+    sideLight: isVeryDarkPlate ? '#334155' : darkenHex(p, 0.2),
+    rimHighlight: isVeryDarkPlate ? '#64748B' : lightenHex(p, 0.5),
+    glowColor: isVeryDarkPlate ? '#64748B' : p,
+    iconStroke: hasPlate ? chosenIconStroke : p,
+    iconSide: hasPlate ? chosenIconSide : darkenHex(p, 0.45),
   };
 }
 
@@ -402,6 +415,7 @@ interface Pose3D {
   glitchOffset: number;
   strobeBoost: number;
   magnifyWave: number;
+  clipRevealFrac: number; // 0..1 for curtain-wipe reveal
 }
 
 function compute3DPose(config: MotionIconConfig, time: number, s: number): Pose3D {
@@ -576,6 +590,50 @@ function compute3DPose(config: MotionIconConfig, time: number, s: number): Pose3
     }
   }
 
+  // Custom reveal entrance style (used by 2D, 3D, and Variety Reveal templates)
+  const is2D = config.renderMode === '2d' || config.depth3D <= 0;
+  let clipRevealFrac = 1;
+  const rev = config.revealStyle ?? 'default';
+  if (rev !== 'default' && enterP < 1) {
+    const revE = easeOutCubic(enterP);
+    if (rev === 'slide-up') {
+      ty += (1 - revE) * 210 * s;
+      alpha *= clamp(enterP * 2.2, 0, 1);
+      scale = 0.84 + 0.16 * revE;
+    } else if (rev === 'slide-left') {
+      tx += (1 - revE) * -230 * s;
+      alpha *= clamp(enterP * 2.2, 0, 1);
+      rotZDeg += (1 - revE) * -14;
+    } else if (rev === 'zoom-burst') {
+      scale = Math.max(0.05, easeOutBack(enterP));
+      alpha *= clamp(enterP * 2.6, 0, 1);
+      impactPulse = Math.max(impactPulse, 1 - enterP);
+    } else if (rev === 'elastic-pop') {
+      scale = Math.max(0.05, easeOutElastic(enterP));
+      alpha *= clamp(enterP * 3, 0, 1);
+    } else if (rev === 'flip-reveal') {
+      alpha *= clamp(enterP * 2.4, 0, 1);
+      if (is2D) {
+        scaleX *= 0.15 + 0.85 * easeOutBack(enterP);
+      } else {
+        rotYDeg += (1 - easeOutBack(enterP)) * -105;
+      }
+    } else if (rev === 'drop-bounce') {
+      const b = easeOutBounce(enterP);
+      ty += (b - 1) * 240 * s;
+      alpha *= clamp(enterP * 3.5, 0, 1);
+    } else if (rev === 'curtain-wipe') {
+      clipRevealFrac = revE;
+      scale = 0.92 + 0.08 * revE;
+    }
+  }
+
+  // Enforce crisp flat 2D orientation when in 2D mode (zero 3D perspective skew)
+  if (is2D) {
+    rotXDeg = 0;
+    rotYDeg = 0;
+  }
+
   // Exit behavior during final 0.55s
   const exitDur = 0.55;
   if (config.exitAnim !== 'none' && dur > 1.2 && t > dur - exitDur) {
@@ -587,7 +645,11 @@ function compute3DPose(config: MotionIconConfig, time: number, s: number): Pose3
       scale *= 1 - ep * 0.55;
     } else if (config.exitAnim === 'spin-out') {
       alpha *= 1 - ep;
-      rotYDeg += ep * 220;
+      if (is2D) {
+        rotZDeg += ep * 180;
+      } else {
+        rotYDeg += ep * 220;
+      }
       scale *= 1 - ep * 0.35;
     }
   }
@@ -606,72 +668,40 @@ function compute3DPose(config: MotionIconConfig, time: number, s: number): Pose3
     glitchOffset,
     strobeBoost,
     magnifyWave,
+    clipRevealFrac,
   };
+}
+
+export interface MotionIconHitBox {
+  clipId: string;
+  cx: number;
+  cy: number;
+  radius: number;
 }
 
 export interface MotionIconRenderOptions {
   isRecording?: boolean;
   bgImage?: HTMLImageElement | null;
   isThumbnail?: boolean;
+  selectedClipId?: string | null;
+  hitBoxesOut?: MotionIconHitBox[];
 }
 
-export function renderMotionIconFrame(
+function renderSingleMotionIconLayer(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   config: MotionIconConfig,
   time: number,
-  opts: MotionIconRenderOptions = {}
+  cx: number,
+  cy: number
 ) {
   const iconSpec = getMotionIconById(config.iconId);
   const s = Math.min(width, height) / 1080;
-  const cx = width * 0.5;
-  const cy = height * (config.showLabel && config.labelText.trim() ? 0.45 : 0.49);
-
   const mat = resolveMaterialPalette(config);
   const pose = compute3DPose(config, time, s);
 
   ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-
-  // 1. Background
-  ctx.clearRect(0, 0, width, height);
-  if (config.bgMode === 'chroma') {
-    ctx.fillStyle = '#00FF00';
-    ctx.fillRect(0, 0, width, height);
-  } else if (config.bgMode === 'dark') {
-    const g = ctx.createRadialGradient(cx, cy, 40 * s, cx, cy, Math.max(width, height) * 0.72);
-    g.addColorStop(0, '#1E293B');
-    g.addColorStop(1, '#020617');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, width, height);
-  } else if (config.bgMode === 'light') {
-    const g = ctx.createRadialGradient(cx, cy, 40 * s, cx, cy, Math.max(width, height) * 0.75);
-    g.addColorStop(0, '#FFFFFF');
-    g.addColorStop(1, '#E2E8F0');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, width, height);
-  } else if (config.bgMode === 'solid') {
-    ctx.fillStyle = config.bgColor;
-    ctx.fillRect(0, 0, width, height);
-  } else if (config.bgMode === 'gradient') {
-    const gp =
-      ICON_BG_GRADIENTS.find((g) => g.id === config.bgGradientId) ?? ICON_BG_GRADIENTS[0];
-    const g = ctx.createLinearGradient(0, 0, width * 0.4, height);
-    g.addColorStop(0, gp.from);
-    g.addColorStop(1, gp.to);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, width, height);
-  } else if (config.bgMode === 'image' && opts.bgImage) {
-    const iw = opts.bgImage.naturalWidth || opts.bgImage.width;
-    const ih = opts.bgImage.naturalHeight || opts.bgImage.height;
-    const cover = Math.max(width / iw, height / ih);
-    const dw = iw * cover;
-    const dh = ih * cover;
-    ctx.drawImage(opts.bgImage, (width - dw) / 2, (height - dh) / 2, dw, dh);
-  }
-
   ctx.globalAlpha = pose.alpha;
 
   const baseRadius = 215 * s;
@@ -874,8 +904,9 @@ export function renderMotionIconFrame(
     ctx.restore();
   }
 
-  // 3. Dynamic 3D Ground Contact Shadow (shrinks and softens as icon floats higher)
-  if (config.showShadow) {
+  // 3. Dynamic 3D Ground Contact Shadow (3D mode only; 2D flat mode uses crisp elevation drop shadow)
+  const is2DLayer = config.renderMode === '2d' || config.depth3D <= 0;
+  if (config.showShadow && !is2DLayer) {
     const liftNorm = clamp(-pose.ty / (240 * s), -0.35, 1.1);
     const shadowW = baseRadius * 0.96 * pose.scale * (1 - liftNorm * 0.32);
     const shadowH = baseRadius * 0.21 * pose.scale * (1 - liftNorm * 0.25);
@@ -1056,45 +1087,59 @@ export function renderMotionIconFrame(
     }
   }
 
-  // 6. MAIN TRUE 3D EXTRUDED ICON & PLATE RENDERING
+  // 6. MAIN ICON & PLATE RENDERING (TRUE 3D EXTRUDED OR CRISP FLAT 2D)
+  const is2D = config.renderMode === '2d' || config.depth3D <= 0;
   const paths = buildPath2DList(iconSpec.id, iconSpec.nodes);
-  const radX = (pose.rotXDeg * Math.PI) / 180;
-  const radY = (pose.rotYDeg * Math.PI) / 180;
+  const radX = is2D ? 0 : (pose.rotXDeg * Math.PI) / 180;
+  const radY = is2D ? 0 : (pose.rotYDeg * Math.PI) / 180;
   const radZ = (pose.rotZDeg * Math.PI) / 180;
 
-  // Perspective foreshortening for true 3D rotation on X & Y axes
+  // Perspective foreshortening for true 3D rotation on X & Y axes (1.0 in flat 2D)
   const cosY = Math.cos(radY);
   const sinY = Math.sin(radY);
   const cosX = Math.cos(radX);
   const sinX = Math.sin(radX);
 
   // Prevent edge-on 0-width disappearance so 3D thickness shines during 360° spins
-  const perspX = Math.sign(cosY || 1) * Math.max(0.06, Math.abs(cosY));
-  const perspY = Math.sign(cosX || 1) * Math.max(0.12, Math.abs(cosX));
-  const facingFront = cosY * cosX >= 0;
+  const perspX = is2D ? 1 : Math.sign(cosY || 1) * Math.max(0.06, Math.abs(cosY));
+  const perspY = is2D ? 1 : Math.sign(cosX || 1) * Math.max(0.12, Math.abs(cosX));
+  const facingFront = is2D ? true : cosY * cosX >= 0;
 
-  // 3D Extrusion direction projected into 2D screen space
-  const depthPx = config.depth3D * 2.4 * s * pose.scale;
-  // Always ensure visible 3D thickness even at neutral angles
+  // 3D Extrusion direction projected into 2D screen space (0 in 2D mode)
+  const depthPx = is2D ? 0 : config.depth3D * 2.4 * s * pose.scale;
   const exDirX = -sinY * 0.92 + 0.24 * cosY;
   const exDirY = sinX * 0.85 + 0.34 * cosX;
   const exLen = Math.hypot(exDirX, exDirY) || 1;
-  const stepTotalX = (exDirX / exLen) * depthPx;
-  const stepTotalY = (exDirY / exLen) * depthPx;
+  const stepTotalX = is2D ? 0 : (exDirX / exLen) * depthPx;
+  const stepTotalY = is2D ? 0 : (exDirY / exLen) * depthPx;
 
   const drawSinglePass = (offsetX: number, tintOverride?: string, alphaMul = 1) => {
     ctx.save();
     ctx.globalAlpha = pose.alpha * alphaMul;
     ctx.translate(cx + pose.tx + offsetX, cy + pose.ty);
+
+    // Optional curtain-wipe bottom-to-top reveal mask
+    if (pose.clipRevealFrac < 0.999) {
+      const boxR = baseRadius * 1.65 * Math.max(1, pose.scale);
+      const revealH = boxR * 2 * clamp(pose.clipRevealFrac, 0, 1);
+      ctx.beginPath();
+      ctx.rect(-boxR, boxR - revealH, boxR * 2, revealH);
+      ctx.clip();
+    }
+
     ctx.rotate(radZ);
 
     const hasPlate = config.plateShape !== 'none';
-    const plateSlices = Math.max(8, Math.round(config.depth3D * 1.15));
-    const iconSlices = hasPlate ? Math.max(5, Math.round(config.depth3D * 0.35)) : Math.max(12, Math.round(config.depth3D * 1.25));
+    const plateSlices = is2D ? 0 : Math.max(8, Math.round(config.depth3D * 1.15));
+    const iconSlices = is2D
+      ? 0
+      : hasPlate
+      ? Math.max(5, Math.round(config.depth3D * 0.35))
+      : Math.max(12, Math.round(config.depth3D * 1.25));
 
-    // ---- PART A: 3D EXTRUDED BACKING PLATE (if selected) ----
+    // ---- PART A: BACKING PLATE (3D EXTRUDED OR FLAT 2D) ----
     if (hasPlate) {
-      // Back-to-front solid 3D extrusion stack
+      // Back-to-front solid 3D extrusion stack (skipped completely in 2D mode)
       for (let i = plateSlices; i >= 1; i--) {
         const u = i / plateSlices; // 1 = far back, 0 = front face
         const lx = stepTotalX * u;
@@ -1117,15 +1162,37 @@ export function renderMotionIconFrame(
         ctx.restore();
       }
 
-      // Front Plate Face (with studio 3D gradient + bevel rim + animated specular sheen)
+      // Front Plate Face (with studio 3D gradient + bevel rim OR crisp clean 2D flat)
       ctx.save();
       ctx.scale(pose.scale * pose.scaleX * perspX, pose.scale * pose.scaleY * perspY);
       tracePlatePath(ctx, config.plateShape, baseRadius);
 
-      const faceGrad = ctx.createLinearGradient(-baseRadius, -baseRadius, baseRadius, baseRadius);
+      // Subtle modern 2D drop shadow in flat 2D mode
+      if (is2D && config.showShadow && !tintOverride) {
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.24)';
+        ctx.shadowBlur = 32 * s;
+        ctx.shadowOffsetY = 12 * s;
+      }
+
+      const useBrandMultiStop =
+        !tintOverride &&
+        facingFront &&
+        (config.material === 'ultra-gradient' || config.material === 'glossy' || is2D) &&
+        Boolean(iconSpec.brandGradientStops && iconSpec.brandGradientStops.length >= 2) &&
+        config.primaryColor.toLowerCase() === (iconSpec.recommendedColor ?? '').toLowerCase();
+
+      const faceGrad = useBrandMultiStop
+        ? ctx.createLinearGradient(-baseRadius, baseRadius, baseRadius, -baseRadius)
+        : ctx.createLinearGradient(-baseRadius, -baseRadius, baseRadius, baseRadius);
+
       if (tintOverride) {
         faceGrad.addColorStop(0, tintOverride);
         faceGrad.addColorStop(1, tintOverride);
+      } else if (useBrandMultiStop && iconSpec.brandGradientStops) {
+        const stops = iconSpec.brandGradientStops;
+        stops.forEach((hex, idx) => {
+          faceGrad.addColorStop(idx / Math.max(1, stops.length - 1), hex);
+        });
       } else if (facingFront) {
         faceGrad.addColorStop(0, mat.faceTop);
         faceGrad.addColorStop(1, mat.faceBottom);
@@ -1136,12 +1203,18 @@ export function renderMotionIconFrame(
       ctx.fillStyle = faceGrad;
       ctx.fill();
 
-      // Inner bevel groove for Hazard / Coin / Octagon / Tile realism
-      if (!tintOverride) {
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      // 3D studio dome + specular sheen + bevel rim (only in 3D mode; 2D stays crisp flat!)
+      if (!tintOverride && !is2D) {
         ctx.save();
         ctx.clip();
 
-        // Top-left studio dome light reflection
+        // Top-left studio dome light reflection (calibrated so vivid brand colors stay true)
+        const faceLum = getRelativeLuminance(config.primaryColor);
+        const domePeak = faceLum < 0.08 ? 0.22 : faceLum > 0.72 ? 0.16 : 0.3;
         const dome = ctx.createRadialGradient(
           -baseRadius * 0.35,
           -baseRadius * 0.42,
@@ -1150,9 +1223,9 @@ export function renderMotionIconFrame(
           -baseRadius * 0.2,
           baseRadius * 1.1
         );
-        dome.addColorStop(0, 'rgba(255, 255, 255, 0.38)');
-        dome.addColorStop(0.45, 'rgba(255, 255, 255, 0.06)');
-        dome.addColorStop(1, 'rgba(0, 0, 0, 0.16)');
+        dome.addColorStop(0, `rgba(255, 255, 255, ${domePeak})`);
+        dome.addColorStop(0.45, 'rgba(255, 255, 255, 0.04)');
+        dome.addColorStop(1, 'rgba(0, 0, 0, 0.12)');
         ctx.fillStyle = dome;
         ctx.fillRect(-baseRadius * 1.4, -baseRadius * 1.4, baseRadius * 2.8, baseRadius * 2.8);
 
@@ -1187,22 +1260,28 @@ export function renderMotionIconFrame(
           pose.alpha * alphaMul * (config.material === 'hazard' ? 0.92 : 0.72);
         tracePlatePath(ctx, config.plateShape, baseRadius * (config.material === 'hazard' ? 0.91 : 0.97));
         ctx.stroke();
+      } else if (!tintOverride && is2D) {
+        // Subtle crisp 2D edge stroke
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 3 * s;
+        tracePlatePath(ctx, config.plateShape, baseRadius * 0.985);
+        ctx.stroke();
       }
       ctx.restore();
     }
 
-    // ---- PART B: 3D EXTRUDED VECTOR ICON ON FRONT (OR PURE FLOATING 3D ICON) ----
+    // ---- PART B: VECTOR ICON ON FRONT (3D EXTRUDED OR FLAT 2D) ----
     const iconUnits = hasPlate ? baseRadius * 0.98 : baseRadius * 1.56;
     const iconScale = iconUnits / 24;
     const iconYShift = config.plateShape === 'warning-triangle' ? baseRadius * 0.14 : 0;
-    const iconExtrudeX = hasPlate ? stepTotalX * 0.28 : stepTotalX;
-    const iconExtrudeY = hasPlate ? stepTotalY * 0.28 : stepTotalY;
-    // Slight forward pop off plate surface
-    const popX = hasPlate ? -stepTotalX * 0.14 : 0;
-    const popY = hasPlate ? -stepTotalY * 0.14 : 0;
+    const iconExtrudeX = is2D ? 0 : hasPlate ? stepTotalX * 0.28 : stepTotalX;
+    const iconExtrudeY = is2D ? 0 : hasPlate ? stepTotalY * 0.28 : stepTotalY;
+    // Slight forward pop off plate surface in 3D mode (centered flush in 2D)
+    const popX = is2D ? 0 : hasPlate ? -stepTotalX * 0.14 : 0;
+    const popY = is2D ? 0 : hasPlate ? -stepTotalY * 0.14 : 0;
 
-    // Soft cast shadow of floating icon onto plate surface
-    if (hasPlate && !tintOverride) {
+    // Soft cast shadow of floating icon onto plate surface (3D mode only)
+    if (!is2D && hasPlate && !tintOverride) {
       ctx.save();
       ctx.translate(iconExtrudeX * 0.55, iconExtrudeY * 0.55);
       ctx.scale(pose.scale * pose.scaleX * perspX, pose.scale * pose.scaleY * perspY);
@@ -1217,7 +1296,7 @@ export function renderMotionIconFrame(
       ctx.restore();
     }
 
-    // Extrude icon layers back -> front
+    // Extrude icon layers back -> front (skipped completely in 2D mode)
     for (let i = iconSlices; i >= 1; i--) {
       const u = i / iconSlices;
       const lx = popX + iconExtrudeX * u;
@@ -1246,7 +1325,7 @@ export function renderMotionIconFrame(
     ctx.scale(iconScale, iconScale);
     ctx.translate(-12, -12);
 
-    if (!tintOverride && config.material === 'neon') {
+    if (!tintOverride && config.material === 'neon' && !is2D) {
       ctx.shadowColor = mat.glowColor;
       ctx.shadowBlur = 24 * s;
     }
@@ -1259,6 +1338,28 @@ export function renderMotionIconFrame(
       frontStroke = ig;
     }
 
+    // Authentic brand chromatic dual-offset (e.g., TikTok Cyan #25F4EE + Splash Red #FE2C55)
+    if (!tintOverride && iconSpec.brandChromaticAccent) {
+      const [accentLeft, accentRight] = iconSpec.brandChromaticAccent;
+      ctx.save();
+      ctx.lineWidth = config.strokeWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.save();
+      ctx.translate(-0.72, -0.52);
+      ctx.strokeStyle = accentLeft;
+      for (const p2d of paths) ctx.stroke(p2d);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(0.72, 0.52);
+      ctx.strokeStyle = accentRight;
+      for (const p2d of paths) ctx.stroke(p2d);
+      ctx.restore();
+      ctx.restore();
+    }
+
     ctx.strokeStyle = frontStroke;
     ctx.lineWidth = config.strokeWidth;
     ctx.lineCap = 'round';
@@ -1266,7 +1367,7 @@ export function renderMotionIconFrame(
     for (const p2d of paths) ctx.stroke(p2d);
 
     // Subtle specular crisp highlight stroke on pure 3D floating icon
-    if (!tintOverride && !hasPlate && config.showSheen) {
+    if (!tintOverride && !hasPlate && config.showSheen && !is2D) {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
       ctx.lineWidth = Math.max(0.55, config.strokeWidth * 0.34);
       ctx.translate(-0.22, -0.22);
@@ -1286,27 +1387,28 @@ export function renderMotionIconFrame(
 
   // 7. Optional Crisp Creator Label / Banner below 3D Icon
   if (config.showLabel && config.labelText.trim()) {
-    const labelY = cy + baseRadius * 1.48 * Math.min(1.15, config.scale) + 28 * s;
+    const lblScale = clamp(config.scale, 0.52, 1.15);
+    const labelY = cy + baseRadius * 1.38 * lblScale + 24 * s;
     const labelP = easeOutBack(clamp(time / 0.55, 0, 1));
     ctx.save();
     ctx.translate(cx, labelY);
-    ctx.scale(labelP, labelP);
-    ctx.font = `900 ${Math.round(52 * s)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.scale(labelP * lblScale, labelP * lblScale);
+    ctx.font = `900 ${Math.round(48 * s)}px "Plus Jakarta Sans", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     const txt = config.labelText.trim();
     const tw = ctx.measureText(txt).width;
-    const padX = 36 * s;
+    const padX = 32 * s;
     const pillW = Math.min(width * 0.86, tw + padX * 2);
-    const pillH = 80 * s;
+    const pillH = 74 * s;
 
     ctx.shadowColor = 'rgba(2, 6, 23, 0.38)';
     ctx.shadowBlur = 24 * s;
     ctx.shadowOffsetY = 8 * s;
     ctx.fillStyle = config.material === 'hazard' ? '#111827' : 'rgba(15, 23, 42, 0.86)';
     ctx.beginPath();
-    ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 18 * s);
+    ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 16 * s);
     ctx.fill();
 
     ctx.shadowColor = 'transparent';
@@ -1315,8 +1417,158 @@ export function renderMotionIconFrame(
     ctx.stroke();
 
     ctx.fillStyle = config.labelColor || '#FFFFFF';
-    ctx.fillText(txt, 0, 2 * s, pillW - 36 * s);
+    ctx.fillText(txt, 0, 2 * s, pillW - 32 * s);
     ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function buildClipConfig(base: MotionIconConfig, clip: MotionIconTimelineClip): MotionIconConfig {
+  return {
+    ...base,
+    iconId: clip.iconId,
+    animation: clip.animation,
+    material: clip.material,
+    plateShape: clip.plateShape,
+    primaryColor: clip.primaryColor,
+    secondaryColor: clip.secondaryColor,
+    iconColor: clip.iconColor,
+    depth3D: clip.depth3D,
+    tiltX: clip.tiltX,
+    tiltY: clip.tiltY,
+    scale: clip.scale,
+    strokeWidth: clip.strokeWidth,
+    speed: clip.speed,
+    duration: clip.duration,
+    exitAnim: clip.exitAnim,
+    showShadow: clip.showShadow,
+    showRings: clip.showRings,
+    showParticles: clip.showParticles,
+    showSheen: clip.showSheen,
+    showGlow: clip.showGlow,
+    fxLightning: clip.fxLightning,
+    fxOrbitRings: clip.fxOrbitRings,
+    fxRays: clip.fxRays,
+    fxFireEmbers: clip.fxFireEmbers,
+    fxRadar: clip.fxRadar,
+    fxConfetti: clip.fxConfetti,
+    fxHud: clip.fxHud,
+    fxIntensity: clip.fxIntensity,
+    showLabel: clip.showLabel,
+    labelText: clip.labelText,
+    labelColor: clip.labelColor,
+    renderMode: clip.renderMode ?? base.renderMode,
+    revealStyle: clip.revealStyle ?? base.revealStyle,
+  };
+}
+
+export function renderMotionIconFrame(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  config: MotionIconConfig,
+  time: number,
+  opts: MotionIconRenderOptions = {}
+) {
+  const s = Math.min(width, height) / 1080;
+  const cx = width * 0.5;
+  const cy = height * 0.5;
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // 1. Background
+  ctx.clearRect(0, 0, width, height);
+  if (config.bgMode === 'chroma') {
+    ctx.fillStyle = '#00FF00';
+    ctx.fillRect(0, 0, width, height);
+  } else if (config.bgMode === 'dark') {
+    const g = ctx.createRadialGradient(cx, cy, 40 * s, cx, cy, Math.max(width, height) * 0.72);
+    g.addColorStop(0, '#1E293B');
+    g.addColorStop(1, '#020617');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, width, height);
+  } else if (config.bgMode === 'light') {
+    const g = ctx.createRadialGradient(cx, cy, 40 * s, cx, cy, Math.max(width, height) * 0.75);
+    g.addColorStop(0, '#FFFFFF');
+    g.addColorStop(1, '#E2E8F0');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, width, height);
+  } else if (config.bgMode === 'solid') {
+    ctx.fillStyle = config.bgColor;
+    ctx.fillRect(0, 0, width, height);
+  } else if (config.bgMode === 'gradient') {
+    const gp =
+      ICON_BG_GRADIENTS.find((g) => g.id === config.bgGradientId) ?? ICON_BG_GRADIENTS[0];
+    const g = ctx.createLinearGradient(0, 0, width * 0.4, height);
+    g.addColorStop(0, gp.from);
+    g.addColorStop(1, gp.to);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, width, height);
+  } else if (config.bgMode === 'image' && opts.bgImage) {
+    const iw = opts.bgImage.naturalWidth || opts.bgImage.width;
+    const ih = opts.bgImage.naturalHeight || opts.bgImage.height;
+    const cover = Math.max(width / iw, height / ih);
+    const dw = iw * cover;
+    const dh = ih * cover;
+    ctx.drawImage(opts.bgImage, (width - dw) / 2, (height - dh) / 2, dw, dh);
+  }
+
+  if (opts.hitBoxesOut) {
+    opts.hitBoxesOut.length = 0;
+  }
+
+  // 2. Multi-Track Multi-Icon Composition (if timelineClips is defined)
+  if (config.timelineClips && config.timelineClips.length > 0) {
+    const activeClips = config.timelineClips
+      .filter(
+        (c) =>
+          c.visible !== false &&
+          time >= c.startTime - 0.001 &&
+          time <= c.startTime + c.duration + 0.001
+      )
+      .sort((a, b) => a.trackIndex - b.trackIndex);
+
+    for (const clip of activeClips) {
+      const clipCx = width * clip.x;
+      const clipCy = height * clip.y;
+      const localTime = Math.max(0, time - clip.startTime);
+      const clipCfg = buildClipConfig(config, clip);
+      renderSingleMotionIconLayer(ctx, width, height, clipCfg, localTime, clipCx, clipCy);
+
+      const hitR = 225 * s * Math.max(0.35, clip.scale);
+      if (opts.hitBoxesOut) {
+        opts.hitBoxesOut.push({
+          clipId: clip.id,
+          cx: clipCx,
+          cy: clipCy,
+          radius: hitR,
+        });
+      }
+
+      // Draw crisp interactive selection outline in editor mode when multiple clips exist
+      if (
+        !opts.isRecording &&
+        !opts.isThumbnail &&
+        config.timelineClips.length > 1 &&
+        opts.selectedClipId === clip.id
+      ) {
+        ctx.save();
+        ctx.strokeStyle = '#3B82F6';
+        ctx.lineWidth = Math.max(3, 4 * s);
+        ctx.setLineDash([12 * s, 8 * s]);
+        ctx.beginPath();
+        ctx.roundRect(clipCx - hitR, clipCy - hitR, hitR * 2, hitR * 2, 24 * s);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  } else {
+    // Legacy single-icon render path (e.g., ToolCardPreviews or single-clip config)
+    const singleCy = height * (config.showLabel && config.labelText.trim() ? 0.45 : 0.49);
+    renderSingleMotionIconLayer(ctx, width, height, config, time, cx, singleCy);
   }
 
   ctx.restore();

@@ -2,6 +2,7 @@ import {
   ALL_BLOTCH_VARIANTS,
   BlotchVariant,
   BRollAspect,
+  BRollCloudStyle,
   BRollItem,
   BRollProjectConfig,
   NormPoint,
@@ -23,6 +24,17 @@ function mulberry32(seed: number): () => number {
 function easeOutCubic(t: number): number {
   const c = Math.max(0, Math.min(1, t));
   return 1 - (1 - c) * (1 - c) * (1 - c);
+}
+
+function easeOutQuart(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  const inv = 1 - c;
+  return 1 - inv * inv * inv * inv;
+}
+
+function easeInOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
 }
 
 function easeOutBack(t: number): number {
@@ -657,6 +669,583 @@ export interface DraftOverlay {
   strokeWidth: number;
 }
 
+export interface BRollCameraTransform {
+  scale: number;
+  pivotX: number;
+  pivotY: number;
+  destX: number;
+  destY: number;
+  /** 0..1 progress through the aerial cloud-parting dive (1 when cloudZoom is off) */
+  cloudProgress: number;
+  /** Normalized 0..1 image coordinate that the aerial zoom focuses on */
+  targetNorm: NormPoint;
+}
+
+function getItemCenterNorm(item: BRollItem): NormPoint {
+  if (!item.points || item.points.length === 0) return { x: 0.5, y: 0.5 };
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const p of item.points) {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  }
+  const cx = (minX + maxX) * 0.5;
+  const cy = (minY + maxY) * 0.5;
+  return {
+    x: Math.max(0.05, Math.min(0.95, cx)),
+    y: Math.max(0.05, Math.min(0.95, cy)),
+  };
+}
+
+/** Deterministically resolves the normalized focus point for Aerial Cloud Zoom (WYSIWYG across preview & export) */
+export function resolveCloudZoomTarget(
+  items: BRollItem[],
+  config: BRollProjectConfig
+): NormPoint {
+  if (config.cloudTarget === 'center') {
+    return { x: 0.5, y: 0.5 };
+  }
+
+  const visible = items.filter((it) => it.visible && it.points.length > 0);
+  if (visible.length === 0) return { x: 0.5, y: 0.5 };
+
+  if (config.cloudTargetItemId) {
+    const explicit = visible.find((it) => it.id === config.cloudTargetItemId);
+    if (explicit) return getItemCenterNorm(explicit);
+  }
+
+  // Prefer the earliest highlighted region, then blotch, then brush, then text
+  const priority: Record<BRollItem['type'], number> = {
+    region: 0,
+    blotch: 1,
+    brush: 2,
+    text: 3,
+  };
+  const sorted = [...visible].sort((a, b) => {
+    const pd = priority[a.type] - priority[b.type];
+    if (pd !== 0) return pd;
+    return a.startTime - b.startTime;
+  });
+
+  return getItemCenterNorm(sorted[0]);
+}
+
+/**
+ * Computes the active camera transform for a frame (Aerial Cloud Zoom or subtle Ken Burns).
+ * Exported so interactive pointer picking in BRollStudio can apply the exact inverse transform.
+ */
+export function computeBRollCameraTransform(
+  canvasW: number,
+  canvasH: number,
+  rect: FittedImageRect,
+  items: BRollItem[],
+  config: BRollProjectConfig,
+  currentTime: number,
+  options?: { isRecording?: boolean }
+): BRollCameraTransform {
+  const targetNorm = resolveCloudZoomTarget(items, config);
+
+  if (config.cloudZoom) {
+    const diveDur = Math.max(1.2, Math.min(config.duration, config.cloudDuration ?? 3.2));
+    const rawP = Math.max(0, Math.min(1, currentTime / diveDur));
+    // Smooth cinematic aerial glide: graceful acceleration through clouds -> silky landing on target
+    const diveEase = 0.58 * easeInOutCubic(rawP) + 0.42 * easeOutQuart(rawP);
+
+    const targetZoom = Math.max(1.15, Math.min(2.9, config.cloudZoomLevel ?? 1.85));
+    // After the dive lands, keep a very subtle breathing push-in so the frame never feels frozen
+    const postDur = Math.max(0.1, config.duration - diveDur);
+    const postP = currentTime > diveDur ? Math.min(1, (currentTime - diveDur) / postDur) : 0;
+    const postDrift = config.kenBurns ? 0.055 * (0.5 - 0.5 * Math.cos(postP * Math.PI)) : 0.025 * postP;
+
+    const scale = 1 + (targetZoom - 1) * diveEase + postDrift;
+
+    const imgCx = rect.x + rect.w * 0.5;
+    const imgCy = rect.y + rect.h * 0.5;
+    const fx = rect.x + targetNorm.x * rect.w;
+    const fy = rect.y + targetNorm.y * rect.h;
+
+    // Clamp pan strictly so zoomed image always fills the image rect with zero letterbox gaps
+    const maxShiftX = Math.max(0, (rect.w * (scale - 1)) * 0.5);
+    const maxShiftY = Math.max(0, (rect.h * (scale - 1)) * 0.5);
+    const desiredShiftX = (imgCx - fx) * scale;
+    const desiredShiftY = (imgCy - fy) * scale;
+    const shiftX = Math.max(-maxShiftX, Math.min(maxShiftX, desiredShiftX));
+    const shiftY = Math.max(-maxShiftY, Math.min(maxShiftY, desiredShiftY));
+
+    return {
+      scale,
+      pivotX: imgCx,
+      pivotY: imgCy,
+      destX: imgCx + shiftX,
+      destY: imgCy + shiftY,
+      cloudProgress: rawP,
+      targetNorm,
+    };
+  }
+
+  // Standard subtle Ken Burns push-in
+  const shouldZoom = config.kenBurns && (options?.isRecording || currentTime > 0);
+  const progressGlobal = config.duration > 0 ? Math.min(1, currentTime / config.duration) : 0;
+  const camZoom = shouldZoom ? 1 + 0.065 * (0.5 - 0.5 * Math.cos(progressGlobal * Math.PI)) : 1;
+
+  return {
+    scale: camZoom,
+    pivotX: canvasW * 0.5,
+    pivotY: canvasH * 0.5,
+    destX: canvasW * 0.5,
+    destY: canvasH * 0.5,
+    cloudProgress: 1,
+    targetNorm,
+  };
+}
+
+// ============================================================================
+// Realistic Volumetric Parting Cloud Renderer (Offscreen-Cached 60 FPS Sprites)
+// ============================================================================
+
+interface CloudPalette {
+  highlight: [number, number, number];
+  mid: [number, number, number];
+  shadow: [number, number, number];
+  veilRgb: string;
+}
+
+const CLOUD_PALETTES: Record<BRollCloudStyle, CloudPalette> = {
+  'soft-white': {
+    highlight: [255, 255, 255],
+    mid: [243, 248, 255],
+    shadow: [186, 202, 224],
+    veilRgb: '236, 244, 255',
+  },
+  'golden-mist': {
+    highlight: [255, 250, 238],
+    mid: [255, 233, 208],
+    shadow: [204, 165, 152],
+    veilRgb: '255, 238, 218',
+  },
+  dramatic: {
+    highlight: [242, 248, 255],
+    mid: [202, 216, 234],
+    shadow: [122, 142, 170],
+    veilRgb: '206, 220, 238',
+  },
+};
+
+const cloudSpriteCache = new Map<string, HTMLCanvasElement>();
+
+function drawSoftCloudPuff(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  rgb: [number, number, number],
+  alpha: number
+) {
+  if (rx <= 1 || ry <= 1 || alpha <= 0.002) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, ry / rx);
+  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  const [r, g, b] = rgb;
+  grad.addColorStop(0, `rgba(${r},${g},${b},${alpha.toFixed(4)})`);
+  grad.addColorStop(0.28, `rgba(${r},${g},${b},${(alpha * 0.78).toFixed(4)})`);
+  grad.addColorStop(0.55, `rgba(${r},${g},${b},${(alpha * 0.36).toFixed(4)})`);
+  grad.addColorStop(0.8, `rgba(${r},${g},${b},${(alpha * 0.1).toFixed(4)})`);
+  grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function getCloudSpriteCanvas(style: BRollCloudStyle, variant: number): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  const key = `${style}-${variant}`;
+  const cached = cloudSpriteCache.get(key);
+  if (cached) return cached;
+
+  const w = 560;
+  const h = 340;
+  const raw = document.createElement('canvas');
+  raw.width = w;
+  raw.height = h;
+  const rctx = raw.getContext('2d');
+  if (!rctx) return null;
+
+  const pal = CLOUD_PALETTES[style] ?? CLOUD_PALETTES['soft-white'];
+  const rand = mulberry32(91031 + variant * 7919);
+
+  // Build 4-6 organic cumulus ridge centers across an asymmetric elongated horizontal cloud
+  const ridgeCount = 4 + (variant % 3);
+  const ridges: { cx: number; cy: number; rx: number; ry: number }[] = [];
+  for (let i = 0; i < ridgeCount; i++) {
+    const t = ridgeCount === 1 ? 0.5 : i / (ridgeCount - 1);
+    const arc = Math.sin(t * Math.PI); // taller in the middle, wispy & low at ends
+    const cx = w * (0.22 + t * 0.56 + (rand() - 0.5) * 0.08);
+    const cy = h * (0.56 - arc * 0.14 + (rand() - 0.5) * 0.09);
+    const rx = w * (0.12 + arc * 0.11 + rand() * 0.05);
+    const ry = h * (0.14 + arc * 0.12 + rand() * 0.04);
+    ridges.push({ cx, cy, rx, ry });
+  }
+
+  // Pass 1: Broad gossamer vapor halo so cloud edges dissolve seamlessly into air
+  for (const rg of ridges) {
+    drawSoftCloudPuff(
+      rctx,
+      rg.cx + (rand() - 0.5) * 26,
+      rg.cy + 6,
+      rg.rx * 1.48,
+      rg.ry * 1.25,
+      pal.mid,
+      0.11
+    );
+  }
+  for (let i = 0; i < 12; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const tx = w * (0.5 + side * (0.18 + rand() * 0.24));
+    const ty = h * (0.5 + (rand() - 0.5) * 0.24);
+    drawSoftCloudPuff(
+      rctx,
+      tx,
+      ty,
+      58 + rand() * 64,
+      26 + rand() * 28,
+      pal.mid,
+      0.08 + rand() * 0.06
+    );
+  }
+
+  // Pass 2: Cool atmospheric underside shadow puffs (gives genuine 3D cloud volume)
+  for (const rg of ridges) {
+    for (let k = 0; k < 4; k++) {
+      const ox = (rand() - 0.5) * rg.rx * 0.95;
+      const oy = rg.ry * (0.18 + rand() * 0.36);
+      drawSoftCloudPuff(
+        rctx,
+        rg.cx + ox,
+        rg.cy + oy,
+        rg.rx * (0.55 + rand() * 0.45),
+        rg.ry * (0.48 + rand() * 0.34),
+        pal.shadow,
+        0.13 + rand() * 0.09
+      );
+    }
+  }
+
+  // Pass 3: Billowing cumulus body lobes (layered multi-scale soft puffs)
+  for (const rg of ridges) {
+    for (let k = 0; k < 6; k++) {
+      const ang = rand() * Math.PI * 2;
+      const dist = Math.pow(rand(), 0.7) * 0.65;
+      const px = rg.cx + Math.cos(ang) * rg.rx * dist;
+      const py = rg.cy + Math.sin(ang) * rg.ry * dist * 0.85;
+      const pr = (0.44 + rand() * 0.48) * rg.rx;
+      const pyScale = 0.68 + rand() * 0.28;
+      drawSoftCloudPuff(rctx, px, py, pr, pr * pyScale, pal.mid, 0.2 + rand() * 0.14);
+    }
+  }
+
+  // Pass 4: Sunlit upper silver-lining highlights (top-left warm illumination)
+  for (const rg of ridges) {
+    for (let k = 0; k < 5; k++) {
+      const ox = (rand() - 0.58) * rg.rx * 0.85;
+      const oy = -rg.ry * (0.12 + rand() * 0.42);
+      const pr = rg.rx * (0.38 + rand() * 0.42);
+      drawSoftCloudPuff(
+        rctx,
+        rg.cx + ox,
+        rg.cy + oy,
+        pr,
+        pr * (0.64 + rand() * 0.24),
+        pal.highlight,
+        0.24 + rand() * 0.18
+      );
+    }
+  }
+
+  // Composite onto final feathered sprite canvas so edges are genuinely atmospheric & vaporous
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  const octx = out.getContext('2d');
+  if (!octx) {
+    cloudSpriteCache.set(key, raw);
+    return raw;
+  }
+
+  octx.save();
+  try {
+    octx.filter = 'blur(6px)';
+  } catch {
+    // Fallback gracefully on environments without Canvas2D filter
+  }
+  octx.globalAlpha = 0.86;
+  octx.drawImage(raw, 0, 0);
+  octx.restore();
+
+  // Layer a slightly crisper sunlit core on top so billowing cloud texture stays believable
+  octx.save();
+  try {
+    octx.filter = 'blur(1.8px)';
+  } catch {
+    // Ignore if unsupported
+  }
+  octx.globalAlpha = 0.48;
+  octx.drawImage(raw, 0, 0);
+  octx.restore();
+
+  cloudSpriteCache.set(key, out);
+  return out;
+}
+
+interface CloudBankSpec {
+  variant: number;
+  /** Starting anchor in normalized canvas coordinates (0..1) */
+  baseX: number;
+  baseY: number;
+  /** Width relative to canvas width */
+  sizeW: number;
+  /** Horizontal parting direction & speed (-1 = parts left, +1 = parts right) */
+  partDirX: number;
+  /** Vertical parting drift */
+  partDirY: number;
+  /** Perspective fly-through expansion factor */
+  flyScale: number;
+  /** Peak opacity before user density scaling */
+  baseAlpha: number;
+  /** 0 = mid-altitude wisp, 1 = foreground hero parting bank */
+  layer: 0 | 1;
+  /** Slight organic tilt in radians */
+  rot: number;
+  /** Mirror horizontally for richer natural variety */
+  flipX?: boolean;
+  /** Progress at which this cloud finishes clearing out (0.68 .. 0.98) */
+  clearAt: number;
+}
+
+const AERIAL_CLOUD_BANKS: CloudBankSpec[] = [
+  // Layer 0: Mid-altitude light gossamer wisps gently veiling the map/image before parting
+  {
+    variant: 0,
+    baseX: 0.34,
+    baseY: 0.44,
+    sizeW: 0.86,
+    partDirX: -0.58,
+    partDirY: -0.06,
+    flyScale: 0.65,
+    baseAlpha: 0.46,
+    layer: 0,
+    rot: -0.05,
+    clearAt: 0.72,
+  },
+  {
+    variant: 1,
+    baseX: 0.66,
+    baseY: 0.56,
+    sizeW: 0.88,
+    partDirX: 0.58,
+    partDirY: 0.08,
+    flyScale: 0.68,
+    baseAlpha: 0.46,
+    layer: 0,
+    rot: 0.06,
+    flipX: true,
+    clearAt: 0.74,
+  },
+  {
+    variant: 2,
+    baseX: 0.5,
+    baseY: 0.28,
+    sizeW: 0.92,
+    partDirX: -0.22,
+    partDirY: -0.44,
+    flyScale: 0.58,
+    baseAlpha: 0.4,
+    layer: 0,
+    rot: 0.02,
+    clearAt: 0.68,
+  },
+  {
+    variant: 3,
+    baseX: 0.52,
+    baseY: 0.74,
+    sizeW: 0.92,
+    partDirX: 0.24,
+    partDirY: 0.44,
+    flyScale: 0.58,
+    baseAlpha: 0.38,
+    layer: 0,
+    rot: -0.03,
+    flipX: true,
+    clearAt: 0.7,
+  },
+
+  // Layer 1: Hero foreground left & right parting cloud banks (fly right past the lens!)
+  {
+    variant: 4,
+    baseX: 0.26,
+    baseY: 0.24,
+    sizeW: 0.98,
+    partDirX: -0.78,
+    partDirY: -0.22,
+    flyScale: 0.92,
+    baseAlpha: 0.76,
+    layer: 1,
+    rot: -0.08,
+    clearAt: 0.88,
+  },
+  {
+    variant: 5,
+    baseX: 0.22,
+    baseY: 0.64,
+    sizeW: 1.04,
+    partDirX: -0.84,
+    partDirY: 0.16,
+    flyScale: 0.98,
+    baseAlpha: 0.78,
+    layer: 1,
+    rot: 0.05,
+    flipX: true,
+    clearAt: 0.92,
+  },
+  {
+    variant: 1,
+    baseX: 0.36,
+    baseY: 0.48,
+    sizeW: 0.84,
+    partDirX: -0.76,
+    partDirY: -0.04,
+    flyScale: 1.05,
+    baseAlpha: 0.64,
+    layer: 1,
+    rot: -0.04,
+    clearAt: 0.82,
+  },
+  {
+    variant: 3,
+    baseX: 0.74,
+    baseY: 0.26,
+    sizeW: 0.98,
+    partDirX: 0.78,
+    partDirY: -0.2,
+    flyScale: 0.92,
+    baseAlpha: 0.76,
+    layer: 1,
+    rot: 0.07,
+    flipX: true,
+    clearAt: 0.88,
+  },
+  {
+    variant: 0,
+    baseX: 0.78,
+    baseY: 0.66,
+    sizeW: 1.04,
+    partDirX: 0.84,
+    partDirY: 0.18,
+    flyScale: 0.98,
+    baseAlpha: 0.78,
+    layer: 1,
+    rot: -0.06,
+    clearAt: 0.92,
+  },
+  {
+    variant: 2,
+    baseX: 0.64,
+    baseY: 0.5,
+    sizeW: 0.84,
+    partDirX: 0.76,
+    partDirY: 0.04,
+    flyScale: 1.05,
+    baseAlpha: 0.64,
+    layer: 1,
+    rot: 0.04,
+    flipX: true,
+    clearAt: 0.82,
+  },
+];
+
+function drawAerialPartingClouds(
+  ctx: CanvasRenderingContext2D,
+  canvasW: number,
+  canvasH: number,
+  cam: BRollCameraTransform,
+  config: BRollProjectConfig
+) {
+  const p = cam.cloudProgress;
+  if (p >= 0.995) return;
+
+  const style: BRollCloudStyle = config.cloudStyle ?? 'soft-white';
+  const density = Math.max(0.25, Math.min(1, config.cloudDensity ?? 0.72));
+  const pal = CLOUD_PALETTES[style] ?? CLOUD_PALETTES['soft-white'];
+
+  // Layer A: Subtle high-altitude atmospheric aerial haze that clears as camera descends
+  const veilFade = Math.pow(Math.max(0, 1 - p / 0.72), 1.55);
+  if (veilFade > 0.004) {
+    const focusX = canvasW * (0.3 + cam.targetNorm.x * 0.4);
+    const focusY = canvasH * (0.3 + cam.targetNorm.y * 0.4);
+    const maxR = Math.hypot(canvasW, canvasH) * 0.75;
+    const hazeGrad = ctx.createRadialGradient(focusX, focusY, maxR * 0.05, focusX, focusY, maxR);
+    hazeGrad.addColorStop(0, `rgba(${pal.veilRgb}, ${(0.07 * density * veilFade).toFixed(4)})`);
+    hazeGrad.addColorStop(0.55, `rgba(${pal.veilRgb}, ${(0.18 * density * veilFade).toFixed(4)})`);
+    hazeGrad.addColorStop(1, `rgba(${pal.veilRgb}, ${(0.34 * density * veilFade).toFixed(4)})`);
+    ctx.save();
+    ctx.fillStyle = hazeGrad;
+    ctx.fillRect(0, 0, canvasW, canvasH);
+    ctx.restore();
+  }
+
+  // Layer B & C: Mid-altitude wisps + Hero foreground parting cloud banks
+  const aspectAdjust = Math.max(0.85, Math.min(1.45, canvasH / Math.max(1, canvasW)));
+  const spriteRatio = 340 / 560;
+
+  // Gently bias the parting corridor toward the selected/highlighted target area
+  const corridorShiftX = (cam.targetNorm.x - 0.5) * 0.16;
+  const corridorShiftY = (cam.targetNorm.y - 0.5) * 0.12;
+
+  for (const spec of AERIAL_CLOUD_BANKS) {
+    const localP = Math.max(0, Math.min(1, p / spec.clearAt));
+    if (localP >= 0.998) continue;
+
+    const sprite = getCloudSpriteCanvas(style, spec.variant);
+    if (!sprite) continue;
+
+    // Smooth parting motion: gently accelerates outward as camera dives between the clouds
+    const partEase = 0.55 * easeInOutCubic(localP) + 0.45 * easeOutCubic(localP);
+    const scaleMult = 1 + spec.flyScale * Math.pow(partEase, 1.12);
+
+    // Alpha stays soft & atmospheric near start, then feathers away smoothly to zero
+    const fadeCurve = Math.pow(1 - localP, spec.layer === 1 ? 1.55 : 1.75);
+    const alpha = Math.min(0.95, spec.baseAlpha * density * fadeCurve);
+    if (alpha <= 0.004) continue;
+
+    const cx =
+      canvasW * (spec.baseX + corridorShiftX + spec.partDirX * partEase);
+    const cy =
+      canvasH * (spec.baseY + corridorShiftY + spec.partDirY * partEase);
+
+    const drawW = canvasW * spec.sizeW * scaleMult * Math.sqrt(aspectAdjust);
+    const drawH = drawW * spriteRatio;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    if (spec.rot !== 0) {
+      ctx.rotate(spec.rot * (1 + partEase * 0.6));
+    }
+    if (spec.flipX) {
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(sprite, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+    ctx.restore();
+  }
+}
+
 export function renderBRollFrame(
   ctx: CanvasRenderingContext2D,
   canvasW: number,
@@ -684,16 +1273,21 @@ export function renderBRollFrame(
   const imgH = img.naturalHeight || img.height;
   const rect = computeImageRect(canvasW, canvasH, imgW, imgH, config.aspect);
 
-  // Subtle Ken Burns push-in camera motion during playback or video export
-  const shouldZoom = config.kenBurns && (options?.isRecording || currentTime > 0);
-  const progressGlobal = config.duration > 0 ? Math.min(1, currentTime / config.duration) : 0;
-  const camZoom = shouldZoom ? 1 + 0.065 * (0.5 - 0.5 * Math.cos(progressGlobal * Math.PI)) : 1;
+  const cam = computeBRollCameraTransform(
+    canvasW,
+    canvasH,
+    rect,
+    items,
+    config,
+    currentTime,
+    options
+  );
 
   ctx.save();
-  if (camZoom !== 1) {
-    ctx.translate(canvasW * 0.5, canvasH * 0.5);
-    ctx.scale(camZoom, camZoom);
-    ctx.translate(-canvasW * 0.5, -canvasH * 0.5);
+  if (cam.scale !== 1 || cam.destX !== cam.pivotX || cam.destY !== cam.pivotY) {
+    ctx.translate(cam.destX, cam.destY);
+    ctx.scale(cam.scale, cam.scale);
+    ctx.translate(-cam.pivotX, -cam.pivotY);
   }
 
   // Draw base image
@@ -1009,6 +1603,12 @@ export function renderBRollFrame(
   }
 
   ctx.restore();
+
+  // Render realistic parting foreground clouds in lens/screen space when Aerial Cloud Zoom is enabled.
+  // Suppressed while actively tracing a freehand draft so drawing regions stays crystal clear.
+  if (config.cloudZoom && !options?.draft) {
+    drawAerialPartingClouds(ctx, canvasW, canvasH, cam, config);
+  }
 }
 
 export interface RecordedVideoResult {

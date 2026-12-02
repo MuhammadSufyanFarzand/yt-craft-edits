@@ -23,6 +23,7 @@ export interface CopySet {
   navReviewCommentsTool: string;
   navDocHighlightTool: string;
   navBwConverterTool: string;
+  navMinimalTemplatesTool: string;
   backToHub: string;
   hubHeroTitle: string;
   hubHeroSubtitle: string;
@@ -108,6 +109,10 @@ export interface CopySet {
   card19Title: string;
   card19Desc: string;
   card19Meta: string;
+  // Tool Card 20: Minimal Editing Style Templates Studio (30 Unique Editable Templates)
+  card20Title: string;
+  card20Desc: string;
+  card20Meta: string;
   // Hub Capabilities / Specs
   capEyebrow: string;
   capTitle: string;
@@ -792,6 +797,7 @@ export const COPY: Record<Lang, CopySet> = {
     navReviewCommentsTool: 'Review Comments',
     navDocHighlightTool: 'Highlight Zoom',
     navBwConverterTool: 'B&W Converter',
+    navMinimalTemplatesTool: 'Minimal Templates',
     backToHub: 'All Tools',
     hubHeroTitle: 'Browser-native visual tools for cartoon & video creators.',
     hubHeroSubtitle:
@@ -878,7 +884,11 @@ export const COPY: Record<Lang, CopySet> = {
     card19Desc:
       'Convert any video or image into crisp black, white, and gray format. Switch between smooth grayscale, 3-tone Black/Gray/White, Cinema Noir, Silver Film, and Red Filter looks with live split comparison, audio preservation, and full-res export.',
     card19Meta: 'Video & Image · Black, White & Gray · 3-Tone & Grayscale · Keep Audio',
-    capEyebrow: 'Nineteen Focused Production Tools',
+    card20Title: 'Minimal Editing Full Video Templates (30–60s)',
+    card20Desc:
+      'Browse 29 non-repeating full-length minimal motion video templates—including 9 exact-match reference packs (Editorial Collage, Cream Branding, Brain System 1/2, Forex Film Noir, Kinetic Cooking, Cobalt Posters, Fintech Promo, Bento OS Dashboard, Warm Peach Case Study) across 30–45s & 55–60s.',
+    card20Meta: '29 Full Video Templates · 9 Exact Ref Styles · 30–45s & 55–60s · 100% Editable',
+    capEyebrow: 'Twenty Focused Production Tools',
     capTitle: 'Built for fast visual production without heavy desktop software.',
     cap01Title: '01. Multi-Color Bulk Cutouts',
     cap01Body:
@@ -1555,6 +1565,7 @@ export const COPY: Record<Lang, CopySet> = {
     navReviewCommentsTool: 'ریویو کمنٹس',
     navDocHighlightTool: 'ہائی لائٹ زوم',
     navBwConverterTool: 'بلیک اینڈ وائٹ',
+    navMinimalTemplatesTool: 'منیمل ٹیمپلیٹس',
     backToHub: 'تمام ٹولز',
     hubHeroTitle: 'کارٹون اور ویڈیو کریئیٹرز کے لیے تیز ویب ٹولز۔',
     hubHeroSubtitle:
@@ -1641,7 +1652,11 @@ export const COPY: Record<Lang, CopySet> = {
     card19Desc:
       'کوئی بھی ویڈیو یا تصویر اپ لوڈ کریں اور اسے بلیک، وائٹ اور گرے فارمیٹ میں تبدیل کریں۔ سمود گرے اسکیل، 3-ٹون بلیک/گرے/وائٹ، سنیما نوئر اور فلم پری سیٹس، لائیو موازنہ سلائیڈر اور آڈیو کے ساتھ فوری ایکسپورٹ۔',
     card19Meta: 'ویڈیو اور امیج · بلیک، وائٹ اور گرے · 8 اسٹائلز · اوریجنل آڈیو محفوظ',
-    capEyebrow: 'انیس خاص ویڈیو اور آڈیو ٹولز',
+    card20Title: 'منیمل ایڈیٹنگ فل ویڈیو ٹیمپلیٹس (30–60 سیکنڈ)',
+    card20Desc:
+      'فل سرچ اور ڈیوریشن فلٹر کے ساتھ 29 بالکل منفرد اور نان ریپیٹنگ فل ویڈیو ٹیمپلیٹس—بشمول 9 سیم ٹو سیم ریفرنس اسٹائلز (ایڈیٹوریل کولاج، کریم برانڈنگ، برین سسٹم 1/2، فاریکس فلم نوئر، کائنیٹک ککنگ، کوبالٹ پوسٹرز، فن ٹیک پرومو، بینٹو OS ڈیش بورڈ، وارم پیچ کیس اسٹڈی)۔ ہر سین، ٹیکسٹ اور ایلیمنٹ 100% ایڈیٹیبل اور ریپلیس ایبل ہے۔',
+    card20Meta: '29 فل ویڈیو ٹیمپلیٹس · 9 سیم ٹو سیم ریفرنس · 30–45s اور 55–60s · 100% ایڈیٹیبل',
+    capEyebrow: 'بیس خاص ویڈیو اور آڈیو ٹولز',
     capTitle: 'بھاری سافٹ ویئر کے بغیر سیدھا براؤزر میں تیز کام کریں۔',
     cap01Title: '01. کسی بھی رنگ کا بلک بیک گراؤنڈ ہٹائیں',
     cap01Body:

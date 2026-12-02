@@ -21,7 +21,15 @@ import { renderTextMaskFrame, syncTextMaskVideo } from './textMaskEngine';
 import { renderReviewCommentsFrame, syncReviewCommentsVideo } from './reviewCommentsEngine';
 import { renderDocHighlightFrame } from './docHighlightEngine';
 import { renderBwConverterFrame, syncBwVideoElement } from './bwConverterEngine';
+import {
+  renderMinimalFullProjectFrame,
+  renderMinimalTemplateFrame,
+} from './minimalTemplatesEngine';
 import { exportSmoothCanvasVideo, seekVideoExact } from './smoothVideoExporter';
+import {
+  computeOverlayTransition,
+  renderFullFrameTransition,
+} from './masterTransitions';
 
 export interface MasterCanvasHitBox {
   clipId: string;
@@ -53,15 +61,35 @@ export function getMasterCanvasSize(aspect: MasterAspect): { width: number; heig
 }
 
 let sharedOffscreen: HTMLCanvasElement | null = null;
+let sharedBasePrev: HTMLCanvasElement | null = null;
+let sharedBaseNext: HTMLCanvasElement | null = null;
+
+function ensureScratchCanvas(
+  slot: 'overlay' | 'basePrev' | 'baseNext',
+  w: number,
+  h: number
+): HTMLCanvasElement {
+  let c =
+    slot === 'overlay'
+      ? sharedOffscreen
+      : slot === 'basePrev'
+        ? sharedBasePrev
+        : sharedBaseNext;
+  if (!c) {
+    c = document.createElement('canvas');
+    if (slot === 'overlay') sharedOffscreen = c;
+    else if (slot === 'basePrev') sharedBasePrev = c;
+    else sharedBaseNext = c;
+  }
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
+  }
+  return c;
+}
+
 function getOffscreenCanvas(w: number, h: number): HTMLCanvasElement {
-  if (!sharedOffscreen) {
-    sharedOffscreen = document.createElement('canvas');
-  }
-  if (sharedOffscreen.width !== w || sharedOffscreen.height !== h) {
-    sharedOffscreen.width = w;
-    sharedOffscreen.height = h;
-  }
-  return sharedOffscreen;
+  return ensureScratchCanvas('overlay', w, h);
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -126,6 +154,31 @@ function renderOverlayToOffscreen(
 ): { drawW: number; drawH: number } {
   offCtx.clearRect(0, 0, w, h);
   const p = clip.payload;
+
+  if (p.kind === 'minimal-template') {
+    if (p.project) {
+      const proj = {
+        ...p.project,
+        aspect,
+        transparentBg: clip.transparentBg ? true : p.project.transparentBg,
+      };
+      renderMinimalFullProjectFrame(offCtx, w, h, proj, localTime, {
+        customImages: p.customImages,
+        isRecording: true,
+      });
+    } else if (p.config) {
+      const cfg = {
+        ...p.config,
+        aspect,
+        transparentBg: clip.transparentBg ? true : p.config.transparentBg,
+      };
+      renderMinimalTemplateFrame(offCtx, w, h, cfg, localTime, {
+        customImages: p.customImages,
+        isRecording: true,
+      });
+    }
+    return { drawW: w, drawH: h };
+  }
 
   if (p.kind === 'bw-converter') {
     renderBwConverterFrame(offCtx, w, h, p.config, localTime, {
@@ -278,7 +331,7 @@ function renderOverlayToOffscreen(
       clip.transparentBg ? null : (p.media ?? null),
       p.layers,
       localTime,
-      Math.max(0.5, clip.duration),
+      Math.max(0.5, p.duration || clip.duration),
       { isRecording: true }
     );
     return { drawW: w, drawH: h };
@@ -430,13 +483,66 @@ export function renderMasterFrame(
     ctx.fillRect(0, 0, width, height);
   }
 
-  // 2. Main Base Video Layer(s)
-  for (const bv of project.baseVideos) {
-    if (currentTime < bv.startTime || currentTime > bv.startTime + bv.duration) continue;
-    if (bv.videoEl.readyState >= 2) {
+  // 2. Main Base Video Layer(s) with True A->B Full-Frame Transitions
+  const sortedBaseVideos = [...project.baseVideos].sort((a, b) => a.startTime - b.startTime);
+  let activeBaseIdx = -1;
+  for (let i = 0; i < sortedBaseVideos.length; i++) {
+    const bv = sortedBaseVideos[i];
+    if (currentTime >= bv.startTime && currentTime <= bv.startTime + bv.duration) {
+      activeBaseIdx = i;
+    }
+  }
+
+  if (activeBaseIdx >= 0) {
+    const curr = sortedBaseVideos[activeBaseIdx];
+    const prev = activeBaseIdx > 0 ? sortedBaseVideos[activeBaseIdx - 1] : null;
+    const localBaseT = Math.max(0, currentTime - curr.startTime);
+    const transType = curr.transitionIn ?? 'none';
+    const transDur = Math.min(curr.transitionDuration ?? 0.65, curr.duration * 0.48);
+
+    if (
+      transType !== 'none' &&
+      transDur > 0.02 &&
+      localBaseT < transDur &&
+      curr.videoEl.readyState >= 2
+    ) {
+      const nextCanvas = ensureScratchCanvas('baseNext', width, height);
+      const nextCtx = nextCanvas.getContext('2d', { alpha: true });
+      let prevCanvas: HTMLCanvasElement | null = null;
+
+      if (nextCtx) {
+        nextCtx.clearRect(0, 0, width, height);
+        nextCtx.save();
+        nextCtx.globalAlpha = clamp(curr.opacity, 0, 1);
+        drawFittedMedia(nextCtx, curr.videoEl, width, height, curr.fit);
+        nextCtx.restore();
+
+        if (prev && prev.videoEl.readyState >= 2) {
+          prevCanvas = ensureScratchCanvas('basePrev', width, height);
+          const prevCtx = prevCanvas.getContext('2d', { alpha: true });
+          if (prevCtx) {
+            prevCtx.clearRect(0, 0, width, height);
+            prevCtx.save();
+            prevCtx.globalAlpha = clamp(prev.opacity, 0, 1);
+            drawFittedMedia(prevCtx, prev.videoEl, width, height, prev.fit);
+            prevCtx.restore();
+          }
+        }
+
+        renderFullFrameTransition(
+          ctx,
+          width,
+          height,
+          prevCanvas,
+          nextCanvas,
+          transType,
+          localBaseT / transDur
+        );
+      }
+    } else if (curr.videoEl.readyState >= 2) {
       ctx.save();
-      ctx.globalAlpha = clamp(bv.opacity, 0, 1);
-      drawFittedMedia(ctx, bv.videoEl, width, height, bv.fit);
+      ctx.globalAlpha = clamp(curr.opacity, 0, 1);
+      drawFittedMedia(ctx, curr.videoEl, width, height, curr.fit);
       ctx.restore();
     }
   }
@@ -454,34 +560,46 @@ export function renderMasterFrame(
       if (currentTime < clip.startTime || currentTime > clip.startTime + clip.duration) continue;
 
       const localTime = Math.max(0, currentTime - clip.startTime);
-
-      // Compute smooth fade in & fade out envelope
-      let envAlpha = 1;
-      if (clip.fadeIn > 0.01 && localTime < clip.fadeIn) {
-        envAlpha = Math.min(envAlpha, clamp(localTime / clip.fadeIn, 0, 1));
-      }
-      if (clip.fadeOut > 0.01 && localTime > clip.duration - clip.fadeOut) {
-        envAlpha = Math.min(
-          envAlpha,
-          clamp((clip.duration - localTime) / clip.fadeOut, 0, 1)
-        );
-      }
-
-      const finalAlpha = clamp(clip.opacity * envAlpha, 0, 1);
-      if (finalAlpha <= 0.004) continue;
-
-      renderOverlayToOffscreen(offCtx, width, height, clip, localTime, project.aspect);
+      const clipSpeed = clamp(clip.playbackRate ?? 1, 0.25, 4);
+      const mediaLocalTime = Math.max(0, (clip.trimStart ?? 0) + localTime * clipSpeed);
 
       const cx = clip.x * width;
       const cy = clip.y * height;
       const drawW = width * clip.scale;
       const drawH = height * clip.scale;
 
+      // Compute visual entry & exit transition transforms
+      const tDur = Math.min(clip.transitionDuration ?? 0.55, clip.duration * 0.45);
+      const tIn = clip.transitionIn ?? 'none';
+      const tOut = clip.transitionOut ?? 'none';
+
+      let activeTx = computeOverlayTransition('none', 1, drawW, drawH, false);
+      if (tIn !== 'none' && tDur > 0.02 && localTime < tDur) {
+        activeTx = computeOverlayTransition(tIn, localTime / tDur, drawW, drawH, false);
+      } else if (tOut !== 'none' && tDur > 0.02 && localTime > clip.duration - tDur) {
+        activeTx = computeOverlayTransition(
+          tOut,
+          (clip.duration - localTime) / tDur,
+          drawW,
+          drawH,
+          true
+        );
+      }
+
+      const finalAlpha = clamp(clip.opacity * activeTx.alphaMul, 0, 1);
+      if (finalAlpha <= 0.004) continue;
+
+      renderOverlayToOffscreen(offCtx, width, height, clip, mediaLocalTime, project.aspect);
+
       ctx.save();
       ctx.globalAlpha = finalAlpha;
-      ctx.translate(cx, cy);
-      if (Math.abs(clip.rotation) > 0.01) {
-        ctx.rotate((clip.rotation * Math.PI) / 180);
+      ctx.translate(cx + activeTx.offsetX, cy + activeTx.offsetY);
+      const totalRot = clip.rotation + activeTx.rotateDeg;
+      if (Math.abs(totalRot) > 0.01) {
+        ctx.rotate((totalRot * Math.PI) / 180);
+      }
+      if (Math.abs(activeTx.scaleMul - 1) > 0.002) {
+        ctx.scale(activeTx.scaleMul, activeTx.scaleMul);
       }
       if (clip.roundedCorners > 0) {
         drawRoundedClipPath(
@@ -494,7 +612,57 @@ export function renderMasterFrame(
         );
         ctx.clip();
       }
-      ctx.drawImage(offscreen, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+      if (activeTx.clipMode !== 'none') {
+        const cp = clamp(activeTx.clipProgress, 0, 1);
+        ctx.beginPath();
+        if (activeTx.clipMode === 'wipe-left') {
+          const cutX = -drawW * 0.5 + drawW * (1 - cp);
+          ctx.rect(cutX, -drawH * 0.5, drawW * cp, drawH);
+        } else if (activeTx.clipMode === 'wipe-right') {
+          ctx.rect(-drawW * 0.5, -drawH * 0.5, drawW * cp, drawH);
+        } else if (activeTx.clipMode === 'circle-iris') {
+          const maxR = Math.hypot(drawW * 0.5, drawH * 0.5) * 1.04;
+          ctx.arc(0, 0, Math.max(1, maxR * cp), 0, Math.PI * 2);
+        } else if (activeTx.clipMode === 'split-curtain') {
+          const halfOpen = drawW * 0.5 * cp;
+          ctx.rect(-halfOpen, -drawH * 0.5, halfOpen * 2, drawH);
+        }
+        ctx.clip();
+      }
+      if (activeTx.blurPx > 0.4) {
+        ctx.filter = `blur(${activeTx.blurPx.toFixed(1)}px)`;
+      }
+
+      if (activeTx.glitchIntensity > 0.04) {
+        // Horizontal glitch slices on overlay entry/exit
+        ctx.drawImage(offscreen, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        const slices = 7;
+        const sh = drawH / slices;
+        for (let gi = 0; gi < slices; gi++) {
+          const wave = Math.sin(localTime * 48 + gi * 2.1);
+          if (Math.abs(wave) < 0.3) continue;
+          const shift = wave * activeTx.glitchIntensity * drawW * 0.08;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(-drawW * 0.5, -drawH * 0.5 + gi * sh, drawW, sh * 0.9);
+          ctx.clip();
+          ctx.drawImage(offscreen, -drawW * 0.5 + shift, -drawH * 0.5, drawW, drawH);
+          ctx.restore();
+        }
+      } else {
+        ctx.drawImage(offscreen, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+      }
+
+      ctx.filter = 'none';
+      if (activeTx.flashColor && activeTx.flashAlpha > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation =
+          activeTx.flashColor === '#000000' ? 'source-atop' : 'lighter';
+        ctx.globalAlpha = clamp(activeTx.flashAlpha, 0, 1);
+        ctx.fillStyle = activeTx.flashColor;
+        ctx.fillRect(-drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        ctx.restore();
+      }
       ctx.restore();
 
       // Register interactive hitbox (in canvas pixels)
@@ -562,11 +730,22 @@ export function syncMediaElements(
   currentTime: number,
   isPlaying: boolean
 ) {
-  // Base videos
-  for (const bv of project.baseVideos) {
+  // Base videos (sorted so outgoing clips stay parked at their end frame during A->B transitions)
+  const sortedBase = [...project.baseVideos].sort((a, b) => a.startTime - b.startTime);
+  for (let i = 0; i < sortedBase.length; i++) {
+    const bv = sortedBase[i];
+    const nextBv = sortedBase[i + 1];
     const active = currentTime >= bv.startTime && currentTime < bv.startTime + bv.duration;
+    const neededForNextTransition =
+      !active &&
+      Boolean(nextBv) &&
+      nextBv.transitionIn !== 'none' &&
+      currentTime >= nextBv.startTime &&
+      currentTime < nextBv.startTime + (nextBv.transitionDuration ?? 0.65);
+
+    const clampedLocal = clamp(currentTime - bv.startTime, 0, bv.duration);
     const targetMediaTime = clamp(
-      bv.trimStart + (currentTime - bv.startTime) * bv.playbackRate,
+      bv.trimStart + clampedLocal * bv.playbackRate,
       0,
       Math.max(0.05, bv.naturalDuration - 0.04)
     );
@@ -587,7 +766,7 @@ export function syncMediaElements(
       }
     } else {
       if (!bv.videoEl.paused) bv.videoEl.pause();
-      if (active && Math.abs(bv.videoEl.currentTime - targetMediaTime) > 0.08) {
+      if ((active || neededForNextTransition) && Math.abs(bv.videoEl.currentTime - targetMediaTime) > 0.08) {
         try {
           bv.videoEl.currentTime = targetMediaTime;
         } catch {
@@ -600,13 +779,15 @@ export function syncMediaElements(
   // Audio / Music tracks
   for (const ac of project.audioClips) {
     const active = currentTime >= ac.startTime && currentTime < ac.startTime + ac.duration;
-    const rawPos = ac.trimStart + (currentTime - ac.startTime);
+    const rate = clamp(ac.playbackRate ?? 1, 0.25, 4);
+    const rawPos = ac.trimStart + Math.max(0, currentTime - ac.startTime) * rate;
     const nat = Math.max(0.1, ac.naturalDuration);
     const targetAudioTime = ac.loop ? rawPos % nat : clamp(rawPos, 0, Math.max(0.05, nat - 0.04));
 
     ac.audioEl.muted = ac.muted;
     ac.audioEl.volume = clamp(ac.volume, 0, 1);
     ac.audioEl.loop = ac.loop;
+    ac.audioEl.playbackRate = rate;
 
     if (active && isPlaying && (ac.loop || rawPos < nat)) {
       if (Math.abs(ac.audioEl.currentTime - targetAudioTime) > 0.28) {
@@ -635,24 +816,40 @@ export function syncMediaElements(
   for (const clip of project.overlayClips) {
     const active =
       clip.visible && currentTime >= clip.startTime && currentTime < clip.startTime + clip.duration;
-    const localTime = Math.max(0, currentTime - clip.startTime);
+    const speed = clamp(clip.playbackRate ?? 1, 0.25, 4);
+    const localTime = Math.max(0, (clip.trimStart ?? 0) + Math.max(0, currentTime - clip.startTime) * speed);
 
     if (clip.payload.kind === 'bw-converter') {
+      if (clip.payload.media instanceof HTMLVideoElement) {
+        clip.payload.media.playbackRate = speed;
+      }
       syncBwVideoElement(clip.payload.media ?? null, localTime, active && isPlaying);
       continue;
     }
 
     if (clip.payload.kind === 'review-comments') {
+      if (clip.payload.media instanceof HTMLVideoElement) {
+        clip.payload.media.playbackRate = speed;
+      }
       syncReviewCommentsVideo(clip.payload.media ?? null, localTime, active && isPlaying);
       continue;
     }
 
     if (clip.payload.kind === 'text-mask') {
+      if (clip.payload.media instanceof HTMLVideoElement) {
+        clip.payload.media.playbackRate = speed;
+      }
       syncTextMaskVideo(clip.payload.media ?? null, localTime, active && isPlaying);
       continue;
     }
 
     if (clip.payload.kind === 'keyframe-fx') {
+      if (clip.payload.mainMedia instanceof HTMLVideoElement) {
+        clip.payload.mainMedia.playbackRate = speed;
+      }
+      if (clip.payload.overlayMedia instanceof HTMLVideoElement) {
+        clip.payload.overlayMedia.playbackRate = speed;
+      }
       syncKeyframeFxVideos(
         clip.payload.mainMedia,
         clip.payload.overlayMedia,
@@ -665,6 +862,7 @@ export function syncMediaElements(
 
     if (clip.payload.kind === 'object-reveal') {
       if (clip.payload.primaryMedia instanceof HTMLVideoElement) {
+        clip.payload.primaryMedia.playbackRate = speed;
         syncObjectRevealVideo(
           clip.payload.primaryMedia,
           clip.payload.config,
@@ -673,6 +871,7 @@ export function syncMediaElements(
         );
       }
       if (clip.payload.secondaryMedia instanceof HTMLVideoElement) {
+        clip.payload.secondaryMedia.playbackRate = speed;
         syncObjectRevealVideo(
           clip.payload.secondaryMedia,
           clip.payload.config,
@@ -686,12 +885,13 @@ export function syncMediaElements(
     if (clip.payload.kind !== 'video') continue;
     const vid = clip.payload.videoEl;
     const target = clamp(
-      clip.payload.trimStart + (currentTime - clip.startTime),
+      clip.payload.trimStart + localTime,
       0,
       Math.max(0.05, clip.payload.naturalDuration - 0.04)
     );
     vid.muted = clip.payload.muted;
     vid.volume = clamp(clip.payload.volume, 0, 1);
+    vid.playbackRate = speed;
 
     if (active && isPlaying) {
       if (Math.abs(vid.currentTime - target) > 0.25) {
@@ -897,10 +1097,20 @@ export async function recordMasterVideo(
       transparent: false,
       filenameBase: `master-video-${project.aspect === '9:16' ? 'shorts' : '1080p'}`,
       renderFrame: async (frameCtx, t) => {
-        for (const bv of project.baseVideos) {
-          if (t >= bv.startTime && t < bv.startTime + bv.duration) {
+        const sortedBase = [...project.baseVideos].sort((a, b) => a.startTime - b.startTime);
+        for (let bi = 0; bi < sortedBase.length; bi++) {
+          const bv = sortedBase[bi];
+          const nextBv = sortedBase[bi + 1];
+          const neededForNextTransition =
+            nextBv &&
+            nextBv.transitionIn !== 'none' &&
+            t >= nextBv.startTime &&
+            t < nextBv.startTime + (nextBv.transitionDuration || 0.65);
+
+          if ((t >= bv.startTime && t <= bv.startTime + bv.duration) || neededForNextTransition) {
+            const clampedLocal = clamp(t - bv.startTime, 0, bv.duration);
             const targetT = clamp(
-              bv.trimStart + (t - bv.startTime) * bv.playbackRate,
+              bv.trimStart + clampedLocal * bv.playbackRate,
               0,
               Math.max(0.05, bv.naturalDuration - 0.04)
             );
@@ -909,9 +1119,13 @@ export async function recordMasterVideo(
         }
         for (const clip of project.overlayClips) {
           if (!clip.visible || t < clip.startTime || t >= clip.startTime + clip.duration) continue;
-          const localT = Math.max(0, t - clip.startTime);
+          const speed = clamp(clip.playbackRate ?? 1, 0.25, 4);
+          const localT = Math.max(0, (clip.trimStart ?? 0) + (t - clip.startTime) * speed);
           if (clip.payload.kind === 'video') {
-            await seekVideoExact(clip.payload.videoEl, clip.payload.trimStart + localT);
+            await seekVideoExact(
+              clip.payload.videoEl,
+              clamp(clip.payload.trimStart + localT, 0, Math.max(0.05, clip.payload.naturalDuration - 0.04))
+            );
           } else if (clip.payload.kind === 'bw-converter' && clip.payload.media instanceof HTMLVideoElement) {
             await seekVideoExact(clip.payload.media, localT);
           } else if (clip.payload.kind === 'review-comments' && clip.payload.media instanceof HTMLVideoElement) {
@@ -983,7 +1197,7 @@ export async function recordMasterVideo(
         const dest = audioCtx.createMediaStreamDestination();
         const now = audioCtx.currentTime + 0.08;
 
-        // Decode & schedule every unmuted music track cleanly at exact startTime/trimStart/duration
+        // Decode & schedule every unmuted music track cleanly at exact startTime/trimStart/duration/speed
         for (const ac of project.audioClips) {
           if (ac.muted || ac.volume <= 0) continue;
           try {
@@ -993,13 +1207,15 @@ export async function recordMasterVideo(
             const src = audioCtx.createBufferSource();
             src.buffer = decoded;
             src.loop = ac.loop;
+            src.playbackRate.value = clamp(ac.playbackRate ?? 1, 0.25, 4);
             const gain = audioCtx.createGain();
             gain.gain.value = clamp(ac.volume, 0, 1.5);
             src.connect(gain);
             gain.connect(dest);
             const dur = Math.min(ac.duration, totalDur - ac.startTime);
             if (dur > 0.02) {
-              src.start(now + ac.startTime, ac.trimStart, dur);
+              src.start(now + ac.startTime, ac.trimStart);
+              src.stop(now + ac.startTime + dur);
               scheduledSources.push(src);
             }
           } catch {
@@ -1016,14 +1232,15 @@ export async function recordMasterVideo(
             const decoded = await audioCtx.decodeAudioData(arr);
             const src = audioCtx.createBufferSource();
             src.buffer = decoded;
-            src.playbackRate.value = bv.playbackRate;
+            src.playbackRate.value = clamp(bv.playbackRate || 1, 0.25, 4);
             const gain = audioCtx.createGain();
             gain.gain.value = clamp(bv.volume, 0, 1.5);
             src.connect(gain);
             gain.connect(dest);
             const dur = Math.min(bv.duration, totalDur - bv.startTime);
             if (dur > 0.02) {
-              src.start(now + bv.startTime, bv.trimStart, dur);
+              src.start(now + bv.startTime, bv.trimStart);
+              src.stop(now + bv.startTime + dur);
               scheduledSources.push(src);
             }
           } catch {
@@ -1121,27 +1338,36 @@ export async function recordMasterVideo(
       }
 
       for (const clip of project.overlayClips) {
+        const active = clip.visible && t >= clip.startTime && t < clip.startTime + clip.duration;
+        const speed = clamp(clip.playbackRate ?? 1, 0.25, 4);
+        const mediaT = Math.max(0, (clip.trimStart ?? 0) + Math.max(0, t - clip.startTime) * speed);
         if (clip.payload.kind === 'bw-converter') {
-          const active = clip.visible && t >= clip.startTime && t < clip.startTime + clip.duration;
-          syncBwVideoElement(clip.payload.media ?? null, Math.max(0, t - clip.startTime), active);
+          if (clip.payload.media instanceof HTMLVideoElement) {
+            clip.payload.media.playbackRate = speed;
+          }
+          syncBwVideoElement(clip.payload.media ?? null, mediaT, active);
           continue;
         }
         if (clip.payload.kind === 'review-comments') {
-          const active = clip.visible && t >= clip.startTime && t < clip.startTime + clip.duration;
-          syncReviewCommentsVideo(clip.payload.media ?? null, Math.max(0, t - clip.startTime), active);
+          if (clip.payload.media instanceof HTMLVideoElement) {
+            clip.payload.media.playbackRate = speed;
+          }
+          syncReviewCommentsVideo(clip.payload.media ?? null, mediaT, active);
           continue;
         }
         if (clip.payload.kind === 'text-mask') {
-          const active = clip.visible && t >= clip.startTime && t < clip.startTime + clip.duration;
-          syncTextMaskVideo(clip.payload.media ?? null, Math.max(0, t - clip.startTime), active);
+          if (clip.payload.media instanceof HTMLVideoElement) {
+            clip.payload.media.playbackRate = speed;
+          }
+          syncTextMaskVideo(clip.payload.media ?? null, mediaT, active);
           continue;
         }
         if (clip.payload.kind !== 'video') continue;
         const vid = clip.payload.videoEl;
         vid.muted = true;
-        const active = clip.visible && t >= clip.startTime && t < clip.startTime + clip.duration;
+        vid.playbackRate = speed;
         const targetT = clamp(
-          clip.payload.trimStart + (t - clip.startTime),
+          clip.payload.trimStart + mediaT,
           0,
           Math.max(0.05, clip.payload.naturalDuration - 0.04)
         );
